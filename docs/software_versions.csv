@@ -31,3 +31,4 @@
 "KEGGREST","1.46.0"
 "data.table","1.17.8"
 "ggpubr","0.6.2"
+"pROC","1.18.5"
