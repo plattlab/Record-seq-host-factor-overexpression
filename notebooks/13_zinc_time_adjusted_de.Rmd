@@ -16,7 +16,7 @@ knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
 ## Settings and helpers
 
 ```{r step-1}
-params <- list(min_sample_counts=250, max_adjusted_p_value=0.05, min_abs_log2_fold_change=0.5)
+params <- list(min_sample_counts=371, max_adjusted_p_value=0.05, min_abs_log2_fold_change=0.5)
 set.seed(20260508)
 suppressPackageStartupMessages({
   library(SummarizedExperiment)
