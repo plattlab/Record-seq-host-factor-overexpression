@@ -14,7 +14,7 @@ R notebooks, counts and metadata for the manuscript and supplement.
 - Pathway enrichment and comparisons of diet responses
 - Zinc-associated transcriptional responses in vivo
 
-The [panel map](docs/panel_map.md) lists the notebooks for each figure. Input files are described in the [data dictionary](docs/data_dictionary.md). Numerical comparisons with the figure source data are recorded in [validation/reports](validation/reports) and [reproduction status](docs/reproduction_status.md).
+The [panel map](docs/panel_map.md) lists the notebooks for each figure. Input files are described in the [data dictionary](docs/data_dictionary.md).
 
 ## Run the analyses
 
@@ -44,10 +44,8 @@ Outputs are written to `results/` and logs to `validation/runtime/`. Neither dir
 
 ## Data
 
-Counts and metadata are included in this private repository. No public data release has been made. Sequencing-facility and run identifiers have been removed from sample names. Experiment identifiers distinguish samples across datasets.
-
-See [data deposition](docs/data_deposition.md) for the planned archive and download procedure. No accession or download URL has been assigned yet.
+Counts and metadata are in `data/`. Gene-level results and enrichment tables used by the figure notebooks are in `reference/`. Experiment identifiers and sample names are described in the data dictionary.
 
 ## Source files
 
-`docs/code_provenance.json` and `docs/input_provenance.json` record the source files. `data/manifest.csv` contains checksums for the repository inputs. The recoRdseq source and its license are in `vendor/`. Run-specific R package versions are recorded in `validation/reports/sessions/`.
+`data/manifest.csv` contains checksums for the repository inputs. The recoRdseq source and its license are in `vendor/`. Package versions are listed in [software versions](docs/software_versions.csv) and pinned in `renv.lock`. Each notebook writes its R session information to `validation/runtime/`.

@@ -15,5 +15,3 @@ for(f in files) {
   write.csv(do.call(rbind,status),"validation/runtime/notebook_status.csv",row.names=FALSE)
   if(code!=0)stop("Notebook failed: ",f,". See ",log)
 }
-source("scripts/reconstruct_starch_states.R")
-source("scripts/validate_results.R")

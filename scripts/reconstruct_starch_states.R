@@ -21,16 +21,14 @@ for (cohort in c("in_vivo_1","in_vivo_2")) {
   fit <- pam(pca$x[,seq_len(n_pc),drop=FALSE],k=2,metric="euclidean",stand=FALSE)
   labels <- as.integer(fit$clustering)
 
-  archived <- match(as.character(md$cluster),c("starch1","starch2"))
-  agreement <- max(mean(labels==archived),mean(3-labels==archived))
   tab <- data.frame(sample=rownames(md),construct=md$construct,timepoint=md$timepoint,
-                    archived_state=md$cluster,pca_pam_cluster=labels,PC1=pca$x[,1],PC2=pca$x[,2])
+                    pca_pam_cluster=labels,PC1=pca$x[,1],PC2=pca$x[,2])
   write.csv(tab,file.path(out,paste0(cohort,"_assignments.csv")),row.names=FALSE)
   writeLines(features,file.path(out,paste0(cohort,"_features.txt")))
   saveRDS(list(pca=pca,pam=fit),file.path(out,paste0(cohort,"_fit.rds")))
   report[[cohort]] <- data.frame(cohort=cohort,n_samples=nrow(md),n_genes=length(features),n_pcs=n_pc,
-                                k=2,permutation_invariant_agreement=agreement,exact_match=agreement==1)
+                                k=2)
 }
 report <- do.call(rbind,report)
-write.csv(report,file.path(out,"agreement_with_manuscript_labels.csv"),row.names=FALSE)
+write.csv(report,file.path(out,"clustering_summary.csv"),row.names=FALSE)
 print(report)

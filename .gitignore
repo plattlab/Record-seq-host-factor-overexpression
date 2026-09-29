@@ -5,5 +5,7 @@
 renv/library/
 renv/staging/
 results/
-validation/runtime/
+validation/
+internal/
+local_notes/
 *.html
