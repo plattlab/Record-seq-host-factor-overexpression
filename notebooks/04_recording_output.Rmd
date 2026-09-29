@@ -1,12 +1,12 @@
 ---
-title: "Recording output and gene count distributions"
+title: "pRseq3 constructs overexpressing host factors increase Record-seq output"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Figure 2B/C. Data preparation is extracted from pEnR.Rmd. Only the export code is consolidated. Failed library preparations and original recoRdseq preprocessing are unchanged.
+Distributions of mean gene-aligning spacer counts per construct.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
@@ -23,10 +23,10 @@ dir.create("results/figure2/panels",recursive=TRUE,showWarnings=FALSE)
 dir.create("results/figure2/tables",recursive=TRUE,showWarnings=FALSE)
 ```
 
-## Count import and original aggregation
+## Count import and aggregation
 
 ```{r step-2}
-# here we remove the samples with mistakes in SENECA NGS library prep
+
 rec<-read.table("data/benchmark/outputs/countsMatrices/genomeCounts.txt", header = TRUE, sep='\t') %>%
   dplyr::select(-c(outputs.alignments.genomeBams.pFS0453.MG1655.0.Paraquat.BR1_S26.bam,
                    outputs.alignments.genomeBams.pFS0453.MG1655.1.Paraquat.BR1_S38.bam,
@@ -38,7 +38,6 @@ rec<-read.table("data/benchmark/outputs/countsMatrices/genomeCounts.txt", header
                    outputs.alignments.genomeBams.pMC198rfaD.MG1655.001.Paraquat.BR1_S110.bam)) %>%
   dplyr::select(-contains("pMC195waaQ"))
 
- #load design matrix
 recd<-as.data.frame(read_excel("data/benchmark/DesignMatrix.xlsx")) %>%
   dplyr::filter(!(Sample %in% c("pFS0453.MG1655.0.Paraquat.BR1_S26",
                                 "pFS0453.MG1655.1.Paraquat.BR1_S38",
@@ -54,7 +53,6 @@ for(i in 1:length(recd$Sample)){
    colnames(rec)[which(grepl(paste0(".",recd$Sample[i],".bam"), colnames(rec)))]<-recd$Sample[i]
 }
 
-
 recd <- recd %>%
   mutate(Gene = recode(Gene,
                        "control453" = "cntrl.pFS453",
@@ -67,7 +65,6 @@ DEList<-recoRdseq.preprocess(rec, recd)
 rec1<-DEList[[1]]
 rec1d<-DEList[[2]]
 
-#rename rfaD to hldD to be consistent with MG1655 annotations required for subset_by_gene function
 rec<- rec %>%
           dplyr::select(Geneid, Chr, Start, End, Strand, Length, one_of(recd$Sample))
 
@@ -89,13 +86,11 @@ total_counts <- drop_na(total_counts)
 total_counts<- total_counts%>%
   dplyr::rename("Sample"=sampleName)
 
-# Reshape the data frame to a long format
 total_counts_long <- total_counts %>%
   dplyr::select(Gene,genomeCounts, plasmidCounts) %>%
   tidyr::gather(key = "variable", value = "value", -c(Gene))
 
-# Order the data frame
-gene_order <- c("cntrl.pFS453" , "cntrl.pFS1113", "cyaA", "hemN", "hldD", "yceQ")  # replace this with the actual order you want
+gene_order <- c("cntrl.pFS453" , "cntrl.pFS1113", "cyaA", "hemN", "hldD", "yceQ")
 total_counts_long$Gene <- factor(total_counts_long$Gene, levels = gene_order)
 
 recd$Paraquat<-NULL
@@ -103,7 +98,6 @@ recd$Paraquat<-NULL
 rec_long <- rec %>%
   pivot_longer(cols = starts_with("p"), names_to = "Sample", values_to = "Count")
 
-# Merge rec_long and recd
 merged_data <- merge(rec_long, recd, by = "Sample") %>%
   dplyr::select(Sample, Geneid, Count, Gene) %>%
   dplyr::rename("Plasmid"=Gene)
@@ -148,7 +142,7 @@ write.csv(merged_data_mean,"results/figure2/tables/Figure_2C_values.csv",row.nam
 
 ## Recompute the Figure 2D correlation matrix
 
-This is the VST and construct-mean calculation from `pEnR.Rmd`, expressed without the obsolete `unnest()` call. Notebook 05 retains the rounded figure-source matrix for direct comparison.
+Pearson correlations of variance-stabilized mean gene-aligning spacer count profiles across recording constructs.
 
 ```{r correlation-recompute}
 rec1tf <- recoRdseq.transform(rec1,rec1d,transformation="vst")

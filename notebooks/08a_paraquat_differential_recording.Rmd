@@ -1,12 +1,12 @@
 ---
-title: "Paraquat DESeq2 and edgeR contrasts"
+title: "Paraquat dose response analysis"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Reuses the original legacy recoRdseq preprocessing and pairwise DE loops. The host-factor gene is masked within its construct. Raw method outputs are exported before the historical exploratory filters. Figure 3 uses the intersection at adjusted P < 0.1 with matching signs, implemented in notebook 07. Compare reruns to reference exports before substituting them.
+For the paraquat experiment, samples with at least 10,000 genome-aligning spacers were retained, and each concentration was compared with the matched untreated condition separately for each construct.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
@@ -24,10 +24,10 @@ out_dir <- "results/paraquat/de"
 dir.create(out_dir, recursive=TRUE, showWarnings=FALSE)
 ```
 
-## Original import and 5-percent gene filter
+## Import and 5-percent gene filter
 
 ```{r step-2}
-# here we remove the samples with mistakes in SENECA NGS library prep
+
 rec<-read.table("data/benchmark/outputs/countsMatrices/genomeCounts.txt", header = TRUE, sep='\t') %>%
   dplyr::select(-c(outputs.alignments.genomeBams.pFS0453.MG1655.0.Paraquat.BR1_S26.bam,
                    outputs.alignments.genomeBams.pFS0453.MG1655.1.Paraquat.BR1_S38.bam,
@@ -37,7 +37,7 @@ rec<-read.table("data/benchmark/outputs/countsMatrices/genomeCounts.txt", header
                    outputs.alignments.genomeBams.pMC0196hemN.MG1655.0.Paraquat.BR1_S86.bam,
                    outputs.alignments.genomeBams.pMC0196hemN.MG1655.1.Paraquat.BR1_S98.bam,
                    outputs.alignments.genomeBams.pMC198rfaD.MG1655.001.Paraquat.BR1_S110.bam))
- #load design matrix
+
 recd<-as.data.frame(read_excel("data/benchmark/DesignMatrix.xlsx")) %>%
   dplyr::filter(!(Sample %in% c("pFS0453.MG1655.0.Paraquat.BR1_S26",
                                 "pFS0453.MG1655.1.Paraquat.BR1_S38",
@@ -52,7 +52,6 @@ for(i in 1:length(recd$Sample)){
    colnames(rec)[which(grepl(paste0(".",recd$Sample[i],".bam"), colnames(rec)))]<-recd$Sample[i]
 }
 
- #rename rfaD to hldD to be consistent with MG1655 annotations required for subset_by_gene function
 recd <- recd %>%
   mutate(Gene = recode(Gene,
                        "control453" = "cntrl.pFS453",
@@ -64,7 +63,7 @@ rec_all<-DEList[[1]]
 recd_all<-DEList[[2]]
 ```
 
-## Original pairwise models and exports
+## Pairwise models and exports
 
 ```{r step-3}
 rec.DEG.list<-list()

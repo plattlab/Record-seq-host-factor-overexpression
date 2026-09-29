@@ -1,26 +1,21 @@
 ---
-title: "Cumate reporter coverage and qPCR concordance"
+title: "Characterization of the inducible eYFP reporter recording"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Figure S7A/B. Retains the original biological samples, reporter coordinates and complete-case Pearson correlations.
+Relationship between absolute eYFP mRNA copy number measured by qRT-PCR and eYFP-aligning spacer counts across different inducer concentrations.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
 knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
 ```
 
-## Original reporter workflow
+## Reporter workflow
 
 ```{r step-1}
-#!/usr/bin/env Rscript
-
-# Recover the two informative reporter-validation panels from old Figure S7
-# using the underlying coverage and qRT-PCR data. Outputs are vector PDFs made
-# with ggplot2::ggsave().
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -85,11 +80,6 @@ construct_recode <- c(
   "pMC_0198_cyaA" = "pRseq3-cyaA",
   "pMC_0196_hemN" = "pRseq3-hemN"
 )
-
-# ---------------------------------------------------------------------------
-# Figure S6A: unique-spacer coverage across the eYFP transcriptional reporter.
-# Use a neutral-to-blue sequential scale for increasing cumate concentration.
-# ---------------------------------------------------------------------------
 
 coverage_design <- read_excel(file.path(coverage_dir, "DesignMatrix.xlsx")) %>%
   filter(Plasmid %in% c("pFS_1113", "pMC_0198_cyaA", "pMC_0196_hemN"))
@@ -188,12 +178,6 @@ save_panel(
   7.15,
   3.05
 )
-
-# ---------------------------------------------------------------------------
-# Figure S6B: orthogonal correlation between eYFP mRNA copy number and
-# transcript-aligning spacers. The original old Figure S7 coefficients are
-# retained by using the same complete cases and Pearson correlation.
-# ---------------------------------------------------------------------------
 
 qpcr <- read.delim(
   file.path(cuma_dir, "cymR_virulence_plasmid_unique_counts_qPCR.txt")

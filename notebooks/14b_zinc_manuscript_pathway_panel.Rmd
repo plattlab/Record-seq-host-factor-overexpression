@@ -1,19 +1,19 @@
 ---
-title: "Zinc manuscript pathway panel"
+title: "Zinc-associated transcriptional responses in vivo"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Reuses the source module-selection and comparison plot from archived in vivo and in vitro fgsea results. Its selection cutoff is FDR < 0.25, not 0.05. The table of selected terms is exported to audit that distinction against Figure 5C. Notebook 14 independently recomputes enrichment from the reproduced time-adjusted DE table.
+Programs also detected in the in vitro zinc-deprivation experiments are labeled with red asterisks.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
 knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
 ```
 
-## Original pathway panel
+## Pathway panel
 
 ```{r step-1}
 suppressPackageStartupMessages({
@@ -26,7 +26,6 @@ suppressPackageStartupMessages({
   library(readr)
   library(purrr)
 })
-
 
 invitro_fgsea <- readr::read_tsv("reference/zinc/fgsea_ecoli_zinc_invitro/fgsea_EcoCyc_GO_KEGG_all_results.tsv")
 invivo_fgsea  <- readr::read_tsv("reference/zinc/fgsea_ecoli_zinc/fgsea_EcoCyc_GO_KEGG_all_results.tsv")

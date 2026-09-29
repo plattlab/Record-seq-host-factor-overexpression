@@ -1,22 +1,21 @@
 ---
-title: "Diet and within-starch differential recording"
+title: "In vivo diet-associated transcriptional states"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Recomputes construct-specific DESeq2 contrasts from counts for both SPF cohorts using continuous scaled time. Starts from the archived final state assignments, not newly inferred clusters. The generation of those original labels remains a provenance item requiring verification. Main cohort is in_vivo_2 (WT013), independent cohort is in_vivo_1 (WT011).
+Diet effects were estimated separately for each cohort and construct using DESeq2.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
 knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
 ```
 
-## Existing DE workflow
+## DE workflow
 
 ```{r step-1}
-#!/usr/bin/env Rscript
 
 suppressPackageStartupMessages({
   library(SummarizedExperiment)

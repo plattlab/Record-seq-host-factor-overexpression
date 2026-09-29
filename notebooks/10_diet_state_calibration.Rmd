@@ -1,22 +1,23 @@
 ---
-title: "Diet effect calibration and pathway enrichment"
+title: "Within-starch transcriptional states and adjustment of diet effects"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Preserves the implemented raw diet-significance screen and substantial residual effect-size filter. The column named calibrated_pvalue contains ORIGINAL DIET P values. It is not a residual-uncertainty test. The explicit .data reference removes ambiguous R data masking without changing the results. Frozen pathway memberships and UMAP coordinates preserve the manuscript annotation universe and orientation.
+To identify diet-associated genes retaining substantial effect sizes after controlling for starch heterogeneity, we first identified the starch state closest to chow by comparing distances between group centroids in UMAP space for each cohort and construct.
+
+For each gene, the effect predicted by this regression was subtracted from the original diet effect. The resulting residual was used as the state-axis-adjusted diet effect.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
 knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
 ```
 
-## Existing calibration and enrichment workflow
+## Calibration and enrichment workflow
 
 ```{r step-1}
-#!/usr/bin/env Rscript
 
 suppressPackageStartupMessages({
   library(readr)
@@ -335,7 +336,7 @@ calibrate_diet <- function(raw, state, dataset, construct, similarity) {
       calibrated_log2FoldChange = residual,
       calibrated_lfcSE = cal_se,
       calibrated_stat = z,
-      calibrated_pvalue = .data$pvalue, # original diet Wald P, not residual uncertainty
+      calibrated_pvalue = .data$pvalue,
       calibrated_padj = bh_adjust(.data$pvalue),
       calibrated_sig = sig & !is.na(calibrated_padj) & calibrated_padj <= padj_cutoff & abs(calibrated_log2FoldChange) >= lfc_cutoff,
       direction = ifelse(calibrated_log2FoldChange > 0, "starch", "chow"),

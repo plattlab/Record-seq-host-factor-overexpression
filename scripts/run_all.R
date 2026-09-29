@@ -1,5 +1,6 @@
-# Each notebook runs in a separate R process to isolate legacy and modern APIs.
+# Run all notebooks in separate R sessions.
 # Usage: Rscript scripts/run_all.R [render]
+
 mode <- commandArgs(trailingOnly=TRUE)
 render <- length(mode)>0 && mode[1]=="render"
 files <- sort(list.files("notebooks",pattern="\\.Rmd$",full.names=TRUE))

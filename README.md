@@ -1,50 +1,53 @@
-# Record-seq host-factor overexpression
+# Enhanced transcriptional recording through host factor modulation enables bacterial sentinels to report dietary and micronutrient states in the microbiota-rich intestine
 
-R analysis notebooks and manuscript-source data for the host-factor Record-seq study. Prepared against `manuscript_version_Sep26`, without modifying that folder. This is a private preparation repository, not yet a public archival release.
+R notebooks, counts and metadata for the manuscript and supplement.
 
-## Start here
+## Analyses
 
-- [Panel map](docs/panel_map.md) identifies the notebook and inputs for each requested panel.
-- [Reproduction status](docs/reproduction_status.md) separates verified reproduction from unresolved source differences. **Do not assume that successful execution means every figure has been reproduced exactly.**
-- [Methods and reporting](docs/STAR_methods.md) records statistical definitions, exclusions, software and submission tasks.
-- [Data dictionary](docs/data_dictionary.md) distinguishes counts, metadata, frozen intermediate inputs and reference results.
+- CRISPRi screen analysis
+- qSENECA workflow and calibration against deep sequencing
+- pRseq3 spacer sequence characteristics
+- Characterization of the inducible eYFP reporter recording
+- Paraquat dose response analysis
+- In vivo diet-associated transcriptional states
+- Within-starch transcriptional states and adjustment of diet effects
+- Pathway enrichment and comparisons of diet responses
+- Zinc-associated transcriptional responses in vivo
 
-## Run
+The [panel map](docs/panel_map.md) lists the notebooks for each figure. Input files are described in the [data dictionary](docs/data_dictionary.md). Numerical comparisons with the figure source data are recorded in [validation/reports](validation/reports) and [reproduction status](docs/reproduction_status.md).
 
-Use R 4.4.2 and the supplied `renv.lock`. RStudio is optional. Run commands from the repository root. Install `renv` from CRAN, then restore into a project-local library and activate it in each R session.
+## Run the analyses
+
+Use R 4.4.2. Run these commands from the repository root to install the packages listed in `renv.lock` and check the input files.
 
 ```r
 install.packages("renv")
-renv::restore(lockfile="renv.lock", library="renv/library", prompt=FALSE)
+renv::restore(lockfile = "renv.lock", library = "renv/library", prompt = FALSE)
 .libPaths(c(normalizePath("renv/library"), .libPaths()))
 source("scripts/check_inputs.R")
 ```
 
-For terminal execution, make that library available to child processes.
+Run all notebooks in order.
 
 ```sh
 R_LIBS_USER="$PWD/renv/library" Rscript scripts/run_all.R
 ```
 
-Or run an individual notebook. Add `render` to produce HTML in `results/notebooks` (requires Pandoc, supplied with RStudio).
+To run one notebook, supply its path. Add `render` to save an HTML report. HTML rendering requires Pandoc, which is included with RStudio.
 
 ```sh
 R_LIBS_USER="$PWD/renv/library" Rscript scripts/run_notebook.R notebooks/09_diet_differential_recording.Rmd
 R_LIBS_USER="$PWD/renv/library" Rscript scripts/run_notebook.R notebooks/09_diet_differential_recording.Rmd render
 ```
 
-All generated analyses and panels go under `results/`. Runtime logs go under `validation/runtime/`. Both are ignored by Git. Checked numerical reports under `validation/reports/` are versioned. Input and reference files are never overwritten.
+Outputs are written to `results/` and logs to `validation/runtime/`. Neither directory is tracked by Git. The optional `scripts/reconstruct_starch_states.R` runs after notebook 09 and writes its assignments separately from the saved starch-state labels.
 
-Notebooks are numbered in execution order. Figure-only notebooks 05–07 and 12 can render archived source results without recomputing all models. Notebooks 08a, 09–11 and 13–14 perform the underlying statistical analyses. The optional starch-label reconstruction runs after 09 and does **not** change the manuscript labels. The two recoRdseq APIs are deliberately isolated in separate R processes.
+## Data
 
-## Scope
+Counts and metadata are included in this private repository. No public data release has been made. Sequencing-facility and run identifiers have been removed from sample names. Experiment identifiers distinguish samples across datasets.
 
-Includes the requested count-based analyses for Figures 2–5, screen GO enrichment from existing MAGeCK outputs, and associated supplementary computations. The notebooks retain existing model choices and analysis thresholds rather than imposing one new pipeline on all experiments. New code is limited to portable paths, exports, compatibility repairs, validation, and the explicitly requested starch-clustering reconstruction.
+See [data deposition](docs/data_deposition.md) for the planned archive and download procedure. No accession or download URL has been assigned yet.
 
-Schematics, Illustrator assembly, the explicitly excluded pre-existing Figure 1/S4/S5 panels, raw-read alignment, MAGeCK fitting, and zinc prediction panels 5D/E are not regenerated. The unresolved S1 experimental source data and paraquat clustering/DE discrepancies are listed in the status document.
+## Source files
 
-## Provenance and release
-
-`docs/code_provenance.json` and `docs/input_provenance.json` identify the original local sources. `data/manifest.csv` provides SHA-256 checksums of packaged files. The vendored recoRdseq license is retained. No license is assigned to original manuscript code or data without author approval.
-
-Before publication, resolve the listed source discrepancies, choose the code/data license, arrange reviewer access, and archive an approved release with a persistent identifier. Do not describe this private repository as publicly accessible.
+`docs/code_provenance.json` and `docs/input_provenance.json` record the source files. `data/manifest.csv` contains checksums for the repository inputs. The recoRdseq source and its license are in `vendor/`. Run-specific R package versions are recorded in `validation/reports/sessions/`.

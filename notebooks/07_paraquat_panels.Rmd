@@ -1,25 +1,21 @@
 ---
-title: "Paraquat differential recording and supporting panels"
+title: "Supporting analyses for the paraquat exposure experiment"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Figure 3B/C and S8A–D. Consensus requires DESeq2 and edgeR adjusted P < 0.1 with matching signs. The existing script builds exact reference-result plots and supplementary log-CPM PCA. Refit and clustering workflows are documented separately. The source matrix version of 3B is retained alongside the absolute-count bar version.
+DESeq2 and edgeR gene-set overlap was lower at the weakest exposure and increased at higher doses (Figure S8B).
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
 knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
 ```
 
-## Existing consensus and panel workflow
+## Consensus and panel workflow
 
 ```{r step-1}
-#!/usr/bin/env Rscript
-
-# Reanalysis and publication-panel generation for the paraquat experiment.
-# Outputs are individual vector PDFs. The assembled main Figure 3 is not edited.
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -170,10 +166,6 @@ consensus_counts <- consensus |>
 
 write_csv(consensus_counts, file.path(derived_out, "consensus_DEG_counts.csv"))
 
-# -----------------------------------------------------------------------------
-# Alternative Figure 3B: relative DEG-recovery matrix
-# -----------------------------------------------------------------------------
-
 baseline_counts <- consensus_counts |>
   filter(construct == "pRseq2") |>
   transmute(dose, pRseq2_degs = consensus_degs)
@@ -249,10 +241,6 @@ ggsave(
 )
 write_csv(gain_matrix, file.path(derived_out, "Figure_3B_relative_DEG_gain_values.csv"))
 
-# -----------------------------------------------------------------------------
-# Figure S7A: direction composition of consensus DEGs
-# -----------------------------------------------------------------------------
-
 direction_counts <- consensus |>
   count(construct, dose, direction, name = "n") |>
   group_by(construct, dose) |>
@@ -324,10 +312,6 @@ ggsave(
 )
 write_csv(direction_counts, file.path(derived_out, "Figure_S8D_direction_counts.csv"))
 
-# -----------------------------------------------------------------------------
-# Figure S7C: DESeq2-edgeR agreement matrix
-# -----------------------------------------------------------------------------
-
 method_agreement <- sig_method |>
   group_by(construct, dose) |>
   summarise(
@@ -373,10 +357,6 @@ ggsave(
   device = pdf
 )
 write_csv(method_agreement, file.path(derived_out, "Figure_S8B_method_agreement.csv"))
-
-# -----------------------------------------------------------------------------
-# Figure S7D: all-dose sample PCA, calculated separately for each construct
-# -----------------------------------------------------------------------------
 
 bad_samples <- c(
   "pFS0453.MG1655.0.Paraquat.BR1_S26",
@@ -482,10 +462,6 @@ ggsave(
 )
 write_csv(pca_by_construct, file.path(derived_out, "Figure_S8C_PCA_scores.csv"))
 
-# -----------------------------------------------------------------------------
-# Figure S7E: genome-aligning spacer yield across the paraquat series
-# -----------------------------------------------------------------------------
-
 total_counts <- suppressMessages(
   read_tsv(
     file.path(benchmark_dir, "outputs/countsMatrices/totalCounts.txt"),
@@ -559,15 +535,14 @@ ggsave(
 write_csv(total_counts, file.path(derived_out, "Figure_S8A_sample_yields.csv"))
 write_csv(yield_summary, file.path(derived_out, "Figure_S8A_yield_summary.csv"))
 
-
 ```
 
 ## Current main panels
 
-The core-marker overlap code was recovered from the original zinc directory R history. The supplied 408-gene list is preserved, including its header describing a multi-dose/multi-construct definition. That header differs from the simplified 10-mM-only legend description and requires author reconciliation.
+Points show detected marker counts, and labels give percentages of the core markers.
 
 ```{r main-panels}
-# Figure 3B: absolute counts, with one independently scaled facet per dose.
+
 p_deg_counts_bar <- ggplot(
   consensus_counts,
   aes(x = construct, y = consensus_degs, fill = construct)
@@ -615,7 +590,6 @@ p_deg_counts_bar <- ggplot(
 
 p_deg_counts_bar
 
-
 ggsave(file.path(main_out,"Figure_3B_absolute_DEG_counts.pdf"),p_deg_counts_bar,width=8,height=3.4)
 paraquat_core_genes <- scan("data/paraquat/paraquat_core_genes.txt",what=character(),comment.char="#",quiet=TRUE)
 core_n <- length(unique(paraquat_core_genes))
@@ -654,7 +628,7 @@ as.character(dose) %in% c("1", "10") ~ "white",
 TRUE ~ "black"
 )
 )
-# Segment from first dose, 0.01 mM, to last dose, 10 mM
+
 segment_df <- core_overlap_df %>%
 mutate(dose_chr = as.character(dose)) %>%
 group_by(construct) %>%

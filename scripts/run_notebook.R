@@ -1,4 +1,5 @@
 # Usage: Rscript scripts/run_notebook.R notebooks/NAME.Rmd [render]
+
 args <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(args) >= 1, file.exists(args[1]))
 dir.create("results/notebooks", recursive = TRUE, showWarnings = FALSE)

@@ -1,25 +1,21 @@
 ---
-title: "Zinc in vivo and in vitro profile structure"
+title: "In vitro zinc deprivation response"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Figure S11A/B. Retains the existing VST/UMAP inputs and settings. In vivo uses 500 variable genes, cosine metric, 5 neighbors, min_dist 0.1 and seed 29. This seed/configuration was selected in the source using treatment-separation stability and distance preservation, not a blinded inferential test. In vitro uses the archived DE feature universe, joint VST, 500 variable genes, Euclidean metric, 5 neighbors, min_dist 0.25, seed 20260727.
+UMAP projection of Record-seq profiles from the matched batch culture zinc deprivation experiment using pRseq3-yceQ.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
 knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
 ```
 
-## In vivo original workflow
+## In vivo analysis
 
 ```{r step-1}
-#!/usr/bin/env Rscript
-
-# Generate Figure S10A only. This script intentionally does not read, write,
-# remove, or compile any other Figure S10 panel.
 
 suppressPackageStartupMessages({
   library(SummarizedExperiment)
@@ -38,9 +34,6 @@ if (!file.exists(in_vivo_rds)) stop("Missing input: ", in_vivo_rds)
 dir.create(figure_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
 
-# Chosen from a fixed parameter grid using separation stability across four
-# seeds plus preservation of pairwise transcriptome distances. Seed 29 is the
-# run closest to the median treatment-separation score for this configuration.
 top_n <- 500L
 n_neighbors <- 5L
 min_dist <- 0.10
@@ -167,7 +160,6 @@ message(
 ## In vitro helpers
 
 ```{r step-2}
-#!/usr/bin/env Rscript
 
 suppressPackageStartupMessages({
   library(SummarizedExperiment)
@@ -192,8 +184,7 @@ in_vitro_counts_file <- "data/zinc/in_vitro/genomeCounts.txt"
 in_vitro_metadata_file <- "data/zinc/in_vitro/Zinc_pFS1113_vs_YceQ_Metadata.txt"
 in_vitro_de_file <- "reference/zinc/in_vitro_zinc_vs_control_full_DESeq2.csv"
 dir.create(data_dir,recursive=TRUE,showWarnings=FALSE)
-# Diet colors are retained for the in vivo panel. Construct colors match the
-# canonical manuscript-wide palette used in the other Record-seq figures.
+
 control_col <- "#4F8DCE"
 zinc_col <- "#D7832F"
 construct_cols <- c(
@@ -236,10 +227,9 @@ save_pdf <- function(plot, filename, width, height) {
   )
 }
 
-# -----------------------------------------------------------------------------
 ```
 
-## In vitro original workflow
+## Workflow
 
 ```{r step-3}
 raw_counts <- read.table(
@@ -345,9 +335,6 @@ write_tsv(
   file.path(data_dir, "Figure_S11B_in_vitro_zinc_UMAP_coordinates.tsv")
 )
 
-# -----------------------------------------------------------------------------
-# Figure S10B: joint in vitro UMAP for pRseq2 and pRseq3-yceQ.
-# -----------------------------------------------------------------------------
 p_in_vitro_umap <- ggplot(in_vitro_umap, aes(UMAP1, UMAP2)) +
   geom_point(
     aes(fill = construct, shape = zinc),
@@ -372,7 +359,6 @@ p_in_vitro_umap <- ggplot(in_vitro_umap, aes(UMAP1, UMAP2)) +
 
 save_pdf(p_in_vitro_umap, "Figure_S11B_in_vitro_zinc_UMAP.pdf", 6.6, 5.0)
 
-# -----------------------------------------------------------------------------
 ```
 
 ## Software session

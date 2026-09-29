@@ -1,22 +1,21 @@
 ---
-title: "SPF and monocolonized diet comparison"
+title: "Pathway enrichment and comparisons of diet responses"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Existing gene-level concordance and pathway overrepresentation workflow. The published Science supplementary tables are inputs, not new monocolonized analyses. Each directional gene set and the testing universe are exported.
+Enrichment was tested separately for same-direction shared and SPF-only sets by the hypergeometric test with BH correction.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
 knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
 ```
 
-## Existing comparison workflow
+## Comparison workflow
 
 ```{r step-1}
-#!/usr/bin/env Rscript
 
 suppressPackageStartupMessages({
   library(readr)

@@ -1,30 +1,21 @@
 ---
-title: "Zinc preranked pathway enrichment"
+title: "Zinc-associated transcriptional responses in vivo"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Existing fgsea implementation, with network installation removed and local annotation input. EcoCyc and GO sets use 2–500 overlapping genes, curated modules 2–100 as in the source. Main selection uses adjusted P < 0.05; the additional source top-term visualization uses 0.25 and is not a new significance claim. Ranks use the statistic when supplied, otherwise the source signed Wald-P fallback. Archived results are kept for exact figure-reference comparison.
+Gene set enrichment analysis (GSEA) showing pathways enriched in zinc-deficient or control mice.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
 knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
 ```
 
-## Original enrichment workflow
+## Enrichment workflow
 
 ```{r step-1}
-#!/usr/bin/env Rscript
-
-# ============================================================
-# fgsea analysis for E. coli zinc-deprivation DE results
-# ============================================================
-
-# -----------------------------
-# 0. User options
-# -----------------------------
 
 de_results_file <- "results/zinc/tables/in_vivo_timecourse_zinc_deseq2.csv"
 ecocyc_membership_file <- "data/annotations/ecocyc_pathway_gene_list.txt"
@@ -39,11 +30,6 @@ flip_sign <- FALSE
 include_kegg <- FALSE
 
 dir.create(path.expand(outdir), showWarnings = FALSE, recursive = TRUE)
-
-
-# -----------------------------
-# 1. Install/load packages
-# -----------------------------
 
 suppressPackageStartupMessages({
   library(data.table)
@@ -65,11 +51,6 @@ suppressPackageStartupMessages({
 if (include_kegg) {
   suppressPackageStartupMessages(library(KEGGREST))
 }
-
-
-# -----------------------------
-# 2. Utility functions
-# -----------------------------
 
 clean_text <- function(x) {
   x <- as.character(x)
@@ -135,11 +116,6 @@ clean_pathway_label <- function(x) {
   x <- str_replace(x, "^KEGG \\| ", "KEGG: ")
   x
 }
-
-
-# -----------------------------
-# 3. Ranked gene vector
-# -----------------------------
 
 make_ranked_vector <- function(de_df, flip_sign = FALSE) {
   gene_col <- pick_first_existing_col(
@@ -230,11 +206,6 @@ make_ranked_vector <- function(de_df, flip_sign = FALSE) {
 
   ranks
 }
-
-
-# -----------------------------
-# 4. Gene-set collections
-# -----------------------------
 
 build_ecocyc_sets <- function(path) {
   path <- path.expand(path)
@@ -438,11 +409,6 @@ build_curated_zinc_modules <- function() {
   lapply(curated_modules, normalize_gene_symbol)
 }
 
-
-# -----------------------------
-# 5. fgsea runner
-# -----------------------------
-
 run_fgsea_for_collection <- function(pathways, ranks, source_name, min_size = 2, max_size = 500) {
   if (length(pathways) == 0) {
     return(tibble())
@@ -495,11 +461,6 @@ run_fgsea_for_collection <- function(pathways, ranks, source_name, min_size = 2,
     mutate(source = source_name) %>%
     dplyr::relocate(source, pathway)
 }
-
-
-# -----------------------------
-# 6. Plotting
-# -----------------------------
 
 make_curated_module_dotplot <- function(
     curated_res,
@@ -721,11 +682,6 @@ make_signed_fgsea_dotplot <- function(
 
   invisible(p)
 }
-
-
-# -----------------------------
-# 7. Main execution
-# -----------------------------
 
 message("Output directory: ", path.expand(outdir))
 message("Reading DE results from: ", path.expand(de_results_file))

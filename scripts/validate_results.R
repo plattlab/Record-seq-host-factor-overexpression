@@ -1,4 +1,4 @@
-# Compare regenerated outputs to the archived manuscript inputs.
+
 source("R/setup.R")
 dir.create("validation/reports",recursive=TRUE,showWarnings=FALSE)
 checks <- list()

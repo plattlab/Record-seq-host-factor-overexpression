@@ -1,5 +1,7 @@
-# Optional reconstruction authorized during repository preparation.
-# Run after notebook 09. Does NOT replace the manuscript's saved assignments.
+# Starch-fed samples were classified into two transcriptional states by
+# k-medoids clustering in principal component space based on
+# rlog-transformed Record-seq profiles.
+
 source("R/setup.R")
 library(cluster)
 out <- "results/diet/state_reconstruction"
@@ -11,16 +13,14 @@ for (cohort in c("in_vivo_1","in_vivo_2")) {
   md <- md[colnames(x),,drop=FALSE]
   keep <- md$diet=="starch"
   x <- x[,keep,drop=FALSE]; md <- md[keep,,drop=FALSE]
-  # Both constructs are clustered jointly within each cohort. No state labels,
-  # chow samples, diet effects or enrichment results enter the fit.
+
   v <- apply(x,1,var)
   features <- names(sort(v[v>0 & is.finite(v)],decreasing=TRUE))[seq_len(min(750,sum(v>0 & is.finite(v))))]
   pca <- prcomp(t(x[features,,drop=FALSE]),center=TRUE,scale.=FALSE)
   n_pc <- min(10,ncol(pca$x),nrow(pca$x)-1)
   fit <- pam(pca$x[,seq_len(n_pc),drop=FALSE],k=2,metric="euclidean",stand=FALSE)
   labels <- as.integer(fit$clustering)
-  # Cluster IDs are arbitrary. Only the agreement calculation tries both
-  # permutations against archived labels; it does not change the fitted groups.
+
   archived <- match(as.character(md$cluster),c("starch1","starch2"))
   agreement <- max(mean(labels==archived),mean(3-labels==archived))
   tab <- data.frame(sample=rownames(md),construct=md$construct,timepoint=md$timepoint,

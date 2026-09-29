@@ -1,27 +1,21 @@
 ---
-title: "Spacer characteristics and profile correlations"
+title: "pRseq3 spacer sequence characteristics"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Figure 2D and S6A–F. Reuses the existing figure script. Figure 2D reproduces the archived rounded correlation matrix. Compact inputs retain the original plotting objects and deterministic spacer-feature sample, avoiding the unrelated 209 MB R workspace.
+Genome-aligning and plasmid-aligning fractions were calculated within each biological sample and averaged by construct.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
 knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
 ```
 
-## Existing plotting workflow
+## Plotting workflow
 
 ```{r step-1}
-#!/usr/bin/env Rscript
-
-# Rebuild the standalone Figure 2D correlation panel and candidate Figure 2
-# supplementary panels from the archived Record-seq analysis. All final panels
-# are exported as vector PDFs with ggplot2::ggsave(). The assembled main figure
-# is deliberately not modified.
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -102,12 +96,6 @@ theme_chm <- theme_classic(base_size = 8, base_family = "sans") +
     plot.margin = margin(4, 5, 4, 4)
   )
 
-# ---------------------------------------------------------------------------
-# Figure 2D: preserve the VST/Pearson coefficients reported by the original
-# analysis, but replace the red-white palette with a perceptually ordered blue
-# palette and print the coefficient in each cell.
-# ---------------------------------------------------------------------------
-
 corr_matrix <- matrix(
   c(
     1.000, 0.991, 0.943, 0.964, 0.968, 0.967,
@@ -186,16 +174,8 @@ save_panel(
   3.05
 )
 
-# Load the compact objects saved at the end of the colleague's original pEnR
-# analysis. This retains exactly the original sample filtering and annotations.
 analysis_env <- new.env(parent = emptyenv())
 analysis_env <- readRDS(file.path(data_dir, "compact_plot_inputs.rds"))
-
-# ---------------------------------------------------------------------------
-# Figure S5A: compare pRseq2 and pRseq3-waaQ under the non-stressed condition.
-# The overexpressed waaQ locus is masked before summing genome counts, matching
-# the logic used for the other pRseq3 constructs.
-# ---------------------------------------------------------------------------
 
 failed_paraquat_samples <- c(
   "pFS0453.MG1655.0.Paraquat.BR1_S26",
@@ -313,12 +293,6 @@ save_panel(
   3.10
 )
 
-# ---------------------------------------------------------------------------
-# Figure S5B: proportion of unique spacers aligned to the chromosome or the
-# recording plasmid. This was present in old Figure S5 but absent from the
-# current figure package.
-# ---------------------------------------------------------------------------
-
 alignment_by_sample <- analysis_env$total_counts %>%
   transmute(
     Sample,
@@ -380,10 +354,6 @@ save_panel(
   3.65,
   3.15
 )
-
-# ---------------------------------------------------------------------------
-# Figure S5C: sense/antisense composition of genome-aligning spacers.
-# ---------------------------------------------------------------------------
 
 design_sense <- read_excel(file.path(data_dir, "DesignMatrix.xlsx")) %>%
   filter(Paraquat == 0) %>%
@@ -462,12 +432,6 @@ save_panel(
   3.15
 )
 
-# ---------------------------------------------------------------------------
-# Figures S5D-E: spacer GC content and length. Sample a fixed, large number of
-# spacers from each construct solely to keep the density calculation tractable;
-# the sampling is deterministic and the source table contains ~19 million rows.
-# ---------------------------------------------------------------------------
-
 spacer_features <- readRDS(file.path(data_dir,"spacer_feature_deterministic_sample.rds"))
 write.csv(
   spacer_features,
@@ -526,18 +490,8 @@ save_panel(
   3.05
 )
 
-# Release the 19-million-row feature table before reading the per-gene coverage
-# matrices below.
-
 analysis_env$all_data_info_combined <- NULL
 gc()
-
-# ---------------------------------------------------------------------------
-# Figure S5F: mean normalized spacer coverage across coding sequences and their
-# 300-bp flanks. This recovers the informative metagene panel from old Figure
-# S5. The overexpressed host-factor locus is omitted from each corresponding
-# construct before averaging.
-# ---------------------------------------------------------------------------
 
 coverage_dirs <- c(
   "pFS0453" = "pRseq",

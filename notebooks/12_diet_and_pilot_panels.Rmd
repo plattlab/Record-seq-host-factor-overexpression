@@ -1,28 +1,21 @@
 ---
-title: "In vivo output and diet manuscript panels"
+title: "In vivo diet-associated transcriptional states"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Figure 4B/D/E/F and S9/S10. Reference tables reproduce the exact displayed gene sets. Separate notebooks recompute DE, calibration and enrichment for comparison. The panel IDs below follow the September figure set rather than the earlier source numbering.
+Cross-cohort and cross-construct correlations reported in the text are Pearson correlations restricted to genes retained in both compared sets.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
 knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
 ```
 
-## Existing panel workflow
+## Panel workflow
 
 ```{r step-1}
-#!/usr/bin/env Rscript
-
-# Regenerate Figure 4 diet panels and associated supplementary panels.
-# Main Figure 4 uses the second SPF cohort (WT013 / in_vivo_2), matching the
-# currently assembled figure. The first SPF cohort (WT011 / in_vivo_1) is used
-# as an independent supplementary cohort. pRseq2 is excluded from every diet,
-# validation, concordance, starch-state and colonization panel.
 
 suppressPackageStartupMessages({
   library(cowplot)
@@ -121,10 +114,6 @@ dataset_file_label <- c(
   "iv1" = "First SPF cohort",
   "iv2" = "Second SPF cohort"
 )
-
-# ---------------------------------------------------------------------------
-# Values are recalculated from the WT009 sample summary and gene-count matrix.
-# ---------------------------------------------------------------------------
 
 wt9_summary <- read.delim(
   file.path(root, "data", "pilot", "summarystats_merged.txt"),
@@ -255,12 +244,6 @@ save_panel(
   3.05, 2.40
 )
 
-# ---------------------------------------------------------------------------
-# Figure 4D: longitudinal genome-aligning spacer output in the second cohort.
-# This is the cohort used in the current main figure. Only nomenclature and
-# rendering are changed; the underlying WT013 values are retained.
-# ---------------------------------------------------------------------------
-
 wt13 <- read.delim(
   file.path(root, "data", "diet", "primary_sample_summary.txt"),
   check.names = FALSE
@@ -334,11 +317,6 @@ save_panel(
   file.path(main_out, "Figure_4D_longitudinal_genome_aligning_spacers.pdf"),
   5.20, 2.55
 )
-
-# ---------------------------------------------------------------------------
-# Construct-level chow-versus-starch volcano plots. These use the calibrated
-# DESeq2 contrasts supplied in chow_vs_starch and are not timepoint-specific.
-# ---------------------------------------------------------------------------
 
 read_diet_de <- function(dataset, construct_short) {
   read_csv(
@@ -474,12 +452,6 @@ save_panel(
   7.00, 3.25
 )
 
-# ---------------------------------------------------------------------------
-# SPF-versus-monocolonized pathway contrasts. The input tables were produced
-# from genes significant in the same direction in both pRseq3 constructs.
-# Three non-redundant terms per comparison class are retained for legibility.
-# ---------------------------------------------------------------------------
-
 pathway_group_order <- c(
   "chow shared", "chow SPF only", "starch shared", "starch SPF only"
 )
@@ -490,8 +462,6 @@ pathway_group_labels <- c(
   "starch SPF only" = "Starch: SPF only"
 )
 
-# Use complete, biologically meaningful labels. Long source names are shortened
-# only with explicit abbreviations; they are never clipped with an ellipsis.
 mono_pathway_label <- function(family_key, short_name, source, pathway_name) {
   source_name <- if_else(
     source == "GO",
@@ -640,10 +610,6 @@ save_panel(
   file.path(supp_out, "Figure_S9B_first_SPF_cohort_monocolonized_pathways.pdf"),
   7.00, 4.25
 )
-
-# ---------------------------------------------------------------------------
-# Cross-cohort concordance for the diet contrast.
-# ---------------------------------------------------------------------------
 
 concordance_table <- function(df_first, df_second, lfc_col, sig_col, mode) {
   de_intersection <- intersect(
@@ -838,12 +804,6 @@ save_panel(
   6.60, 2.75
 )
 
-# ---------------------------------------------------------------------------
-# DEG-level overlap with the monocolonized experiment. Monocolonized-only genes
-# are omitted here because they dominate the scale and are not measured SPF
-# responses. The panel focuses on how each SPF DEG set is classified.
-# ---------------------------------------------------------------------------
-
 overlap_counts <- read_csv(
   file.path(diet_results, "monocolonized", "de_lists", "overlap_counts_by_construct.csv"),
   show_col_types = FALSE
@@ -890,10 +850,6 @@ save_panel(
   file.path(supp_out, "Figure_S9E_SPF_monocolonized_DEG_classification.pdf"),
   7.00, 4.10
 )
-
-# ---------------------------------------------------------------------------
-# Starch-associated transcriptional states and their temporal composition.
-# ---------------------------------------------------------------------------
 
 read_umap <- function(dataset) {
   read_csv(
@@ -994,12 +950,6 @@ save_panel(
   7.00, 4.25
 )
 
-# Starch-state pathway panel for the second SPF cohort. Terms are selected from
-# the direction-aware ORA of genes significant in the same direction in both
-# pRseq3 constructs. The non-redundant set emphasizes the supported biological
-# contrast between a stress/pre-adaptation-associated state 1 and a gut-facing
-# resource-use/adaptation-associated state 2. Every retained term has ORA FDR
-# <= 0.10; labels are explicit abbreviations rather than clipped source names.
 state_pathway_selection <- tribble(
   ~source,  ~direction, ~pathway_id,                                                                                       ~label,                              ~display_order,
   "GO",     "starch1",  "BP | GO:0009271",                                                                                "Phage-shock response",                       1,
@@ -1094,7 +1044,6 @@ save_panel(
   7.00, 4.45
 )
 
-# Cross-cohort concordance for starch state 2 versus state 1.
 read_state_de <- function(dataset, construct_short) {
   read_csv(
     file.path(
@@ -1165,7 +1114,6 @@ save_panel(
   6.60, 2.75
 )
 
-# Within-cohort construct concordance for the starch-state contrast.
 state_construct_concordance_frames <- list()
 state_construct_concordance_plots <- list()
 state_within_cohort_overlap_frames <- list()
@@ -1234,8 +1182,6 @@ save_panel(
   6.60, 2.75
 )
 
-# Fecal colonization density in the second cohort, recovered from the old
-# supplementary analysis and redrawn without pRseq2.
 colonization_values <- wt13 %>%
   mutate(
     CFUperG = as.numeric(CFUperG),
@@ -1281,7 +1227,6 @@ save_panel(
   6.70, 3.25
 )
 
-# Compact summary table for audit and manuscript revision.
 summary_table <- bind_rows(
   data.frame(
     cohort = "Second SPF cohort",

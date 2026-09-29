@@ -32,4 +32,20 @@
 - `padj` is not interchangeable with a nominal P value. Diet `calibrated_pvalue` is the original diet Wald P, despite the historical column name.
 - Read the per-notebook preprocessing and exported sample tables for actual retained n. Biological replication is not the same as the number of longitudinal libraries.
 
-The input provenance manifest records original paths/hashes. The packaged checksum manifest is authoritative after lossless compression. Compact RDS inputs have their extraction sources recorded separately.
+The input provenance manifest records source paths and repository checksums. For renamed inputs, `source_sha256` records the checksum before sample-name cleanup. `data/manifest.csv` records the current checksums.
+
+## Experiment identifiers
+
+| Experiment identifier | Directory | Sample names |
+|---|---|---|
+| SCREEN | data/screen | Recording and selection condition with biological replicate number |
+| QSENECA | data/qseneca_calibration | Recording plasmid, aTc concentration and biological replicate |
+| PARAQUAT | data/benchmark and data/paraquat | Recording plasmid, strain, paraquat concentration, biological replicate and library number |
+| CUMA | data/reporter | Library number with construct, concentration and replicate recorded in the design tables |
+| WT009 | data/pilot | WT009 sample number |
+| WT011 | data/diet/in_vivo_dataset_1 | WT011 sample number |
+| WT013 | data/diet/in_vivo_dataset_2 | WT013 sample number |
+| WT012 | data/zinc/in_vivo | WT012 treatment, timepoint and mouse number |
+| ZINC_VITRO | data/zinc/in_vitro | Recording plasmid, zinc condition and library number |
+
+Sequencing-facility job numbers, flow-cell identifiers, lane identifiers and read suffixes have been removed. Library numbers are retained where they distinguish samples. Use the experiment identifier together with the sample name when combining experiments. Counts, metadata and reference tables use matching sample names. Published monocolonized supplementary tables retain their published identifiers.

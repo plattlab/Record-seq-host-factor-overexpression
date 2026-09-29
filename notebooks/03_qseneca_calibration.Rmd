@@ -1,12 +1,12 @@
 ---
-title: "qSENECA calibration against sequencing"
+title: "qSENECA workflow and calibration against deep sequencing"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Figure S3B/C/D. Uses pFS1113 (pRseq2), total identified spacers, and the source Pearson correlation helpers. The schematic S3A is not generated.
+Relationship between qSENECA ΔCt (target amplicons minus total plasmid) and the total number of spacers recovered by deep sequencing.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
@@ -24,7 +24,6 @@ library(patchwork)
 library(stringr)
 library(knitr)
 
-
 theme_pub <- theme_minimal() +
   theme(
     legend.position = "bottom",
@@ -41,8 +40,8 @@ theme_pub <- theme_minimal() +
     panel.grid.minor = element_blank(),
     panel.grid.major = element_blank(),
     axis.text = element_text(size = 8, colour = 'black'),
-    axis.line = element_line(color = 'black'),      # add lines for axes
-    axis.ticks = element_line(color = 'black')      # add ticks for axes
+    axis.line = element_line(color = 'black'),
+    axis.ticks = element_line(color = 'black')
   )
 qs<-read.table("data/qseneca_calibration/qSENECA_data.txt", header = TRUE, sep='\t')
 tc<-read.table("data/qseneca_calibration/totalCounts.txt", header = TRUE, sep='\t')
@@ -57,16 +56,15 @@ qs$identifiedSpacers <-summaryStats$identifiedSpacers[match_index]
 qs$uniqueSpacers <-summaryStats$uniqueSpacers[match_index]
 ```
 
-## Original correlation calculations
+## Correlation calculations
 
 ```{r step-2}
-# Define function to calculate and return Pearson's correlation coefficient
+
 get_pearson_r <- function(df, var1, var2){
   r <- cor(df[[var1]], df[[var2]], method = "pearson")
-  return(round(r, 2))  # rounding the coefficient to 2 decimal places
+  return(round(r, 2))
 }
 
-# Define function to add correlation coefficient annotation to a plot
 add_corr_coeff <- function(p, r){
   p + annotate("text", x = Inf, y = Inf, label = paste("R =", r), hjust = 1, vjust = 1)
 }
@@ -83,7 +81,7 @@ add_stats_to_plot <- function(plot, stats) {
     annotate("text", x = Inf, y = Inf,
              label = paste("R^2 = ", round(stats$r_squared, 3), "\n",
                            "p-value = ", format.pval(stats$p, digits = 3)),
-             hjust = 1.1, vjust = 2, size = 3) # Adjust the size here
+             hjust = 1.1, vjust = 2, size = 3)
 }
 
 qs_453 <- subset(qs,Construct=="453")
@@ -116,7 +114,6 @@ p4 <- ggplot(qs_1113, aes(x = relative.acquisition.efficiency, y = uniqueSpacers
   theme_pub
 p4 <- add_stats_to_plot(p4, stats)
 
-
 ggsave("results/qseneca/Figure_S3B_deltaCt.pdf",p1,width=3,height=3)
 ggsave("results/qseneca/Figure_S3C_relative_acquisition.pdf",p3,width=3,height=3)
 write.csv(qs_1113,"results/qseneca/Figure_S3_source_values.csv",row.names=FALSE)
@@ -142,7 +139,6 @@ p2 <- ggplot(data = qs_1113, aes(x = as.factor(aTc), y = as.numeric(identifiedSp
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
   ggtitle("pFS_1113")+
   theme_pub
-
 
 ggsave("results/qseneca/Figure_S3D_total_spacers.pdf",p2,width=3,height=3)
 ```

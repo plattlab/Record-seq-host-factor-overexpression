@@ -1,8 +1,9 @@
-# Minimal export of the source-selected in vivo module rows used in Figure 5C.
-# No enrichment is refitted here. Full matching table is exported by notebook 14b.
+# Programs also detected in the in vitro zinc-deprivation experiments
+# are labeled with red asterisks.
+
 x <- readr::read_tsv("reference/zinc/fgsea_ecoli_zinc/invivo_vs_invitro_gut_specific_gsea_matched_terms.tsv",show_col_types=FALSE)
 x <- dplyr::filter(x,context=="in vivo")
-# Stars are the two shared modules explicitly marked in the assembled manuscript.
+
 x$shared_marker <- x$module %in% c("Zinc starvation / zinc import","Transition-metal homeostasis")
 x$module <- factor(x$module,levels=rev(c("Zinc starvation / zinc import","Transition-metal homeostasis",
   "Aerobic respiration","Response to starvation","Fe-S / redox-linked metabolism","TCA cycle / respiratory remodeling",

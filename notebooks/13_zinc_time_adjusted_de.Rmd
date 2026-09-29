@@ -1,12 +1,12 @@
 ---
-title: "Zinc differential recording with categorical time"
+title: "Zinc-associated transcriptional responses in vivo"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Single zinc-versus-control model with a categorical time covariate, DESeq2 Wald tests and apeglm effect shrinkage. Preserves the located final DE source threshold of 250 counts with no 25-percent feature removal. The 7,000-count/25-percent settings belong to the older prediction workflow and are not silently substituted here. The original table retains its source flags at adjusted P < 0.05. Figure 5B display uses the September legend threshold, adjusted P <= 0.1 and absolute shrunken effect >= 0.5; Wald P values are not changed by shrinkage. Figure 5A is a schematic.
+Volcano plot showing differentially expressed genes between control and zinc-deficient groups after accounting for sampling time.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
@@ -144,7 +144,7 @@ write_table <- function(x, name) {
 }
 ```
 
-## Original preprocessing
+## Preprocessing
 
 ```{r step-2}
 rec_raw <- recoRdseq.input(

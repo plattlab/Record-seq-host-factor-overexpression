@@ -1,12 +1,12 @@
 ---
-title: "CRISPRi screen quality control"
+title: "Technical quality control of the CRISPRi screen"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Figure S2A–E from 20250524_CRISPRi_screen_final.Rmd. Preserves its raw-count histogram convention, including the source NoSelection1-only raw histogram and triplicate mean normalized histogram. This difference is documented, not silently changed. The density panel uses gene FDR < 0.01 without the separate main-screen effect threshold.
+We checked replicate concordance using Pearson correlation of log₂-transformed counts, and used non-targeting sgRNAs to account for non-selection-related shifts.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
@@ -22,7 +22,7 @@ library(patchwork)
 dir.create("results/screen_qc",recursive=TRUE,showWarnings=FALSE)
 ```
 
-## Final source import
+## Import
 
 ```{r step-2}
 raw_all <- read.table("data/screen/merged_gRNA_counts_all.txt", header=TRUE, sep="\t")
@@ -36,15 +36,12 @@ norm_counts <- read.table("data/screen/AfterSelectionvsWithoutSelectionTh10_V2/A
 ```{r step-3}
 raw_all<-read.table("data/screen/merged_gRNA_counts.txt", header=T, sep="\t")
 
-
-# Now you can proceed with the correlation and plotting as before, but with the new column names
 conditions <- raw_all %>%
   dplyr::select(all_of(c(
     "WithoutSelection1", "WithoutSelection2", "WithoutSelection3",
     "AfterSelection1", "AfterSelection2", "AfterSelection3"
   )))
 
-# Calculate the correlation matrix
 cor_matrix <- cor(conditions)
 
 corrplot::corrplot(
@@ -61,7 +58,7 @@ corrplot::corrplot(
 ## Histograms
 
 ```{r step-4}
-# Process raw_all
+
 raw_all_means <- raw_all %>%
   mutate(
     BeforeRecording = rowMeans(across(contains("BeforeRecording"))),
@@ -71,7 +68,6 @@ raw_all_means <- raw_all %>%
   select(BeforeRecording, BeforeSelection, NoSelection, Selection)%>%
   pivot_longer(everything(), names_to = "Condition", values_to = "Counts")
 
-# Process norm_counts
 norm_counts_means <- norm_counts %>%
   mutate(
     NoSelection = rowMeans(across(contains("WithoutSelection"))),
@@ -80,7 +76,6 @@ norm_counts_means <- norm_counts %>%
   select(NoSelection, Selection) %>%
   pivot_longer(everything(), names_to = "Condition", values_to = "Counts")
 
-# Colors
 my_colors <- c(
   BeforeRecording = "#629BCF",
   BeforeSelection = "#629BCF",
@@ -105,7 +100,6 @@ p_raw <- ggplot(raw_all_means, aes(x = log2(Counts + 1), fill = Condition)) +
     legend.position="none"
   )
 
-# Normalized plot
 p_norm <- ggplot(norm_counts_means, aes(x = log2(Counts + 1), fill = Condition)) +
   geom_histogram(bins = 32, color = "black", size = 0.2) +
   facet_wrap(~Condition, scales = "free", nrow = 1) +
@@ -122,7 +116,6 @@ p_norm <- ggplot(norm_counts_means, aes(x = log2(Counts + 1), fill = Condition))
     legend.position="none"
   )
 
-# Combine plots
 final_plot <- p_raw / (p_norm | plot_spacer())
 final_plot
 ```
@@ -141,19 +134,16 @@ scatter_df <- map_dfr(replicates, function(i) {
       Highlight = ifelse(grepl("Control", sgRNA, ignore.case = TRUE), "highlight", "other")
     )
 
-  # Calculate R²
   r2_val <- summary(lm(Control ~ Selective, data = df))$r.squared
 
   df$R2 <- sprintf("italic(R)^2 == %.2f", r2_val)
   df
 })
 
-# Get one row per replicate for annotation
 r2_labels <- scatter_df %>%
   group_by(Replicate, R2) %>%
-  summarise(x = 2, y = 12, .groups = "drop")  # adjust x and y as needed
+  summarise(x = 2, y = 12, .groups = "drop")
 
-# Plot
 p_scatter <- ggplot(scatter_df, aes(x = Selective, y = Control)) +
 
   geom_point(data = filter(scatter_df, Highlight == "other"),
@@ -191,19 +181,17 @@ lfc.file <- sgrna_summary %>%
   select(sgrna, Gene, lfc)
 
 density.plot <- function(thFDR) {
-  # get gene-level hits
+
   hit_genes <- genesummary %>%
     filter(FDR < thFDR) %>%
     pull(id)
 
-  # split lfc.file into groups
   lfc.of.hits <- lfc.file %>% filter(Gene %in% hit_genes)
   lfc.controls <- lfc.file %>% filter(str_detect(Gene, regex("Control", ignore_case = TRUE)))
   lfc.no.hits <- lfc.file %>%
     mutate(hit = ifelse(Gene %in% hit_genes, "Hit", "No hit")) %>%
     filter(hit == "No hit")
 
-  # plot
   p.lfc <- ggplot() +
     geom_density(data = lfc.of.hits, aes(x = lfc, color = "Hit"), size = 0.8) +
     geom_density(data = lfc.no.hits, aes(x = lfc, color = "No hit"), size = 0.8) +

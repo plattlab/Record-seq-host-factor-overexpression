@@ -1,12 +1,12 @@
 ---
-title: "CRISPRi screen hit annotation and GO enrichment"
+title: "CRISPRi screen analysis"
 output:
   html_document:
     toc: true
     code_folding: show
 ---
 
-Starts from the final MAGeCK outputs. Retains direction-specific FDR < 0.01 and absolute log2 fold change > 0.5. GO biological-process testing uses the measured gene universe, term sizes 5–300, hypergeometric tests and BH correction within each direction. Existing Figure 1C/E and S4 artwork is not regenerated.
+GO biological-process overrepresentation analysis for depleted and enriched screen hits.
 
 ```{r setup, include=FALSE}
 source("R/setup.R")
@@ -16,7 +16,6 @@ knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
 ## Packages and input
 
 ```{r step-1}
-#!/usr/bin/env Rscript
 
 suppressPackageStartupMessages({
   library(AnnotationDbi)
@@ -65,7 +64,7 @@ write_csv(hit_counts, file.path(out_dir, "CRISPRi_hit_counts.csv"))
 ## GO overrepresentation
 
 ```{r step-3}
-# Direction-aware GO biological-process over-representation analysis.
+
 universe <- unique(screen$gene)
 go_map <- suppressMessages(AnnotationDbi::select(
   org.EcK12.eg.db,
