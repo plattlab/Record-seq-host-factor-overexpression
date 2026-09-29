@@ -96,19 +96,23 @@ theme_chm <- theme_classic(base_size = 8, base_family = "sans") +
     plot.margin = margin(4, 5, 4, 4)
   )
 
-corr_matrix <- matrix(
-  c(
-    1.000, 0.991, 0.943, 0.964, 0.968, 0.967,
-    0.991, 1.000, 0.953, 0.974, 0.979, 0.978,
-    0.943, 0.953, 1.000, 0.970, 0.964, 0.965,
-    0.964, 0.974, 0.970, 1.000, 0.991, 0.991,
-    0.968, 0.979, 0.964, 0.991, 1.000, 0.999,
-    0.967, 0.978, 0.965, 0.991, 0.999, 1.000
-  ),
-  nrow = 6,
-  byrow = TRUE,
-  dimnames = list(construct_levels, construct_levels)
+mean_vst_file <- file.path(derived_out, "Figure_2D_mean_VST_gene_profiles.csv")
+if (!file.exists(mean_vst_file)) {
+  stop("Run notebooks/04_recording_output.Rmd to calculate the mean VST gene profiles.")
+}
+mean_vst <- as.matrix(
+  read.csv(mean_vst_file, row.names = 1, check.names = FALSE)
 )
+colnames(mean_vst) <- unname(recode_construct[colnames(mean_vst)])
+stopifnot(
+  !anyNA(colnames(mean_vst)),
+  !anyDuplicated(colnames(mean_vst)),
+  setequal(colnames(mean_vst), construct_levels),
+  is.numeric(mean_vst),
+  all(is.finite(mean_vst))
+)
+mean_vst <- mean_vst[, construct_levels, drop = FALSE]
+corr_matrix <- cor(mean_vst, method = "pearson")
 
 write.csv(
   corr_matrix,

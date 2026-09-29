@@ -8,7 +8,7 @@ Notebooks are in `notebooks/`. Run them in numerical order with `scripts/run_all
 | S2A–E | 02_screen_quality_control | Raw and MAGeCK-normalized sgRNA counts |
 | S3B–D | 03_qseneca_calibration | qSENECA measurements and sequencing summaries |
 | 2B/C | 04_recording_output | Gene counts and experimental design |
-| 2D | 04_recording_output and 05_spacer_characteristics | Variance-stabilized gene counts and the figure correlation table |
+| 2D | 04_recording_output and 05_spacer_characteristics | Gene counts and experimental design. Notebook 04 calculates mean VST gene profiles, and notebook 05 calculates and plots their Pearson correlations. |
 | S6A–F | 05_spacer_characteristics | Spacer counts, alignment and orientation summaries, spacer sequences and gene coverage |
 | S7A/B | 06_cuminic_acid_reporter | Reporter coverage, spacer counts and qRT-PCR measurements |
 | 3B/C, S8A–D | 07_paraquat_panels | DESeq2 and edgeR result tables, gene counts and core marker list |

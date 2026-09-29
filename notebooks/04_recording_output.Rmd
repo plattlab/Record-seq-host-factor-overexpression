@@ -147,6 +147,7 @@ Pearson correlations of variance-stabilized mean gene-aligning spacer count prof
 ```{r correlation-recompute}
 rec1tf <- recoRdseq.transform(rec1,rec1d,transformation="vst")
 mean_vst <- sapply(unique(as.character(rec1d$Gene)),function(g)rowMeans(rec1tf[,rownames(rec1d)[rec1d$Gene==g],drop=FALSE]))
+write.csv(mean_vst,"results/figure2/tables/Figure_2D_mean_VST_gene_profiles.csv")
 cor_vst <- cor(mean_vst,method="pearson")
 write.csv(cor_vst,"results/figure2/tables/Figure_2D_recomputed_VST_correlations.csv")
 ```
