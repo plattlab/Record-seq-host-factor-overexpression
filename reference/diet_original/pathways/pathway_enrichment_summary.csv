@@ -1,7 +1,7 @@
 dataset,comparison,same_direction_DEGs,ORA_hits_FDR10,fgsea_hits_FDR10
-in_vivo_1,raw_diet,chow=177; starch=158,358,92
-in_vivo_1,calibrated_diet,chow=131; starch=108,305,233
-in_vivo_1,starch_state,starch1=26; starch2=15,115,0
-in_vivo_2,raw_diet,chow=179; starch=428,389,0
-in_vivo_2,calibrated_diet,chow=135; starch=281,315,0
-in_vivo_2,starch_state,starch1=77; starch2=36,108,0
+independent_cohort,raw_diet,chow=177; starch=158,358,92
+independent_cohort,calibrated_diet,chow=131; starch=108,305,233
+independent_cohort,starch_state,starch1=26; starch2=15,115,0
+primary_cohort,raw_diet,chow=179; starch=428,389,0
+primary_cohort,calibrated_diet,chow=135; starch=281,315,0
+primary_cohort,starch_state,starch1=77; starch2=36,108,0

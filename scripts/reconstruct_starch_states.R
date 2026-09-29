@@ -7,7 +7,7 @@ library(cluster)
 out <- "results/diet/state_reconstruction"
 dir.create(out,recursive=TRUE,showWarnings=FALSE)
 report <- list()
-for (cohort in c("in_vivo_1","in_vivo_2")) {
+for (cohort in c("independent_cohort","primary_cohort")) {
   x <- as.matrix(read.csv(paste0("results/diet/tables/recordseq_rlog_matrix_",cohort,".csv"),row.names=1,check.names=FALSE))
   md <- read.csv(paste0("results/diet/tables/recordseq_metadata_after_preprocess_",cohort,".csv"),row.names=1,check.names=FALSE)
   md <- md[colnames(x),,drop=FALSE]

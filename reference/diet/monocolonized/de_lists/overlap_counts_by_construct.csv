@@ -1,33 +1,33 @@
 dataset,construct,direction,category,n
-in_vivo_1,pRec3_cyaA,chow,Monocolonized only,904
-in_vivo_1,pRec3_cyaA,chow,Shared same direction,110
-in_vivo_1,pRec3_cyaA,chow,SPF only,88
-in_vivo_1,pRec3_cyaA,chow,Opposite direction,84
-in_vivo_1,pRec3_cyaA,starch,Monocolonized only,327
-in_vivo_1,pRec3_cyaA,starch,Shared same direction,62
-in_vivo_1,pRec3_cyaA,starch,SPF only,195
-in_vivo_1,pRec3_cyaA,starch,Opposite direction,24
-in_vivo_1,pRec3_yceQ,chow,Monocolonized only,938
-in_vivo_1,pRec3_yceQ,chow,Shared same direction,109
-in_vivo_1,pRec3_yceQ,chow,SPF only,121
-in_vivo_1,pRec3_yceQ,chow,Opposite direction,51
-in_vivo_1,pRec3_yceQ,starch,Monocolonized only,358
-in_vivo_1,pRec3_yceQ,starch,Shared same direction,36
-in_vivo_1,pRec3_yceQ,starch,SPF only,106
-in_vivo_1,pRec3_yceQ,starch,Opposite direction,19
-in_vivo_2,pRec3_cyaA,chow,Monocolonized only,806
-in_vivo_2,pRec3_cyaA,chow,Shared same direction,83
-in_vivo_2,pRec3_cyaA,chow,SPF only,97
-in_vivo_2,pRec3_cyaA,chow,Opposite direction,209
-in_vivo_2,pRec3_cyaA,starch,Monocolonized only,324
-in_vivo_2,pRec3_cyaA,starch,Shared same direction,59
-in_vivo_2,pRec3_cyaA,starch,SPF only,285
-in_vivo_2,pRec3_cyaA,starch,Opposite direction,30
-in_vivo_2,pRec3_yceQ,chow,Monocolonized only,841
-in_vivo_2,pRec3_yceQ,chow,Shared same direction,74
-in_vivo_2,pRec3_yceQ,chow,SPF only,81
-in_vivo_2,pRec3_yceQ,chow,Opposite direction,183
-in_vivo_2,pRec3_yceQ,starch,Monocolonized only,314
-in_vivo_2,pRec3_yceQ,starch,Shared same direction,57
-in_vivo_2,pRec3_yceQ,starch,SPF only,246
-in_vivo_2,pRec3_yceQ,starch,Opposite direction,42
+independent_cohort,pRseq3-cyaA,chow,Monocolonized only,904
+independent_cohort,pRseq3-cyaA,chow,Shared same direction,110
+independent_cohort,pRseq3-cyaA,chow,SPF only,88
+independent_cohort,pRseq3-cyaA,chow,Opposite direction,84
+independent_cohort,pRseq3-cyaA,starch,Monocolonized only,327
+independent_cohort,pRseq3-cyaA,starch,Shared same direction,62
+independent_cohort,pRseq3-cyaA,starch,SPF only,195
+independent_cohort,pRseq3-cyaA,starch,Opposite direction,24
+independent_cohort,pRseq3-yceQ,chow,Monocolonized only,938
+independent_cohort,pRseq3-yceQ,chow,Shared same direction,109
+independent_cohort,pRseq3-yceQ,chow,SPF only,121
+independent_cohort,pRseq3-yceQ,chow,Opposite direction,51
+independent_cohort,pRseq3-yceQ,starch,Monocolonized only,358
+independent_cohort,pRseq3-yceQ,starch,Shared same direction,36
+independent_cohort,pRseq3-yceQ,starch,SPF only,106
+independent_cohort,pRseq3-yceQ,starch,Opposite direction,19
+primary_cohort,pRseq3-cyaA,chow,Monocolonized only,806
+primary_cohort,pRseq3-cyaA,chow,Shared same direction,83
+primary_cohort,pRseq3-cyaA,chow,SPF only,97
+primary_cohort,pRseq3-cyaA,chow,Opposite direction,209
+primary_cohort,pRseq3-cyaA,starch,Monocolonized only,324
+primary_cohort,pRseq3-cyaA,starch,Shared same direction,59
+primary_cohort,pRseq3-cyaA,starch,SPF only,285
+primary_cohort,pRseq3-cyaA,starch,Opposite direction,30
+primary_cohort,pRseq3-yceQ,chow,Monocolonized only,841
+primary_cohort,pRseq3-yceQ,chow,Shared same direction,74
+primary_cohort,pRseq3-yceQ,chow,SPF only,81
+primary_cohort,pRseq3-yceQ,chow,Opposite direction,183
+primary_cohort,pRseq3-yceQ,starch,Monocolonized only,314
+primary_cohort,pRseq3-yceQ,starch,Shared same direction,57
+primary_cohort,pRseq3-yceQ,starch,SPF only,246
+primary_cohort,pRseq3-yceQ,starch,Opposite direction,42

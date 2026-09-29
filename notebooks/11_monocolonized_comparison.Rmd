@@ -37,8 +37,8 @@ dir.create(out_tables, recursive = TRUE, showWarnings = FALSE)
 dir.create(out_pathways, recursive = TRUE, showWarnings = FALSE)
 dir.create(out_figures, recursive = TRUE, showWarnings = FALSE)
 
-datasets <- c("in_vivo_1", "in_vivo_2")
-constructs <- c("pRec3_cyaA", "pRec3_yceQ")
+datasets <- c("independent_cohort", "primary_cohort")
+constructs <- c("pRseq3-cyaA", "pRseq3-yceQ")
 pathway_fdr <- 0.10
 pathway_plot_pvalue <- 0.05
 col_chow <- "#538bce"
@@ -330,7 +330,7 @@ plot_deg_overlap <- function(all_counts) {
   all_counts$category <- factor(all_counts$category, c("Monocolonized only", "Shared same direction", "SPF only", "Opposite direction"))
   p <- ggplot(all_counts, aes(direction, n, fill = category)) +
     geom_col(width = 0.72, colour = "white", linewidth = 0.2) +
-    facet_grid(dataset ~ construct, labeller = labeller(construct = function(x) sub("pRec3_", "", x))) +
+    facet_grid(dataset ~ construct, labeller = labeller(construct = function(x) sub("pRseq3_", "", x))) +
     scale_fill_manual(values = c("Monocolonized only" = col_mono_only, "Shared same direction" = col_shared, "SPF only" = col_spf_only, "Opposite direction" = col_opposite)) +
     labs(x = NULL, y = "DEGs", fill = NULL) +
     theme_classic(base_size = 9) +

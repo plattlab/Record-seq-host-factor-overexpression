@@ -28,26 +28,26 @@ dir.create("results/figure2/tables",recursive=TRUE,showWarnings=FALSE)
 ```{r step-2}
 
 rec<-read.table("data/benchmark/outputs/countsMatrices/genomeCounts.txt", header = TRUE, sep='\t') %>%
-  dplyr::select(-c(outputs.alignments.genomeBams.pFS0453.MG1655.0.Paraquat.BR1_S26.bam,
-                   outputs.alignments.genomeBams.pFS0453.MG1655.1.Paraquat.BR1_S38.bam,
-                   outputs.alignments.genomeBams.pFS1113.MG1655.001.Paraquat.BR1_S50.bam,
-                   outputs.alignments.genomeBams.pFS1113.MG1655.10.Paraquat.BR1_S62.bam,
-                   outputs.alignments.genomeBams.pMC0198cyaA.MG1655.01.Paraquat.BR1_S74.bam,
-                   outputs.alignments.genomeBams.pMC0196hemN.MG1655.0.Paraquat.BR1_S86.bam,
-                   outputs.alignments.genomeBams.pMC0196hemN.MG1655.1.Paraquat.BR1_S98.bam,
-                   outputs.alignments.genomeBams.pMC198rfaD.MG1655.001.Paraquat.BR1_S110.bam)) %>%
-  dplyr::select(-contains("pMC195waaQ"))
+  dplyr::select(-c(outputs.alignments.genomeBams.pRseq.MG1655.0.Paraquat.BR1_S26.bam,
+                   outputs.alignments.genomeBams.pRseq.MG1655.1.Paraquat.BR1_S38.bam,
+                   outputs.alignments.genomeBams.pRseq2.MG1655.001.Paraquat.BR1_S50.bam,
+                   outputs.alignments.genomeBams.pRseq2.MG1655.10.Paraquat.BR1_S62.bam,
+                   outputs.alignments.genomeBams.pRseq3_cyaA.MG1655.01.Paraquat.BR1_S74.bam,
+                   outputs.alignments.genomeBams.pRseq3_hemN.MG1655.0.Paraquat.BR1_S86.bam,
+                   outputs.alignments.genomeBams.pRseq3_hemN.MG1655.1.Paraquat.BR1_S98.bam,
+                   outputs.alignments.genomeBams.pRseq3_hldD.MG1655.001.Paraquat.BR1_S110.bam)) %>%
+  dplyr::select(-contains("pRseq3_waaQ"))
 
 recd<-as.data.frame(read_excel("data/benchmark/DesignMatrix.xlsx")) %>%
-  dplyr::filter(!(Sample %in% c("pFS0453.MG1655.0.Paraquat.BR1_S26",
-                                "pFS0453.MG1655.1.Paraquat.BR1_S38",
-                                "pFS1113.MG1655.001.Paraquat.BR1_S50",
-                                "pFS1113.MG1655.10.Paraquat.BR1_S62",
-                                "pMC0198cyaA.MG1655.01.Paraquat.BR1_S74",
-                                "pMC0196hemN.MG1655.0.Paraquat.BR1_S86",
-                                "pMC0196hemN.MG1655.1.Paraquat.BR1_S98",
-                                "pMC198rfaD.MG1655.001.Paraquat.BR1_S110"))) %>%
-  dplyr::filter(!grepl("pMC195waaQ", Sample))
+  dplyr::filter(!(Sample %in% c("pRseq.MG1655.0.Paraquat.BR1_S26",
+                                "pRseq.MG1655.1.Paraquat.BR1_S38",
+                                "pRseq2.MG1655.001.Paraquat.BR1_S50",
+                                "pRseq2.MG1655.10.Paraquat.BR1_S62",
+                                "pRseq3_cyaA.MG1655.01.Paraquat.BR1_S74",
+                                "pRseq3_hemN.MG1655.0.Paraquat.BR1_S86",
+                                "pRseq3_hemN.MG1655.1.Paraquat.BR1_S98",
+                                "pRseq3_hldD.MG1655.001.Paraquat.BR1_S110"))) %>%
+  dplyr::filter(!grepl("pRseq3_waaQ", Sample))
 
 for(i in 1:length(recd$Sample)){
    colnames(rec)[which(grepl(paste0(".",recd$Sample[i],".bam"), colnames(rec)))]<-recd$Sample[i]
@@ -55,8 +55,8 @@ for(i in 1:length(recd$Sample)){
 
 recd <- recd %>%
   mutate(Gene = recode(Gene,
-                       "control453" = "cntrl.pFS453",
-                       "control1113" = "cntrl.pFS1113",
+                       "pRseq" = "pRseq",
+                       "pRseq2" = "pRseq2",
                        "rfaD" = "hldD")) %>%
   dplyr::filter(Paraquat==0)
 recd$Paraquat <- NULL
@@ -71,14 +71,14 @@ rec<- rec %>%
 total_counts <- read.table("data/benchmark/outputs/countsMatrices/totalCounts.txt", header = TRUE, sep='\t')
 total_counts$sampleName <- gsub("-", ".", total_counts$sampleName)
 total_counts <- total_counts%>%
-  dplyr::filter(!(sampleName %in% c("pFS0453.MG1655.0.Paraquat.BR1_S26",
-                                "pFS0453.MG1655.1.Paraquat.BR1_S38",
-                                "pFS1113.MG1655.001.Paraquat.BR1_S50",
-                                "pFS1113.MG1655.10.Paraquat.BR1_S62",
-                                "pMC0198cyaA.MG1655.01.Paraquat.BR1_S74",
-                                "pMC0196hemN.MG1655.0.Paraquat.BR1_S86",
-                                "pMC0196hemN.MG1655.1.Paraquat.BR1_S98",
-                                "pMC198rfaD.MG1655.001.Paraquat.BR1_S110")))
+  dplyr::filter(!(sampleName %in% c("pRseq.MG1655.0.Paraquat.BR1_S26",
+                                "pRseq.MG1655.1.Paraquat.BR1_S38",
+                                "pRseq2.MG1655.001.Paraquat.BR1_S50",
+                                "pRseq2.MG1655.10.Paraquat.BR1_S62",
+                                "pRseq3_cyaA.MG1655.01.Paraquat.BR1_S74",
+                                "pRseq3_hemN.MG1655.0.Paraquat.BR1_S86",
+                                "pRseq3_hemN.MG1655.1.Paraquat.BR1_S98",
+                                "pRseq3_hldD.MG1655.001.Paraquat.BR1_S110")))
 
 match_index <- match(total_counts$sampleName, recd$Sample)
 total_counts$Gene <- recd$Gene[match_index]
@@ -90,7 +90,7 @@ total_counts_long <- total_counts %>%
   dplyr::select(Gene,genomeCounts, plasmidCounts) %>%
   tidyr::gather(key = "variable", value = "value", -c(Gene))
 
-gene_order <- c("cntrl.pFS453" , "cntrl.pFS1113", "cyaA", "hemN", "hldD", "yceQ")
+gene_order <- c("pRseq" , "pRseq2", "cyaA", "hemN", "hldD", "yceQ")
 total_counts_long$Gene <- factor(total_counts_long$Gene, levels = gene_order)
 
 recd$Paraquat<-NULL
@@ -121,7 +121,7 @@ merged_data_wide <- merged_data_mean %>%
 ## Panel exports
 
 ```{r step-3}
-construct_palette <- c("cntrl.pFS453"="#B8B8B8", "cntrl.pFS1113"="#7F7F7F", cyaA="#007B6C", hemN="#5F459B", hldD="#3375BA", yceQ="#C21E5C")
+construct_palette <- c("pRseq"="#B8B8B8", "pRseq2"="#7F7F7F", cyaA="#007B6C", hemN="#5F459B", hldD="#3375BA", yceQ="#C21E5C")
 p_b <- ggplot(total_counts, aes(Gene, genomeCounts, fill=Gene)) +
   stat_summary(fun=mean, geom="col") + geom_point(size=1) +
   scale_fill_manual(values=construct_palette) + theme_classic() +

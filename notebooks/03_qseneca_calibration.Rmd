@@ -84,31 +84,31 @@ add_stats_to_plot <- function(plot, stats) {
              hjust = 1.1, vjust = 2, size = 3)
 }
 
-qs_453 <- subset(qs,Construct=="453")
-qs_1113 <- subset(qs,Construct=="1113")
-stats <- get_pearson_r_p(qs_1113, "dCt", "identifiedSpacers")
-p1 <- ggplot(qs_1113, aes(x = dCt, y = identifiedSpacers)) +
+qs_pRseq <- subset(qs,Construct=="pRseq")
+qs_pRseq2 <- subset(qs,Construct=="pRseq2")
+stats <- get_pearson_r_p(qs_pRseq2, "dCt", "identifiedSpacers")
+p1 <- ggplot(qs_pRseq2, aes(x = dCt, y = identifiedSpacers)) +
   geom_smooth(method = "lm", se = FALSE, color = "#FFD800") +
   geom_point(color="#0056B9") +
   theme_pub
 p1 <- add_stats_to_plot(p1, stats)
 
-stats <- get_pearson_r_p(qs_1113, "dCt", "uniqueSpacers")
-p2 <- ggplot(qs_1113, aes(x = dCt, y = uniqueSpacers)) +
+stats <- get_pearson_r_p(qs_pRseq2, "dCt", "uniqueSpacers")
+p2 <- ggplot(qs_pRseq2, aes(x = dCt, y = uniqueSpacers)) +
   geom_smooth(method = "lm", se = FALSE, color = "#FFD800") +
   geom_point(color="#0056B9") +
   theme_pub
 p2 <- add_stats_to_plot(p2, stats)
 
-stats <- get_pearson_r_p(qs_1113, "relative.acquisition.efficiency", "identifiedSpacers")
-p3 <- ggplot(qs_1113, aes(x = relative.acquisition.efficiency, y = identifiedSpacers)) +
+stats <- get_pearson_r_p(qs_pRseq2, "relative.acquisition.efficiency", "identifiedSpacers")
+p3 <- ggplot(qs_pRseq2, aes(x = relative.acquisition.efficiency, y = identifiedSpacers)) +
   geom_smooth(method = "lm", se = FALSE, color = "#FFD800") +
   geom_point(color="#0056B9") +
   theme_pub
 p3 <- add_stats_to_plot(p3, stats)
 
-stats <- get_pearson_r_p(qs_1113, "relative.acquisition.efficiency", "uniqueSpacers")
-p4 <- ggplot(qs_1113, aes(x = relative.acquisition.efficiency, y = uniqueSpacers)) +
+stats <- get_pearson_r_p(qs_pRseq2, "relative.acquisition.efficiency", "uniqueSpacers")
+p4 <- ggplot(qs_pRseq2, aes(x = relative.acquisition.efficiency, y = uniqueSpacers)) +
   geom_smooth(method = "lm", se = FALSE, color = "#FFD800") +
   geom_point(color="#0056B9") +
   theme_pub
@@ -116,7 +116,7 @@ p4 <- add_stats_to_plot(p4, stats)
 
 ggsave("results/qseneca/Figure_S3B_deltaCt.pdf",p1,width=3,height=3)
 ggsave("results/qseneca/Figure_S3C_relative_acquisition.pdf",p3,width=3,height=3)
-write.csv(qs_1113,"results/qseneca/Figure_S3_source_values.csv",row.names=FALSE)
+write.csv(qs_pRseq2,"results/qseneca/Figure_S3_source_values.csv",row.names=FALSE)
 ```
 
 ## Count panel
@@ -124,20 +124,20 @@ write.csv(qs_1113,"results/qseneca/Figure_S3_source_values.csv",row.names=FALSE)
 ```{r step-3}
 dodge <- position_dodge(width=0.9)
 
-p1<- ggplot(data = qs_453, aes(x = as.factor(aTc), y = as.numeric(identifiedSpacers))) +
+p1<- ggplot(data = qs_pRseq, aes(x = as.factor(aTc), y = as.numeric(identifiedSpacers))) +
   geom_bar(stat = "summary", fun.y = "mean", position = "dodge", color="#255AA9", fill="#255AA9")+
   geom_point(position = dodge, size = 1, color = "black") +
   labs(x = "aTc", y = "total spacers", fill = "aTc") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  ggtitle("pFS_0453")+
+  ggtitle("pRseq")+
   theme_pub
 
-p2 <- ggplot(data = qs_1113, aes(x = as.factor(aTc), y = as.numeric(identifiedSpacers))) +
+p2 <- ggplot(data = qs_pRseq2, aes(x = as.factor(aTc), y = as.numeric(identifiedSpacers))) +
   geom_bar(stat = "summary", fun.y = "mean", position = "dodge", color="#255AA9", fill="#255AA9")+
   geom_point(position = dodge, size = 1, color = "black") +
   labs(x = "aTc", y = "total spacers", fill = "aTc") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  ggtitle("pFS_1113")+
+  ggtitle("pRseq2")+
   theme_pub
 
 ggsave("results/qseneca/Figure_S3D_total_spacers.pdf",p2,width=3,height=3)

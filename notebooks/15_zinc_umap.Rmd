@@ -149,7 +149,7 @@ ggsave(
 )
 
 message(
-  "Wrote Figure S10A only: top_n=", top_n,
+  "Wrote Figure S11A: top_n=", top_n,
   "; n_neighbors=", n_neighbors,
   "; min_dist=", min_dist,
   "; metric=", distance_metric,
@@ -181,7 +181,7 @@ set.seed(20260727)
 figure_dir <- "results/zinc/supplement"
 data_dir <- "results/zinc/supplement/tables"
 in_vitro_counts_file <- "data/zinc/in_vitro/genomeCounts.txt"
-in_vitro_metadata_file <- "data/zinc/in_vitro/Zinc_pFS1113_vs_YceQ_Metadata.txt"
+in_vitro_metadata_file <- "data/zinc/in_vitro/Zinc_pRseq2_vs_YceQ_Metadata.txt"
 in_vitro_de_file <- "reference/zinc/in_vitro_zinc_vs_control_full_DESeq2.csv"
 dir.create(data_dir,recursive=TRUE,showWarnings=FALSE)
 
@@ -246,12 +246,12 @@ annotation_cols <- c("Geneid", "Chr", "Start", "End", "Strand", "Length")
 sample_cols <- setdiff(colnames(raw_counts), annotation_cols)
 renamed_samples <- str_replace(
   sample_cols,
-  ".*(pRec3yceQ|pFS1113).*?(S[0-9]+).*",
+  ".*(pRseq3-yceQ|pRseq2).*?(S[0-9]+).*",
   "\\1_\\2"
 )
 names(renamed_samples) <- sample_cols
 selected_sample_cols <- sample_cols[
-  str_detect(unname(renamed_samples), "^(pFS1113|pRec3yceQ)_S[0-9]+$")
+  str_detect(unname(renamed_samples), "^(pRseq2|pRseq3-yceQ)_S[0-9]+$")
 ]
 
 in_vitro_counts <- as.matrix(raw_counts[, selected_sample_cols, drop = FALSE])
@@ -266,11 +266,11 @@ in_vitro_md <- read.table(
   check.names = FALSE,
   stringsAsFactors = FALSE
 ) %>%
-  filter(Experiment %in% c("pRec2", "pRec3-yceQ")) %>%
+  filter(Experiment %in% c("pRseq2", "pRseq3-yceQ")) %>%
   mutate(
     sample_id = Sequencing_ID,
     construct = factor(
-      recode(Experiment, "pRec2" = "pRseq2", "pRec3-yceQ" = "pRseq3-yceQ"),
+      recode(Experiment, "pRseq2" = "pRseq2", "pRseq3-yceQ" = "pRseq3-yceQ"),
       levels = c("pRseq2", "pRseq3-yceQ")
     ),
     zinc_mM = as.numeric(Treatment)

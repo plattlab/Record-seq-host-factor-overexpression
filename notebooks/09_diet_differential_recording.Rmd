@@ -33,18 +33,18 @@ dir.create(table_dir, recursive = TRUE, showWarnings = FALSE)
 timepoint_levels <- c("12h", "24h", "48h", "72h", "96h")
 padj_cutoff <- 0.05
 lfc_cutoff <- 0.5
-constructs_keep <- c("pRec3_cyaA", "pRec3_yceQ")
+constructs_keep <- c("pRseq3-cyaA", "pRseq3-yceQ")
 
 dataset_configs <- list(
-  in_vivo_1 = list(
-    dataset_id = "in_vivo_1",
-    counts = file.path(root_dir, "data", "diet", "in_vivo_dataset_1", "genomeCounts.txt"),
-    metadata = file.path(root_dir, "data", "diet", "in_vivo_dataset_1", "wt011_metadata_pRec3_final_clusters.txt")
+  independent_cohort = list(
+    dataset_id = "independent_cohort",
+    counts = file.path(root_dir, "data", "diet", "independent_cohort", "genomeCounts.txt"),
+    metadata = file.path(root_dir, "data", "diet", "independent_cohort", "independent_cohort_metadata_pRseq3_final_clusters.txt")
   ),
-  in_vivo_2 = list(
-    dataset_id = "in_vivo_2",
-    counts = file.path(root_dir, "data", "diet", "in_vivo_dataset_2", "genomeCounts.txt"),
-    metadata = file.path(root_dir, "data", "diet", "in_vivo_dataset_2", "wt013_metadata_pRec3_final_clusters.txt")
+  primary_cohort = list(
+    dataset_id = "primary_cohort",
+    counts = file.path(root_dir, "data", "diet", "primary_cohort", "genomeCounts.txt"),
+    metadata = file.path(root_dir, "data", "diet", "primary_cohort", "primary_cohort_metadata_pRseq3_final_clusters.txt")
   )
 )
 

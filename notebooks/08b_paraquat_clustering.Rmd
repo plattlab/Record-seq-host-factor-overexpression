@@ -30,24 +30,24 @@ dir.create("results/paraquat/clustering",recursive=TRUE,showWarnings=FALSE)
 
 ```{r step-2}
 rec<-read.table("data/benchmark/outputs/countsMatrices/genomeCounts.txt", header = TRUE, sep='\t') %>%
-  dplyr::select(-c(outputs.alignments.genomeBams.pFS0453.MG1655.0.Paraquat.BR1_S26.bam,
-                   outputs.alignments.genomeBams.pFS0453.MG1655.1.Paraquat.BR1_S38.bam,
-                   outputs.alignments.genomeBams.pFS1113.MG1655.001.Paraquat.BR1_S50.bam,
-                   outputs.alignments.genomeBams.pFS1113.MG1655.10.Paraquat.BR1_S62.bam,
-                   outputs.alignments.genomeBams.pMC0198cyaA.MG1655.01.Paraquat.BR1_S74.bam,
-                   outputs.alignments.genomeBams.pMC0196hemN.MG1655.0.Paraquat.BR1_S86.bam,
-                   outputs.alignments.genomeBams.pMC0196hemN.MG1655.1.Paraquat.BR1_S98.bam,
-                   outputs.alignments.genomeBams.pMC198rfaD.MG1655.001.Paraquat.BR1_S110.bam))
+  dplyr::select(-c(outputs.alignments.genomeBams.pRseq.MG1655.0.Paraquat.BR1_S26.bam,
+                   outputs.alignments.genomeBams.pRseq.MG1655.1.Paraquat.BR1_S38.bam,
+                   outputs.alignments.genomeBams.pRseq2.MG1655.001.Paraquat.BR1_S50.bam,
+                   outputs.alignments.genomeBams.pRseq2.MG1655.10.Paraquat.BR1_S62.bam,
+                   outputs.alignments.genomeBams.pRseq3_cyaA.MG1655.01.Paraquat.BR1_S74.bam,
+                   outputs.alignments.genomeBams.pRseq3_hemN.MG1655.0.Paraquat.BR1_S86.bam,
+                   outputs.alignments.genomeBams.pRseq3_hemN.MG1655.1.Paraquat.BR1_S98.bam,
+                   outputs.alignments.genomeBams.pRseq3_hldD.MG1655.001.Paraquat.BR1_S110.bam))
 
 recd<-as.data.frame(read_excel("data/benchmark/DesignMatrix.xlsx")) %>%
-  dplyr::filter(!(Sample %in% c("pFS0453.MG1655.0.Paraquat.BR1_S26",
-                                "pFS0453.MG1655.1.Paraquat.BR1_S38",
-                                "pFS1113.MG1655.001.Paraquat.BR1_S50",
-                                "pFS1113.MG1655.10.Paraquat.BR1_S62",
-                                "pMC0198cyaA.MG1655.01.Paraquat.BR1_S74",
-                                "pMC0196hemN.MG1655.0.Paraquat.BR1_S86",
-                                "pMC0196hemN.MG1655.1.Paraquat.BR1_S98",
-                                "pMC198rfaD.MG1655.001.Paraquat.BR1_S110")))
+  dplyr::filter(!(Sample %in% c("pRseq.MG1655.0.Paraquat.BR1_S26",
+                                "pRseq.MG1655.1.Paraquat.BR1_S38",
+                                "pRseq2.MG1655.001.Paraquat.BR1_S50",
+                                "pRseq2.MG1655.10.Paraquat.BR1_S62",
+                                "pRseq3_cyaA.MG1655.01.Paraquat.BR1_S74",
+                                "pRseq3_hemN.MG1655.0.Paraquat.BR1_S86",
+                                "pRseq3_hemN.MG1655.1.Paraquat.BR1_S98",
+                                "pRseq3_hldD.MG1655.001.Paraquat.BR1_S110")))
 
 recd<-recd[-which(recd$Gene=="waaQ"),]
 
@@ -57,8 +57,8 @@ for(i in 1:length(recd$Sample)){
 
 recd <- recd %>%
   mutate(Gene = recode(Gene,
-                       "control453" = "cntrl.pFS453",
-                       "control1113" = "cntrl.pFS1113",
+                       "pRseq" = "pRseq",
+                       "pRseq2" = "pRseq2",
                        "rfaD" = "hldD"))
 
 DEList<-recoRdseq.preprocess(rec, recd)
@@ -152,7 +152,7 @@ PCA plots show untreated and 0.01 mM samples, with colors indicating treatment a
 
 ```{r low-dose}
 lowdose_tables <- list()
-for (gene in setdiff(unique(recd_all$Gene),"cntrl.pFS453")) {
+for (gene in setdiff(unique(recd_all$Gene),"pRseq")) {
   md <- recd_all[recd_all$Gene==gene & recd_all$Paraquat %in% c(0,0.01),,drop=FALSE]
   x <- recoRdseq.transform(rec_all[,rownames(md)],md,transformation="vst")
   pca <- prcomp(t(x))

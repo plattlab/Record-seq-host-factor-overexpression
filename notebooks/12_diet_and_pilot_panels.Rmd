@@ -99,27 +99,27 @@ tag_plot <- function(plot, tag) {
 recode_construct <- function(x) {
   recode(
     as.character(x),
-    "pRec3-cyaA" = "pRseq3-cyaA",
-    "pRec3-yceQ" = "pRseq3-yceQ",
-    "pRec3_cyaA" = "pRseq3-cyaA",
-    "pRec3_yceQ" = "pRseq3-yceQ"
+    "pRseq3-cyaA" = "pRseq3-cyaA",
+    "pRseq3-yceQ" = "pRseq3-yceQ",
+    "pRseq3-cyaA" = "pRseq3-cyaA",
+    "pRseq3-yceQ" = "pRseq3-yceQ"
   )
 }
 
 dataset_label <- c(
-  "in_vivo_1" = "First SPF cohort",
-  "in_vivo_2" = "Second SPF cohort"
+  "independent_cohort" = "Independent cohort",
+  "primary_cohort" = "Primary cohort"
 )
 dataset_file_label <- c(
-  "iv1" = "First SPF cohort",
-  "iv2" = "Second SPF cohort"
+  "independent_cohort" = "Independent cohort",
+  "primary_cohort" = "Primary cohort"
 )
 
-wt9_summary <- read.delim(
+in_vivo_benchmark_summary <- read.delim(
   file.path(root, "data", "pilot", "summarystats_merged.txt"),
   check.names = FALSE
 )
-wt9_gene_counts <- read.delim(
+in_vivo_benchmark_gene_counts <- read.delim(
   file.path(
     root, "data", "pilot", "countsMatrices",
     "genomeCounts.txt"
@@ -127,25 +127,25 @@ wt9_gene_counts <- read.delim(
   check.names = FALSE
 )
 
-wt9_coverage <- tibble(
-  sampleName = names(wt9_gene_counts)[-(1:6)],
-  genome_recovery = colSums(wt9_gene_counts[, -(1:6)] > 0) /
-    nrow(wt9_gene_counts) * 100
+in_vivo_benchmark_coverage <- tibble(
+  sampleName = names(in_vivo_benchmark_gene_counts)[-(1:6)],
+  genome_recovery = colSums(in_vivo_benchmark_gene_counts[, -(1:6)] > 0) /
+    nrow(in_vivo_benchmark_gene_counts) * 100
 )
 
-figure_4b_values <- wt9_summary %>%
+figure_4b_values <- in_vivo_benchmark_summary %>%
   filter(Time == 24, Plasmid %in% c(
-    "pFS1113", "pRec3-cyaA", "pRec3-yceQ", "pRec3-hldD", "pRec3-hemN"
+    "pRseq2", "pRseq3-cyaA", "pRseq3-yceQ", "pRseq3-hldD", "pRseq3-hemN"
   )) %>%
-  inner_join(wt9_coverage, by = "sampleName") %>%
+  inner_join(in_vivo_benchmark_coverage, by = "sampleName") %>%
   mutate(
     construct = recode(
       Plasmid,
-      "pFS1113" = "pRseq2",
-      "pRec3-cyaA" = "pRseq3-cyaA",
-      "pRec3-yceQ" = "pRseq3-yceQ",
-      "pRec3-hldD" = "pRseq3-hldD",
-      "pRec3-hemN" = "pRseq3-hemN"
+      "pRseq2" = "pRseq2",
+      "pRseq3-cyaA" = "pRseq3-cyaA",
+      "pRseq3-yceQ" = "pRseq3-yceQ",
+      "pRseq3-hldD" = "pRseq3-hldD",
+      "pRseq3-hemN" = "pRseq3-hemN"
     ),
     construct = factor(
       construct,
@@ -165,11 +165,11 @@ figure_4b_medians <- figure_4b_values %>%
 write_csv(
   figure_4b_values %>%
     select(sampleName, Mouse, construct, genomeCounts, genome_recovery),
-  file.path(derived_out, "Figure_4B_WT009_sample_values.csv")
+  file.path(derived_out, "Figure_4B_in_vivo_benchmark_sample_values.csv")
 )
 write_csv(
   figure_4b_medians,
-  file.path(derived_out, "Figure_4B_WT009_construct_medians.csv")
+  file.path(derived_out, "Figure_4B_in_vivo_benchmark_construct_medians.csv")
 )
 
 figure_4b_colours <- c(
@@ -244,18 +244,18 @@ save_panel(
   3.05, 2.40
 )
 
-wt13 <- read.delim(
+primary_cohort_samples <- read.delim(
   file.path(root, "data", "diet", "primary_sample_summary.txt"),
   check.names = FALSE
 ) %>%
-  filter(Plasmid %in% c("pRec3-cyaA", "pRec3-yceQ")) %>%
+  filter(Plasmid %in% c("pRseq3-cyaA", "pRseq3-yceQ")) %>%
   mutate(
     construct = factor(recode_construct(Plasmid), levels = construct_levels),
     Diet = factor(Diet, levels = c("chow", "starch")),
     Time = factor(Time, levels = c(12, 24, 48, 72, 96))
   )
 
-figure_4d_summary <- wt13 %>%
+figure_4d_summary <- primary_cohort_samples %>%
   group_by(Time, Diet, construct) %>%
   summarise(
     n = sum(!is.na(genomeCounts)),
@@ -265,12 +265,12 @@ figure_4d_summary <- wt13 %>%
   )
 
 write_csv(
-  wt13 %>% select(sampleName, Mouse, Time, Diet, construct, genomeCounts),
-  file.path(derived_out, "Figure_4D_second_SPF_cohort_genome_spacer_values.csv")
+  primary_cohort_samples %>% select(sampleName, Mouse, Time, Diet, construct, genomeCounts),
+  file.path(derived_out, "Figure_4D_primary_cohort_genome_spacer_values.csv")
 )
 write_csv(
   figure_4d_summary,
-  file.path(derived_out, "Figure_4D_second_SPF_cohort_genome_spacer_summary.csv")
+  file.path(derived_out, "Figure_4D_primary_cohort_genome_spacer_summary.csv")
 )
 
 figure_4d_core <- ggplot(
@@ -438,17 +438,17 @@ build_volcano_pair <- function(dataset, tag) {
   list(plot = tag_plot(combined, tag), cya = cya, yce = yce)
 }
 
-main_volcano <- build_volcano_pair("iv2", "F")
+main_volcano <- build_volcano_pair("primary_cohort", "F")
 save_panel(
   main_volcano$plot,
-  file.path(main_out, "Figure_4E_second_SPF_cohort_construct_volcanoes.pdf"),
+  file.path(main_out, "Figure_4E_primary_cohort_construct_volcanoes.pdf"),
   7.00, 3.25
 )
 
-supp_volcano <- build_volcano_pair("iv1", "A")
+supp_volcano <- build_volcano_pair("independent_cohort", "A")
 save_panel(
   supp_volcano$plot,
-  file.path(supp_out, "Figure_S9A_first_SPF_cohort_construct_volcanoes.pdf"),
+  file.path(supp_out, "Figure_S9A_independent_cohort_construct_volcanoes.pdf"),
   7.00, 3.25
 )
 
@@ -597,17 +597,17 @@ mono_pathway_plot <- function(dataset, tag) {
   tag_plot(core, tag)
 }
 
-figure_4g <- mono_pathway_plot("iv2", "G")
+figure_4g <- mono_pathway_plot("primary_cohort", "G")
 save_panel(
   figure_4g,
-  file.path(main_out, "Figure_4F_second_SPF_cohort_monocolonized_pathways.pdf"),
+  file.path(main_out, "Figure_4F_primary_cohort_monocolonized_pathways.pdf"),
   7.00, 4.25
 )
 
-figure_s8b <- mono_pathway_plot("iv1", "B")
+figure_s8b <- mono_pathway_plot("independent_cohort", "B")
 save_panel(
   figure_s8b,
-  file.path(supp_out, "Figure_S9B_first_SPF_cohort_monocolonized_pathways.pdf"),
+  file.path(supp_out, "Figure_S9B_independent_cohort_monocolonized_pathways.pdf"),
   7.00, 4.25
 )
 
@@ -748,8 +748,8 @@ diet_concordance_frames <- list()
 diet_concordance_plots <- list()
 diet_overlap_frames <- list()
 for (construct_short in c("cyaA", "yceQ")) {
-  first <- read_diet_de("iv1", construct_short)
-  second <- read_diet_de("iv2", construct_short)
+  first <- read_diet_de("independent_cohort", construct_short)
+  second <- read_diet_de("primary_cohort", construct_short)
   tbl <- concordance_table(first, second, "calibrated_log2FoldChange", "calibrated_sig", "diet")
   construct_name <- paste0("pRseq3-", construct_short)
   diet_concordance_frames[[construct_name]] <- tbl %>% mutate(construct = construct_name, .before = 1)
@@ -810,10 +810,10 @@ overlap_counts <- read_csv(
 ) %>%
   filter(category != "Monocolonized only") %>%
   mutate(
-    dataset = factor(dataset, levels = c("in_vivo_2", "in_vivo_1")),
+    dataset = factor(dataset, levels = c("primary_cohort", "independent_cohort")),
     dataset_name = factor(
       dataset_label[as.character(dataset)],
-      levels = c("Second SPF cohort", "First SPF cohort")
+      levels = c("Primary cohort", "Independent cohort")
     ),
     construct_name = factor(recode_construct(construct), levels = construct_levels),
     direction = factor(direction, levels = c("chow", "starch"), labels = c("Chow enriched", "Starch enriched")),
@@ -888,21 +888,21 @@ umap_plot <- function(dataset, tag) {
   tag_plot(core, tag)
 }
 
-figure_s9a <- umap_plot("iv2", "A")
+figure_s9a <- umap_plot("primary_cohort", "A")
 save_panel(
   figure_s9a,
-  file.path(supp_out, "Figure_S10A_second_SPF_cohort_transcriptional_states_UMAP.pdf"),
+  file.path(supp_out, "Figure_S10A_primary_cohort_transcriptional_states_UMAP.pdf"),
   7.00, 3.15
 )
 
-figure_s9b <- umap_plot("iv1", "B")
+figure_s9b <- umap_plot("independent_cohort", "B")
 save_panel(
   figure_s9b,
-  file.path(supp_out, "Figure_S10B_first_SPF_cohort_transcriptional_states_UMAP.pdf"),
+  file.path(supp_out, "Figure_S10B_independent_cohort_transcriptional_states_UMAP.pdf"),
   7.00, 3.15
 )
 
-metadata_all <- bind_rows(lapply(c("iv2", "iv1"), function(dataset) {
+metadata_all <- bind_rows(lapply(c("primary_cohort", "independent_cohort"), function(dataset) {
   read_csv(
     file.path(diet_results, "data_inputs", paste0(dataset, "_metadata.csv")),
     show_col_types = FALSE
@@ -915,7 +915,7 @@ state_composition <- metadata_all %>%
     construct_name = factor(recode_construct(construct), levels = construct_levels),
     dataset_name = factor(
       dataset_label[dataset_id],
-      levels = c("Second SPF cohort", "First SPF cohort")
+      levels = c("Primary cohort", "Independent cohort")
     ),
     timepoint_hours = factor(timepoint_hours, levels = c(12, 24, 48, 72, 96)),
     state = factor(cluster, levels = c("starch1", "starch2"))
@@ -966,7 +966,7 @@ state_pathway_selection <- tribble(
 
 prepare_state_pathways <- function() {
   all_pathways <- read_csv(
-    file.path(diet_results, "pathways", "starch_state", "iv2_ORA.csv"),
+    file.path(diet_results, "pathways", "starch_state", "primary_cohort_ORA.csv"),
     show_col_types = FALSE
   )
   selected <- state_pathway_selection %>%
@@ -1015,7 +1015,7 @@ single_state_pathway_plot <- function() {
     labs(
       x = expression("Signed " * -log[10] * " P"),
       y = NULL,
-      title = "Second SPF cohort",
+      title = "Primary cohort",
       caption = "State 1: stress / pre-adaptation   |   State 2: gut adaptation / resource use"
     ) +
     theme_minimal(base_size = 7.7, base_family = "sans") +
@@ -1030,7 +1030,7 @@ single_state_pathway_plot <- function() {
     )
 }
 
-state_pathway_data <- prepare_state_pathways() %>% mutate(dataset = "in_vivo_2")
+state_pathway_data <- prepare_state_pathways() %>% mutate(dataset = "primary_cohort")
 write_csv(
   state_pathway_data %>% select(-label_key),
   file.path(derived_out, "Figure_S10D_starch_state_pathways_plotted.csv")
@@ -1058,8 +1058,8 @@ state_concordance_frames <- list()
 state_concordance_plots <- list()
 state_cross_cohort_overlap_frames <- list()
 for (construct_short in c("cyaA", "yceQ")) {
-  first <- read_state_de("iv1", construct_short)
-  second <- read_state_de("iv2", construct_short)
+  first <- read_state_de("independent_cohort", construct_short)
+  second <- read_state_de("primary_cohort", construct_short)
   tbl <- concordance_table(first, second, "log2FoldChange", "sig", "state")
   construct_name <- paste0("pRseq3-", construct_short)
   state_concordance_frames[[construct_name]] <- tbl %>% mutate(construct = construct_name, .before = 1)
@@ -1117,7 +1117,7 @@ save_panel(
 state_construct_concordance_frames <- list()
 state_construct_concordance_plots <- list()
 state_within_cohort_overlap_frames <- list()
-for (dataset in c("iv2", "iv1")) {
+for (dataset in c("primary_cohort", "independent_cohort")) {
   cya <- read_state_de(dataset, "cyaA")
   yce <- read_state_de(dataset, "yceQ")
   tbl <- concordance_table(cya, yce, "log2FoldChange", "sig", "state")
@@ -1139,16 +1139,16 @@ write_csv(
 )
 
 state_construct_legend_plot <- concordance_plot(
-  state_construct_concordance_frames[["Second SPF cohort"]],
-  "Second SPF cohort", "state", TRUE,
+  state_construct_concordance_frames[["Primary cohort"]],
+  "Primary cohort", "state", TRUE,
   x_label = "pRseq3-cyaA state log2FC",
   y_label = "pRseq3-yceQ state log2FC"
 )
 state_construct_legend <- get_legend(state_construct_legend_plot)
 figure_s9g_core <- plot_grid(
   plot_grid(
-    state_construct_concordance_plots[["Second SPF cohort"]],
-    state_construct_concordance_plots[["First SPF cohort"]],
+    state_construct_concordance_plots[["Primary cohort"]],
+    state_construct_concordance_plots[["Independent cohort"]],
     nrow = 1, align = "hv", axis = "tblr"
   ),
   state_construct_legend,
@@ -1182,7 +1182,7 @@ save_panel(
   6.60, 2.75
 )
 
-colonization_values <- wt13 %>%
+colonization_values <- primary_cohort_samples %>%
   mutate(
     CFUperG = as.numeric(CFUperG),
     Time_numeric = as.numeric(as.character(Time))
@@ -1192,7 +1192,7 @@ colonization_values <- wt13 %>%
 write_csv(
   colonization_values %>%
     select(sampleName, Mouse, Time = Time_numeric, Diet, construct, CFUperG),
-  file.path(derived_out, "Figure_S10G_second_SPF_cohort_colonization_values.csv")
+  file.path(derived_out, "Figure_S10G_primary_cohort_colonization_values.csv")
 )
 
 figure_s9i_core <- ggplot(
@@ -1223,13 +1223,13 @@ figure_s9i_core <- ggplot(
 figure_s9i <- tag_plot(figure_s9i_core, "I")
 save_panel(
   figure_s9i,
-  file.path(supp_out, "Figure_S10G_second_SPF_cohort_fecal_colonization_density.pdf"),
+  file.path(supp_out, "Figure_S10G_primary_cohort_fecal_colonization_density.pdf"),
   6.70, 3.25
 )
 
 summary_table <- bind_rows(
   data.frame(
-    cohort = "Second SPF cohort",
+    cohort = "Primary cohort",
     construct = c("pRseq3-cyaA", "pRseq3-yceQ"),
     calibrated_diet_DEGs = c(
       sum(main_volcano$cya$calibrated_sig, na.rm = TRUE),
@@ -1237,7 +1237,7 @@ summary_table <- bind_rows(
     )
   ),
   data.frame(
-    cohort = "First SPF cohort",
+    cohort = "Independent cohort",
     construct = c("pRseq3-cyaA", "pRseq3-yceQ"),
     calibrated_diet_DEGs = c(
       sum(supp_volcano$cya$calibrated_sig, na.rm = TRUE),

@@ -40,8 +40,8 @@ dir.create(figure_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(pathway_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(report_dir, recursive = TRUE, showWarnings = FALSE)
 
-datasets <- c("in_vivo_1", "in_vivo_2")
-constructs <- c("pRec3_cyaA", "pRec3_yceQ")
+datasets <- c("independent_cohort", "primary_cohort")
+constructs <- c("pRseq3-cyaA", "pRseq3-yceQ")
 padj_cutoff <- 0.05
 lfc_cutoff <- 0.5
 
@@ -227,7 +227,7 @@ read_de_table <- function(dataset, construct, comparison) {
 }
 
 read_umap <- function(dataset) {
-  archived <- file.path(root_dir, "data", "diet", "state_coordinates", paste0(dataset, "_pRec3_final_umap_coordinates.csv"))
+  archived <- file.path(root_dir, "data", "diet", "state_coordinates", paste0(dataset, "_pRseq3_final_umap_coordinates.csv"))
   coords <- read_csv(archived, show_col_types = FALSE)
   coords <- coords[, !duplicated(names(coords))]
   coords |>
@@ -246,7 +246,7 @@ plot_umap_facets <- function(dataset) {
   }
   p <- ggplot(coords, aes(UMAP1, UMAP2, colour = state_label, shape = construct, size = time_hours)) +
     geom_point(alpha = 0.9, stroke = 0.35) +
-    facet_wrap(~construct, nrow = 1, labeller = as_labeller(c(pRec3_cyaA = "cyaA", pRec3_yceQ = "yceQ"))) +
+    facet_wrap(~construct, nrow = 1, labeller = as_labeller(c("pRseq3-cyaA" = "cyaA", "pRseq3-yceQ" = "yceQ"))) +
     scale_colour_manual(values = c(chow = col_chow, starch1 = col_starch1, starch2 = col_starch2), breaks = c("chow", "starch1", "starch2")) +
     scale_size_continuous(range = c(1.6, 4.6), breaks = c(12, 24, 48, 72, 96)) +
     labs(x = "UMAP1", y = "UMAP2", colour = NULL, shape = NULL, size = "hours") +
@@ -434,7 +434,7 @@ plot_concordance <- function(xdf, ydf, filename, label_x, label_y, comparison, s
 plot_full_corr_heatmap <- function(de_tables, data_key, sig_col, lfc_col, filename) {
   profiles <- list()
   for (dataset in datasets) for (construct in constructs) {
-    label <- paste(dataset, sub("pRec3_", "", construct))
+    label <- paste(gsub("_", " ", dataset), construct)
     profiles[[label]] <- de_tables[[paste(dataset, construct, data_key, sep = "||")]]
   }
   labels <- names(profiles)
@@ -538,8 +538,8 @@ run_prerank <- function(term2gene, ranks, dataset, comparison) {
 }
 
 same_direction_genes <- function(de_tables, dataset, comparison, directions) {
-  a <- de_tables[[paste(dataset, "pRec3_cyaA", comparison, sep = "||")]]
-  b <- de_tables[[paste(dataset, "pRec3_yceQ", comparison, sep = "||")]]
+  a <- de_tables[[paste(dataset, "pRseq3-cyaA", comparison, sep = "||")]]
+  b <- de_tables[[paste(dataset, "pRseq3-yceQ", comparison, sep = "||")]]
   sig_col <- ifelse(comparison == "calibrated_diet", "calibrated_sig", "sig")
   lfc_col <- ifelse(comparison == "calibrated_diet", "calibrated_log2FoldChange", "log2FoldChange")
   stat_col <- ifelse(comparison == "calibrated_diet", "calibrated_stat", "stat")
@@ -636,11 +636,11 @@ pathway_overlap_plot <- function(pathway_hits) {
   rows <- list()
   for (comparison in unique(pathway_hits$comparison)) for (direction in unique(pathway_hits$direction)) {
     sub <- pathway_hits |> filter(comparison == !!comparison, direction == !!direction)
-    s1 <- sub |> filter(dataset == "in_vivo_1") |> pull(pathway_key) |> unique()
-    s2 <- sub |> filter(dataset == "in_vivo_2") |> pull(pathway_key) |> unique()
-    rows[[length(rows) + 1]] <- data.frame(comparison, direction, category = "in_vivo_1 only", n = length(setdiff(s1, s2)))
+    s1 <- sub |> filter(dataset == "independent_cohort") |> pull(pathway_key) |> unique()
+    s2 <- sub |> filter(dataset == "primary_cohort") |> pull(pathway_key) |> unique()
+    rows[[length(rows) + 1]] <- data.frame(comparison, direction, category = "independent_cohort only", n = length(setdiff(s1, s2)))
     rows[[length(rows) + 1]] <- data.frame(comparison, direction, category = "shared", n = length(intersect(s1, s2)))
-    rows[[length(rows) + 1]] <- data.frame(comparison, direction, category = "in_vivo_2 only", n = length(setdiff(s2, s1)))
+    rows[[length(rows) + 1]] <- data.frame(comparison, direction, category = "primary_cohort only", n = length(setdiff(s2, s1)))
   }
   out <- bind_rows(rows)
   write_csv(out, file.path(pathway_dir, "pathway_overlap_counts_across_datasets.csv"))
@@ -649,7 +649,7 @@ pathway_overlap_plot <- function(pathway_hits) {
   p <- ggplot(plot_df, aes(direction, n, fill = category)) +
     geom_col(position = position_dodge(width = 0.8), width = 0.72) +
     facet_wrap(~comparison, scales = "free_x") +
-    scale_fill_manual(values = c("in_vivo_1 only" = "#9fb9d8", shared = "#292929", "in_vivo_2 only" = "#91d9ad")) +
+    scale_fill_manual(values = c("independent_cohort only" = "#9fb9d8", shared = "#292929", "primary_cohort only" = "#91d9ad")) +
     labs(x = NULL, y = "Pathway hits", fill = NULL) +
     theme_pub(9)
   ggsave(file.path(figure_dir, "pathway_hit_overlap_across_datasets.pdf"), p, width = 7.8, height = 3.4)
@@ -691,11 +691,11 @@ for (info in list(
   rows <- list()
   for (dataset in datasets) {
     rows[[length(rows) + 1]] <- plot_concordance(
-      de_tables[[paste(dataset, "pRec3_cyaA", info$key, sep = "||")]],
-      de_tables[[paste(dataset, "pRec3_yceQ", info$key, sep = "||")]],
+      de_tables[[paste(dataset, "pRseq3-cyaA", info$key, sep = "||")]],
+      de_tables[[paste(dataset, "pRseq3-yceQ", info$key, sep = "||")]],
       paste0("concordance_within_", dataset, "_", plot_comparison, "_cyaA_vs_yceQ"),
-      paste(dataset, "cyaA log2FC"),
-      paste(dataset, "yceQ log2FC"),
+      paste(gsub("_", " ", dataset), "pRseq3-cyaA log2FC"),
+      paste(gsub("_", " ", dataset), "pRseq3-yceQ log2FC"),
       plot_comparison,
       info$sig,
       info$lfc
@@ -703,11 +703,11 @@ for (info in list(
   }
   for (construct in constructs) {
     rows[[length(rows) + 1]] <- plot_concordance(
-      de_tables[[paste("in_vivo_1", construct, info$key, sep = "||")]],
-      de_tables[[paste("in_vivo_2", construct, info$key, sep = "||")]],
+      de_tables[[paste("independent_cohort", construct, info$key, sep = "||")]],
+      de_tables[[paste("primary_cohort", construct, info$key, sep = "||")]],
       paste0("concordance_across_datasets_", construct, "_", plot_comparison),
-      paste("in_vivo_1", sub("pRec3_", "", construct), "log2FC"),
-      paste("in_vivo_2", sub("pRec3_", "", construct), "log2FC"),
+      paste("Independent cohort", construct, "log2FC"),
+      paste("Primary cohort", construct, "log2FC"),
       plot_comparison,
       info$sig,
       info$lfc

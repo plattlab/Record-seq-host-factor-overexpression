@@ -68,10 +68,10 @@ construct_colors <- c(
 )
 
 recode_construct <- c(
-  "cntrl.pFS453" = "pRseq",
-  "cntrl.pFS1113" = "pRseq2",
-  "control453" = "pRseq",
-  "control1113" = "pRseq2",
+  "pRseq" = "pRseq",
+  "pRseq2" = "pRseq2",
+  "pRseq" = "pRseq",
+  "pRseq2" = "pRseq2",
   "cyaA" = "pRseq3-cyaA",
   "hemN" = "pRseq3-hemN",
   "hldD" = "pRseq3-hldD",
@@ -178,18 +178,18 @@ analysis_env <- new.env(parent = emptyenv())
 analysis_env <- readRDS(file.path(data_dir, "compact_plot_inputs.rds"))
 
 failed_paraquat_samples <- c(
-  "pFS0453.MG1655.0.Paraquat.BR1_S26",
-  "pFS0453.MG1655.1.Paraquat.BR1_S38",
-  "pFS1113.MG1655.001.Paraquat.BR1_S50",
-  "pFS1113.MG1655.10.Paraquat.BR1_S62",
-  "pMC0198cyaA.MG1655.01.Paraquat.BR1_S74",
-  "pMC0196hemN.MG1655.0.Paraquat.BR1_S86",
-  "pMC0196hemN.MG1655.1.Paraquat.BR1_S98",
-  "pMC198rfaD.MG1655.001.Paraquat.BR1_S110"
+  "pRseq.MG1655.0.Paraquat.BR1_S26",
+  "pRseq.MG1655.1.Paraquat.BR1_S38",
+  "pRseq2.MG1655.001.Paraquat.BR1_S50",
+  "pRseq2.MG1655.10.Paraquat.BR1_S62",
+  "pRseq3_cyaA.MG1655.01.Paraquat.BR1_S74",
+  "pRseq3_hemN.MG1655.0.Paraquat.BR1_S86",
+  "pRseq3_hemN.MG1655.1.Paraquat.BR1_S98",
+  "pRseq3_hldD.MG1655.001.Paraquat.BR1_S110"
 )
 
 paraquat_design <- read_excel(file.path(data_dir, "DesignMatrix.xlsx")) %>%
-  filter(!Sample %in% failed_paraquat_samples, Gene %in% c("control1113", "waaQ"))
+  filter(!Sample %in% failed_paraquat_samples, Gene %in% c("pRseq2", "waaQ"))
 
 paraquat_counts <- read.delim(
   file.path(data_dir, "outputs", "countsMatrices", "genomeCounts.txt"),
@@ -218,7 +218,7 @@ waaQ_benchmark <- paraquat_counts %>%
   summarise(genome_spacers = sum(genome_spacers), .groups = "drop") %>%
   filter(Paraquat == 0) %>%
   mutate(
-    construct = recode(Gene, control1113 = "pRseq2", waaQ = "pRseq3-waaQ"),
+    construct = recode(Gene, pRseq2 = "pRseq2", waaQ = "pRseq3-waaQ"),
     construct = factor(construct, levels = c("pRseq2", "pRseq3-waaQ"))
   ) %>%
   select(Sample, Gene, construct, genome_spacers)
@@ -371,10 +371,10 @@ sense_antisense <- read.csv(
 orientation_by_sample <- inner_join(design_sense, sense_antisense, by = "Sample") %>%
   filter(
     !Sample %in% c(
-      "pFS0453.MG1655.0.Paraquat.BR1",
-      "pMC0196hemN.MG1655.0.Paraquat.BR1"
+      "pRseq.MG1655.0.Paraquat.BR1",
+      "pRseq3_hemN.MG1655.0.Paraquat.BR1"
     ),
-    !grepl("pMC195waaQ", Sample)
+    !grepl("pRseq3_waaQ", Sample)
   ) %>%
   transmute(
     Sample,
@@ -494,19 +494,19 @@ analysis_env$all_data_info_combined <- NULL
 gc()
 
 coverage_dirs <- c(
-  "pFS0453" = "pRseq",
-  "pFS1113" = "pRseq2",
+  "pRseq" = "pRseq",
+  "pRseq2" = "pRseq2",
   "cyaA" = "pRseq3-cyaA",
   "hemN" = "pRseq3-hemN",
-  "rfaD" = "pRseq3-hldD",
+  "hldD" = "pRseq3-hldD",
   "yceQ" = "pRseq3-yceQ"
 )
 target_gene <- c(
-  "pFS0453" = NA_character_,
-  "pFS1113" = NA_character_,
+  "pRseq" = NA_character_,
+  "pRseq2" = NA_character_,
   "cyaA" = "cyaA",
   "hemN" = "hemN",
-  "rfaD" = "hldD",
+  "hldD" = "hldD",
   "yceQ" = "yceQ"
 )
 
@@ -518,7 +518,7 @@ for (dir_name in names(coverage_dirs)) {
     pattern = "exoncoverage\\.csv\\.gz$",
     full.names = TRUE
   )
-  if (dir_name %in% c("pFS0453", "hemN")) {
+  if (dir_name %in% c("pRseq", "hemN")) {
     files <- files[!grepl("BR1_", basename(files))]
   }
   for (coverage_file in files) {

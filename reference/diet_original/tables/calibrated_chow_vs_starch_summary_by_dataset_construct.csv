@@ -1,5 +1,5 @@
 dataset,construct,chow_like_starch_state,starch_axis,starch_axis_beta,raw_chow_vs_starch_DEGs,calibrated_chow_vs_starch_DEGs
-in_vivo_1,pRec3_cyaA,starch2,starch1_vs_starch2,0.0761737658297438,621,562
-in_vivo_1,pRec3_yceQ,starch2,starch1_vs_starch2,0.4360592100131769,710,442
-in_vivo_2,pRec3_cyaA,starch1,starch2_vs_starch1,-0.30535479370051916,1093,760
-in_vivo_2,pRec3_yceQ,starch1,starch2_vs_starch1,-0.3172058639141697,825,680
+independent_cohort,pRseq3-cyaA,starch2,starch1_vs_starch2,0.0761737658297438,621,562
+independent_cohort,pRseq3-yceQ,starch2,starch1_vs_starch2,0.4360592100131769,710,442
+primary_cohort,pRseq3-cyaA,starch1,starch2_vs_starch1,-0.30535479370051916,1093,760
+primary_cohort,pRseq3-yceQ,starch1,starch2_vs_starch1,-0.3172058639141697,825,680

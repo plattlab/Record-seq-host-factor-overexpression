@@ -10,7 +10,7 @@ Notebooks are in `notebooks/`. Run them in numerical order with `scripts/run_all
 | 2B/C | 04_recording_output | Gene counts and experimental design |
 | 2D | 04_recording_output and 05_spacer_characteristics | Variance-stabilized gene counts and the figure correlation table |
 | S6A–F | 05_spacer_characteristics | Spacer counts, alignment and orientation summaries, spacer sequences and gene coverage |
-| S7A/B | 06_cumate_reporter | Reporter coverage, spacer counts and qRT-PCR measurements |
+| S7A/B | 06_cuminic_acid_reporter | Reporter coverage, spacer counts and qRT-PCR measurements |
 | 3B/C, S8A–D | 07_paraquat_panels | DESeq2 and edgeR result tables, gene counts and core marker list |
 | Paraquat differential expression | 08a_paraquat_differential_recording | Gene counts and experimental design |
 | 3E | 08b_paraquat_clustering | Gene counts and experimental design |

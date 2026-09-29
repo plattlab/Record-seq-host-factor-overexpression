@@ -91,7 +91,7 @@ theme_panel <- function(base_size = 8.5) {
 
 clean_construct <- function(x) {
   case_when(
-    str_detect(x, "pFS1113|control1113") ~ "pRseq2",
+    str_detect(x, "pRseq2|pRseq2") ~ "pRseq2",
     str_detect(x, regex("cyaA", ignore_case = TRUE)) ~ "pRseq3-cyaA",
     str_detect(x, regex("hemN", ignore_case = TRUE)) ~ "pRseq3-hemN",
     str_detect(x, regex("hldD|rfaD", ignore_case = TRUE)) ~ "pRseq3-hldD",
@@ -359,14 +359,14 @@ ggsave(
 write_csv(method_agreement, file.path(derived_out, "Figure_S8B_method_agreement.csv"))
 
 bad_samples <- c(
-  "pFS0453.MG1655.0.Paraquat.BR1_S26",
-  "pFS0453.MG1655.1.Paraquat.BR1_S38",
-  "pFS1113.MG1655.001.Paraquat.BR1_S50",
-  "pFS1113.MG1655.10.Paraquat.BR1_S62",
-  "pMC0198cyaA.MG1655.01.Paraquat.BR1_S74",
-  "pMC0196hemN.MG1655.0.Paraquat.BR1_S86",
-  "pMC0196hemN.MG1655.1.Paraquat.BR1_S98",
-  "pMC198rfaD.MG1655.001.Paraquat.BR1_S110"
+  "pRseq.MG1655.0.Paraquat.BR1_S26",
+  "pRseq.MG1655.1.Paraquat.BR1_S38",
+  "pRseq2.MG1655.001.Paraquat.BR1_S50",
+  "pRseq2.MG1655.10.Paraquat.BR1_S62",
+  "pRseq3_cyaA.MG1655.01.Paraquat.BR1_S74",
+  "pRseq3_hemN.MG1655.0.Paraquat.BR1_S86",
+  "pRseq3_hemN.MG1655.1.Paraquat.BR1_S98",
+  "pRseq3_hldD.MG1655.001.Paraquat.BR1_S110"
 )
 
 design <- read_excel(file.path(benchmark_dir, "DesignMatrix.xlsx")) |>

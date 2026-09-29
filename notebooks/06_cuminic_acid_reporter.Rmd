@@ -1,0 +1,263 @@
+---
+title: "Characterization of the inducible eYFP reporter recording"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+Relationship between absolute eYFP mRNA copy number measured by qRT-PCR and eYFP-aligning spacer counts across different inducer concentrations.
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## Reporter workflow
+
+```{r step-1}
+
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(ggplot2)
+  library(readxl)
+  library(scales)
+})
+
+root <- normalizePath(getwd())
+reporter_dir <- file.path(
+  root, "data", "reporter"
+)
+coverage_dir <- file.path(reporter_dir, "coverage")
+cuma_dir <- file.path(reporter_dir, "cuminic_acid")
+supp_out <- file.path(
+  root, "results", "figure2", "supplement"
+)
+derived_out <- file.path(root, "results", "figure2", "tables")
+dir.create(supp_out, recursive = TRUE, showWarnings = FALSE)
+dir.create(derived_out, recursive = TRUE, showWarnings = FALSE)
+
+save_panel <- function(plot, filename, width, height) {
+  ggsave(
+    filename = filename,
+    plot = plot,
+    device = grDevices::pdf,
+    width = width,
+    height = height,
+    units = "in",
+    bg = "white",
+    family = "Helvetica",
+    useDingbats = FALSE
+  )
+}
+
+theme_chm <- theme_classic(base_size = 8, base_family = "sans") +
+  theme(
+    axis.line = element_line(linewidth = 0.35, colour = "black"),
+    axis.ticks = element_line(linewidth = 0.30, colour = "black"),
+    axis.ticks.length = grid::unit(1.5, "mm"),
+    axis.text = element_text(size = 7, colour = "black"),
+    axis.title = element_text(size = 8, colour = "black"),
+    legend.text = element_text(size = 7),
+    legend.title = element_text(size = 7.5),
+    legend.key.height = grid::unit(3.0, "mm"),
+    legend.key.width = grid::unit(5.0, "mm"),
+    strip.background = element_rect(fill = "#F2F2F2", colour = "#BDBDBD", linewidth = 0.3),
+    strip.text = element_text(size = 7.2, face = "bold", colour = "black"),
+    plot.margin = margin(4, 5, 4, 4)
+  )
+
+construct_levels <- c("pRseq2", "pRseq3-cyaA", "pRseq3-hemN")
+construct_colors <- c(
+  "pRseq2" = "#666666",
+  "pRseq3-cyaA" = "#2A9D8F",
+  "pRseq3-hemN" = "#7251A2"
+)
+construct_recode <- c(
+  "pRseq2" = "pRseq2",
+  "cyaA" = "pRseq3-cyaA",
+  "hemN" = "pRseq3-hemN",
+  "pRseq3-cyaA" = "pRseq3-cyaA",
+  "pRseq3-hemN" = "pRseq3-hemN"
+)
+
+coverage_design <- read_excel(file.path(coverage_dir, "DesignMatrix.xlsx")) %>%
+  filter(Plasmid %in% c("pRseq2", "pRseq3-cyaA", "pRseq3-hemN"))
+
+coverage_files <- file.path(
+  coverage_dir,
+  "coverage_files",
+  paste0(coverage_design$Sample, "_coverage.bedgraph")
+)
+
+coverage_data <- lapply(seq_along(coverage_files), function(i) {
+  table <- read.delim(
+    coverage_files[[i]],
+    header = FALSE,
+    col.names = c("reference", "start", "end", "coverage")
+  )
+  table$position <- (table$start + table$end) / 2
+  table$Sample <- coverage_design$Sample[[i]]
+  table$Plasmid <- coverage_design$Plasmid[[i]]
+  table$Cuma <- coverage_design$Cuma[[i]]
+  table[table$position >= 1071 & table$position <= 1984, ]
+}) %>%
+  bind_rows() %>%
+  mutate(
+    construct = unname(construct_recode[Plasmid]),
+    construct = factor(construct, levels = construct_levels),
+    concentration = factor(
+      as.character(Cuma),
+      levels = c("0", "0.1", "1", "10", "100", "1000")
+    )
+  )
+
+write.csv(
+  coverage_data,
+  file.path(derived_out, "Figure_S7A_eYFP_reporter_coverage_values.csv"),
+  row.names = FALSE
+)
+
+concentration_colors <- c(
+  "0" = "#BDBDBD",
+  "0.1" = "#EFF3FF",
+  "1" = "#C6DBEF",
+  "10" = "#6BAED6",
+  "100" = "#2171B5",
+  "1000" = "#08306B"
+)
+
+figure_s6a <- ggplot(
+  coverage_data,
+  aes(position, coverage, colour = concentration, group = Sample)
+) +
+  annotate(
+    "rect",
+    xmin = 1204,
+    xmax = 1923,
+    ymin = -Inf,
+    ymax = Inf,
+    fill = "#DCEAF4",
+    alpha = 0.20
+  ) +
+  geom_vline(
+    xintercept = c(1103, 1177, 1204, 1923),
+    colour = "#8A8A8A",
+    linewidth = 0.30,
+    linetype = "22"
+  ) +
+  geom_line(linewidth = 0.30, alpha = 0.72) +
+  facet_wrap(~ construct, nrow = 1) +
+  scale_colour_manual(values = concentration_colors, drop = FALSE) +
+  scale_x_continuous(
+    breaks = c(1204, 1923),
+    labels = c("Start", "End"),
+    expand = expansion(mult = c(0, 0))
+  ) +
+  scale_y_continuous(
+    limits = c(0, 900),
+    breaks = c(0, 300, 600, 900),
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  labs(
+    x = "Position across eYFP reporter",
+    y = "Unique-spacer coverage",
+    colour = expression("Cuminic acid (" * mu * "M)")
+  ) +
+  theme_chm +
+  theme(
+    legend.position = "bottom",
+    legend.direction = "horizontal",
+    panel.spacing = grid::unit(3.2, "mm")
+  ) +
+  guides(colour = guide_legend(nrow = 1, byrow = TRUE, override.aes = list(linewidth = 1.0)))
+
+save_panel(
+  figure_s6a,
+  file.path(supp_out, "Figure_S7A_eYFP_reporter_spacer_coverage.pdf"),
+  7.15,
+  3.05
+)
+
+qpcr <- read.delim(
+  file.path(cuma_dir, "cymR_virulence_plasmid_unique_counts_qPCR.txt")
+) %>%
+  filter(Plasmid %in% c("pRseq2", "cyaA", "hemN"), !is.na(qPCR)) %>%
+  mutate(
+    construct = unname(construct_recode[Plasmid]),
+    construct = factor(construct, levels = construct_levels),
+    qPCR_1e13 = qPCR / 1e13
+  )
+
+qpcr_correlations <- qpcr %>%
+  group_by(construct) %>%
+  summarise(
+    pearson_r = cor(qPCR, eYFP_transcript, method = "pearson"),
+    n = n(),
+    .groups = "drop"
+  ) %>%
+  mutate(label = sprintf("Pearson r = %.2f", pearson_r))
+
+write.csv(
+  qpcr,
+  file.path(derived_out, "Figure_S7B_eYFP_qPCR_spacer_values.csv"),
+  row.names = FALSE
+)
+write.csv(
+  qpcr_correlations,
+  file.path(derived_out, "Figure_S7B_eYFP_qPCR_Pearson_correlations.csv"),
+  row.names = FALSE
+)
+
+figure_s6b <- ggplot(
+  qpcr,
+  aes(qPCR_1e13, eYFP_transcript, colour = construct, fill = construct)
+) +
+  geom_smooth(method = "lm", se = TRUE, linewidth = 0.65, alpha = 0.12) +
+  geom_point(size = 1.35, alpha = 0.82) +
+  geom_text(
+    data = qpcr_correlations,
+    aes(x = Inf, y = Inf, label = label),
+    inherit.aes = FALSE,
+    hjust = 1.10,
+    vjust = 1.25,
+    size = 2.35,
+    family = "sans",
+    colour = "#08306B"
+  ) +
+  facet_wrap(~ construct, nrow = 1) +
+  scale_colour_manual(values = construct_colors, drop = FALSE) +
+  scale_fill_manual(values = construct_colors, drop = FALSE) +
+  scale_x_continuous(
+    labels = label_number(accuracy = 1),
+    expand = expansion(mult = c(0.03, 0.06))
+  ) +
+  scale_y_continuous(
+    labels = label_comma(),
+    expand = expansion(mult = c(0.03, 0.08))
+  ) +
+  labs(
+    x = expression("eYFP mRNA copy number (" * 10^13 * ")"),
+    y = "eYFP transcript-aligning spacers"
+  ) +
+  theme_chm +
+  theme(
+    legend.position = "none",
+    panel.spacing = grid::unit(3.2, "mm")
+  )
+
+save_panel(
+  figure_s6b,
+  file.path(supp_out, "Figure_S7B_eYFP_qPCR_spacer_correlation.pdf"),
+  7.15,
+  2.85
+)
+
+message("Reporter supplementary panels written to: ", supp_out)
+```
+
+## Software session
+
+```{r session}
+sessionInfo()
+```

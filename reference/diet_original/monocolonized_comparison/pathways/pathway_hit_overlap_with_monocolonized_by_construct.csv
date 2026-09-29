@@ -1,25 +1,25 @@
 dataset,construct,direction,category,n
-in_vivo_1,pRec3_cyaA,chow,monocolonized only,48
-in_vivo_1,pRec3_cyaA,chow,shared pathway hit,24
-in_vivo_1,pRec3_cyaA,chow,SPF only,288
-in_vivo_1,pRec3_cyaA,starch,monocolonized only,196
-in_vivo_1,pRec3_cyaA,starch,shared pathway hit,34
-in_vivo_1,pRec3_cyaA,starch,SPF only,75
-in_vivo_1,pRec3_yceQ,chow,monocolonized only,50
-in_vivo_1,pRec3_yceQ,chow,shared pathway hit,22
-in_vivo_1,pRec3_yceQ,chow,SPF only,235
-in_vivo_1,pRec3_yceQ,starch,monocolonized only,218
-in_vivo_1,pRec3_yceQ,starch,shared pathway hit,12
-in_vivo_1,pRec3_yceQ,starch,SPF only,65
-in_vivo_2,pRec3_cyaA,chow,monocolonized only,49
-in_vivo_2,pRec3_cyaA,chow,shared pathway hit,23
-in_vivo_2,pRec3_cyaA,chow,SPF only,186
-in_vivo_2,pRec3_cyaA,starch,monocolonized only,218
-in_vivo_2,pRec3_cyaA,starch,shared pathway hit,12
-in_vivo_2,pRec3_cyaA,starch,SPF only,62
-in_vivo_2,pRec3_yceQ,chow,monocolonized only,47
-in_vivo_2,pRec3_yceQ,chow,shared pathway hit,25
-in_vivo_2,pRec3_yceQ,chow,SPF only,200
-in_vivo_2,pRec3_yceQ,starch,monocolonized only,215
-in_vivo_2,pRec3_yceQ,starch,shared pathway hit,15
-in_vivo_2,pRec3_yceQ,starch,SPF only,74
+independent_cohort,pRseq3-cyaA,chow,monocolonized only,48
+independent_cohort,pRseq3-cyaA,chow,shared pathway hit,24
+independent_cohort,pRseq3-cyaA,chow,SPF only,288
+independent_cohort,pRseq3-cyaA,starch,monocolonized only,196
+independent_cohort,pRseq3-cyaA,starch,shared pathway hit,34
+independent_cohort,pRseq3-cyaA,starch,SPF only,75
+independent_cohort,pRseq3-yceQ,chow,monocolonized only,50
+independent_cohort,pRseq3-yceQ,chow,shared pathway hit,22
+independent_cohort,pRseq3-yceQ,chow,SPF only,235
+independent_cohort,pRseq3-yceQ,starch,monocolonized only,218
+independent_cohort,pRseq3-yceQ,starch,shared pathway hit,12
+independent_cohort,pRseq3-yceQ,starch,SPF only,65
+primary_cohort,pRseq3-cyaA,chow,monocolonized only,49
+primary_cohort,pRseq3-cyaA,chow,shared pathway hit,23
+primary_cohort,pRseq3-cyaA,chow,SPF only,186
+primary_cohort,pRseq3-cyaA,starch,monocolonized only,218
+primary_cohort,pRseq3-cyaA,starch,shared pathway hit,12
+primary_cohort,pRseq3-cyaA,starch,SPF only,62
+primary_cohort,pRseq3-yceQ,chow,monocolonized only,47
+primary_cohort,pRseq3-yceQ,chow,shared pathway hit,25
+primary_cohort,pRseq3-yceQ,chow,SPF only,200
+primary_cohort,pRseq3-yceQ,starch,monocolonized only,215
+primary_cohort,pRseq3-yceQ,starch,shared pathway hit,15
+primary_cohort,pRseq3-yceQ,starch,SPF only,74
