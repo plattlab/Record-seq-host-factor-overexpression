@@ -1,0 +1,7 @@
+metric,value
+samples in metadata and counts,72
+features before preprocessing,4271
+samples after preprocessing,72
+features after preprocessing,4261
+minimum sample count threshold,250
+outlier samples removed,

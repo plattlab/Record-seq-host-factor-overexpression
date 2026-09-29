@@ -1,0 +1,156 @@
+---
+title: "CRISPRi screen hit annotation and GO enrichment"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+Starts from the final MAGeCK outputs. Retains direction-specific FDR < 0.01 and absolute log2 fold change > 0.5. GO biological-process testing uses the measured gene universe, term sizes 5–300, hypergeometric tests and BH correction within each direction. Existing Figure 1C/E and S4 artwork is not regenerated.
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## Packages and input
+
+```{r step-1}
+#!/usr/bin/env Rscript
+
+suppressPackageStartupMessages({
+  library(AnnotationDbi)
+  library(dplyr)
+  library(ggplot2)
+  library(ggrepel)
+  library(GO.db)
+  library(igraph)
+  library(org.EcK12.eg.db)
+  library(patchwork)
+  library(readr)
+  library(scales)
+  library(stringr)
+  library(tidyr)
+})
+
+out_dir <- "results/screen"
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+screen_path <- "data/screen/AfterSelectionvsWithoutSelectionTh10_V2/AfterSelectionvsWithoutSelectionTh10_V2.gene_summary.txt"
+```
+
+## Direction-specific screen hits
+
+```{r step-2}
+screen_raw <- read_tsv(screen_path, show_col_types = FALSE)
+screen <- screen_raw %>%
+  transmute(
+    gene = id,
+    lfc = `neg|lfc`,
+    fdr = if_else(lfc < 0, `neg|fdr`, `pos|fdr`),
+    score = -log10(pmax(fdr, 1e-12)),
+    direction = case_when(
+      fdr < 0.01 & abs(lfc) > 0.5 & lfc < 0 ~ "Depleted: candidate positive regulator",
+      fdr < 0.01 & abs(lfc) > 0.5 & lfc > 0 ~ "Enriched: candidate suppressor",
+      TRUE ~ "Not significant"
+    )
+  )
+
+hit_counts <- screen %>%
+  filter(direction != "Not significant") %>%
+  count(direction, name = "genes")
+write_csv(screen, file.path(out_dir, "CRISPRi_MAGeCK_gene_statistics.csv"))
+write_csv(hit_counts, file.path(out_dir, "CRISPRi_hit_counts.csv"))
+```
+
+## GO overrepresentation
+
+```{r step-3}
+# Direction-aware GO biological-process over-representation analysis.
+universe <- unique(screen$gene)
+go_map <- suppressMessages(AnnotationDbi::select(
+  org.EcK12.eg.db,
+  keys = universe,
+  keytype = "SYMBOL",
+  columns = c("GOALL", "ONTOLOGYALL")
+)) %>%
+  filter(!is.na(GOALL), ONTOLOGYALL == "BP") %>%
+  distinct(SYMBOL, GOALL)
+
+term_sets <- split(go_map$SYMBOL, go_map$GOALL)
+term_sets <- lapply(term_sets, unique)
+term_sizes <- lengths(term_sets)
+term_sets <- term_sets[term_sizes >= 5 & term_sizes <= 300]
+N <- length(universe)
+go_term_lookup <- suppressMessages(AnnotationDbi::select(
+  GO.db,
+  keys = intersect(names(term_sets), AnnotationDbi::keys(GO.db, keytype = "GOID")),
+  keytype = "GOID",
+  columns = "TERM"
+)) %>%
+  distinct(GOID, .keep_all = TRUE)
+
+enrich_one <- function(hit_genes, label) {
+  n <- length(hit_genes)
+  tibble(
+    go_id = names(term_sets),
+    overlap_genes = lapply(term_sets, intersect, y = hit_genes),
+    pathway_size = lengths(term_sets)
+  ) %>%
+    mutate(
+      overlap = lengths(overlap_genes),
+      p_value = phyper(overlap - 1, pathway_size, N - pathway_size, n, lower.tail = FALSE),
+      fdr = p.adjust(p_value, method = "BH"),
+      gene_ratio = overlap / n,
+      direction = label,
+      genes = vapply(overlap_genes, function(x) paste(sort(x), collapse = ";"), character(1))
+    ) %>%
+    left_join(go_term_lookup, by = c("go_id" = "GOID")) %>%
+    rename(term = TERM) %>%
+    select(-overlap_genes) %>%
+    filter(overlap >= 3, !is.na(term)) %>%
+    arrange(fdr, p_value)
+}
+
+neg_genes <- screen %>% filter(direction == "Depleted: candidate positive regulator") %>% pull(gene)
+pos_genes <- screen %>% filter(direction == "Enriched: candidate suppressor") %>% pull(gene)
+go_all <- bind_rows(
+  enrich_one(neg_genes, "Depleted\n(candidate positive regulators)"),
+  enrich_one(pos_genes, "Enriched\n(candidate suppressors)")
+)
+write_csv(go_all, file.path(out_dir, "CRISPRi_GO_BP_direction_aware_all.csv"))
+
+select_nonredundant <- function(dat, n_keep = 8, max_jaccard = 0.50) {
+  dat <- dat %>% filter(fdr < 0.05) %>% arrange(fdr, p_value)
+  if (nrow(dat) == 0) return(dat)
+  selected <- integer()
+  selected_sets <- list()
+  for (i in seq_len(nrow(dat))) {
+    this <- str_split(dat$genes[i], ";", simplify = FALSE)[[1]]
+    redundant <- any(vapply(selected_sets, function(old) {
+      length(intersect(this, old)) / length(union(this, old)) > max_jaccard
+    }, logical(1)))
+    if (!redundant) {
+      selected <- c(selected, i)
+      selected_sets[[length(selected_sets) + 1]] <- this
+    }
+    if (length(selected) >= n_keep) break
+  }
+  dat[selected, , drop = FALSE]
+}
+
+go_top <- go_all %>%
+  group_split(direction) %>%
+  lapply(select_nonredundant) %>%
+  bind_rows() %>%
+  mutate(
+    term = str_wrap(term, width = 38),
+    term_order = reorder(paste(direction, term, sep = "___"), gene_ratio)
+  )
+write_csv(go_top %>% select(-term_order), file.path(out_dir, "CRISPRi_GO_BP_direction_aware_top.csv"))
+```
+
+## Software session
+
+```{r session}
+sessionInfo()
+```

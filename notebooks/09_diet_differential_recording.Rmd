@@ -1,0 +1,227 @@
+---
+title: "Diet and within-starch differential recording"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+Recomputes construct-specific DESeq2 contrasts from counts for both SPF cohorts using continuous scaled time. Starts from the archived final state assignments, not newly inferred clusters. The generation of those original labels remains a provenance item requiring verification. Main cohort is in_vivo_2 (WT013), independent cohort is in_vivo_1 (WT011).
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## Existing DE workflow
+
+```{r step-1}
+#!/usr/bin/env Rscript
+
+suppressPackageStartupMessages({
+  library(SummarizedExperiment)
+  library(S4Vectors)
+  library(DESeq2)
+})
+
+source("vendor/recoRdseq/R/recoRdseq.R")
+
+root_dir <- normalizePath(".", winslash = "/", mustWork = TRUE)
+out_dir <- file.path(root_dir, "results", "diet")
+table_dir <- file.path(out_dir, "tables")
+dir.create(table_dir, recursive = TRUE, showWarnings = FALSE)
+
+timepoint_levels <- c("12h", "24h", "48h", "72h", "96h")
+padj_cutoff <- 0.05
+lfc_cutoff <- 0.5
+constructs_keep <- c("pRec3_cyaA", "pRec3_yceQ")
+
+dataset_configs <- list(
+  in_vivo_1 = list(
+    dataset_id = "in_vivo_1",
+    counts = file.path(root_dir, "data", "diet", "in_vivo_dataset_1", "genomeCounts.txt"),
+    metadata = file.path(root_dir, "data", "diet", "in_vivo_dataset_1", "wt011_metadata_pRec3_final_clusters.txt")
+  ),
+  in_vivo_2 = list(
+    dataset_id = "in_vivo_2",
+    counts = file.path(root_dir, "data", "diet", "in_vivo_dataset_2", "genomeCounts.txt"),
+    metadata = file.path(root_dir, "data", "diet", "in_vivo_dataset_2", "wt013_metadata_pRec3_final_clusters.txt")
+  )
+)
+
+read_cluster_metadata <- function(path, dataset_id) {
+  raw <- read.delim(path, check.names = FALSE, stringsAsFactors = FALSE)
+  colnames(raw)[seq_len(min(6, ncol(raw)))] <- c("sample", "construct", "timepoint", "diet", "cluster", "source_cluster")[seq_len(min(6, ncol(raw)))]
+  raw <- raw[raw$construct %in% constructs_keep, , drop = FALSE]
+  rownames(raw) <- raw$sample
+  raw$timepoint <- factor(raw$timepoint, levels = timepoint_levels)
+  raw$timepoint_hours <- as.numeric(sub("h$", "", as.character(raw$timepoint)))
+  raw$time_scaled <- as.numeric(scale(raw$timepoint_hours))
+  raw$diet <- factor(raw$diet, levels = c("chow", "starch"))
+  raw$cluster <- as.character(raw$cluster)
+  raw$starch_state <- ifelse(raw$cluster %in% c("starch1", "starch2"), raw$cluster, NA_character_)
+  raw$starch_state <- factor(raw$starch_state, levels = c("starch1", "starch2"))
+  raw$dataset_id <- dataset_id
+  raw$norm_group <- interaction(raw$construct, raw$timepoint, raw$diet, drop = TRUE)
+  raw
+}
+
+load_dataset <- function(cfg) {
+  rec <- recoRdseq.input(cfg$counts, cfg$metadata)
+  meta <- read_cluster_metadata(cfg$metadata, cfg$dataset_id)
+  common <- intersect(colnames(SummarizedExperiment::assay(rec, "genomeCounts")), rownames(meta))
+  rec <- rec[, common, drop = FALSE]
+  meta <- meta[common, , drop = FALSE]
+  SummarizedExperiment::colData(rec) <- S4Vectors::DataFrame(meta)
+  rec
+}
+
+preprocess_dataset <- function(rec) {
+  rec_pp <- recoRdseq.preprocess(
+    rec,
+    min_sample_counts = 5000,
+    group_by = c("construct", "timepoint", "diet"),
+    outlier_z_threshold = 3,
+    outlier_z_method = "median",
+    outlier_side = "low",
+    outlier_min_deficit_fraction = 0.25
+  )
+  rec_norm <- recoRdseq.transform(rec_pp, method = "rlog", normalize_by = "norm_group")
+  list(rec_pp = rec_pp, rec_norm = rec_norm)
+}
+
+extract_contrast_table <- function(de_result, contrast_name = NULL) {
+  if (is.null(contrast_name)) {
+    lfc_col <- "log2FoldChange"
+    p_col <- "pvalue"
+    padj_col <- "padj"
+    stat_col <- if ("stat" %in% colnames(de_result)) "stat" else NA_character_
+  } else {
+    lfc_col <- paste0("log2FoldChange.", contrast_name)
+    p_col <- paste0("pvalue.", contrast_name)
+    padj_col <- paste0("padj.", contrast_name)
+    stat_col <- paste0("stat.", contrast_name)
+    if (!(lfc_col %in% colnames(de_result))) {
+      lfc_col <- "log2FoldChange"
+      p_col <- "pvalue"
+      padj_col <- "padj"
+      stat_col <- if ("stat" %in% colnames(de_result)) "stat" else NA_character_
+    }
+  }
+  out <- data.frame(
+    geneID = de_result$geneID,
+    baseMean = if ("baseMean" %in% colnames(de_result)) de_result$baseMean else NA_real_,
+    log2FoldChange = de_result[[lfc_col]],
+    pvalue = de_result[[p_col]],
+    padj = de_result[[padj_col]],
+    stringsAsFactors = FALSE
+  )
+  out$stat <- if (!is.na(stat_col) && stat_col %in% colnames(de_result)) de_result[[stat_col]] else sign(out$log2FoldChange) * -log10(pmax(out$pvalue, 1e-300))
+  out <- out[!is.na(out$pvalue), , drop = FALSE]
+  out
+}
+
+add_flags <- function(tbl, dataset_id, construct, comparison, model) {
+  tbl$dataset <- dataset_id
+  tbl$construct <- construct
+  tbl$comparison <- comparison
+  tbl$model <- model
+  tbl$sig <- !is.na(tbl$padj) & tbl$padj <= padj_cutoff & abs(tbl$log2FoldChange) >= lfc_cutoff
+  if (comparison == "chow_vs_starch_raw") {
+    tbl$direction <- ifelse(tbl$log2FoldChange > 0, "starch", "chow")
+  } else {
+    tbl$direction <- ifelse(tbl$log2FoldChange > 0, "starch2", "starch1")
+  }
+  tbl[order(tbl$padj, tbl$pvalue), , drop = FALSE]
+}
+
+run_diet_de <- function(rec_pp, dataset_id, construct) {
+  meta <- as.data.frame(SummarizedExperiment::colData(rec_pp))
+  keep <- meta$construct == construct
+  sub <- rec_pp[, keep, drop = FALSE]
+  sub_meta <- as.data.frame(SummarizedExperiment::colData(sub))
+  sub_meta$diet <- factor(as.character(sub_meta$diet), levels = c("chow", "starch"))
+  sub_meta$time_scaled <- as.numeric(scale(sub_meta$timepoint_hours))
+  SummarizedExperiment::colData(sub) <- S4Vectors::DataFrame(sub_meta)
+  rec_de <- recoRdseq.DE(
+    sub,
+    model_design = "~ time_scaled + diet",
+    de_methods = "DESeq2",
+    compare_by = "diet",
+    deseq2_test = "Wald",
+    shrink_log2_fold_change = FALSE
+  )
+  tbl <- extract_contrast_table(S4Vectors::metadata(rec_de)$DESeq2_results, "starch_vs_chow")
+  add_flags(tbl, dataset_id, construct, "chow_vs_starch_raw", "DESeq2: ~ time_scaled + diet")
+}
+
+run_starch_state_de <- function(rec_pp, dataset_id, construct) {
+  meta <- as.data.frame(SummarizedExperiment::colData(rec_pp))
+  keep <- meta$construct == construct & meta$diet == "starch" & meta$cluster %in% c("starch1", "starch2")
+  sub <- rec_pp[, keep, drop = FALSE]
+  sub_meta <- as.data.frame(SummarizedExperiment::colData(sub))
+  sub_meta$starch_state <- factor(as.character(sub_meta$cluster), levels = c("starch1", "starch2"))
+  sub_meta$time_scaled <- as.numeric(scale(sub_meta$timepoint_hours))
+  SummarizedExperiment::colData(sub) <- S4Vectors::DataFrame(sub_meta)
+  rec_de <- recoRdseq.DE(
+    sub,
+    model_design = "~ time_scaled + starch_state",
+    de_methods = "DESeq2",
+    compare_by = "starch_state",
+    deseq2_test = "Wald",
+    shrink_log2_fold_change = FALSE
+  )
+  tbl <- extract_contrast_table(S4Vectors::metadata(rec_de)$DESeq2_results, "starch2_vs_starch1")
+  add_flags(tbl, dataset_id, construct, "starch2_vs_starch1", "DESeq2: ~ time_scaled + starch_state")
+}
+
+summary_rows <- list()
+outlier_rows <- list()
+
+for (cfg in dataset_configs) {
+  rec <- load_dataset(cfg)
+  processed <- preprocess_dataset(rec)
+  rec_pp <- processed$rec_pp
+  rec_norm <- processed$rec_norm
+  meta <- as.data.frame(SummarizedExperiment::colData(rec_pp))
+  outliers <- S4Vectors::metadata(rec_pp)$outliers
+  if (!is.null(outliers) && length(outliers) > 0) {
+    outlier_rows[[length(outlier_rows) + 1L]] <- data.frame(dataset = cfg$dataset_id, sample = outliers)
+  }
+  rlog_counts <- SummarizedExperiment::assay(rec_norm, "normCounts")
+  write.csv(rlog_counts, file.path(table_dir, paste0("recordseq_rlog_matrix_", cfg$dataset_id, ".csv")))
+  write.csv(rlog_counts, file.path(table_dir, paste0("recordseq_norm_matrix_", cfg$dataset_id, ".csv")))
+  write.csv(meta, file.path(table_dir, paste0("recordseq_metadata_after_preprocess_", cfg$dataset_id, ".csv")), row.names = TRUE)
+
+  for (construct in constructs_keep) {
+    diet_tbl <- run_diet_de(rec_pp, cfg$dataset_id, construct)
+    starch_tbl <- run_starch_state_de(rec_pp, cfg$dataset_id, construct)
+    write.csv(diet_tbl, file.path(table_dir, paste0("DE_list_raw_chow_vs_starch_", cfg$dataset_id, "_", construct, ".csv")), row.names = FALSE)
+    write.csv(diet_tbl[diet_tbl$sig, , drop = FALSE], file.path(table_dir, paste0("DEGs_raw_chow_vs_starch_", cfg$dataset_id, "_", construct, ".csv")), row.names = FALSE)
+    write.csv(starch_tbl, file.path(table_dir, paste0("DE_list_starch2_vs_starch1_", cfg$dataset_id, "_", construct, ".csv")), row.names = FALSE)
+    write.csv(starch_tbl[starch_tbl$sig, , drop = FALSE], file.path(table_dir, paste0("DEGs_starch2_vs_starch1_", cfg$dataset_id, "_", construct, ".csv")), row.names = FALSE)
+    summary_rows[[length(summary_rows) + 1L]] <- data.frame(
+      dataset = cfg$dataset_id,
+      construct = construct,
+      raw_chow_vs_starch_DEGs = sum(diet_tbl$sig),
+      starch2_vs_starch1_DEGs = sum(starch_tbl$sig),
+      stringsAsFactors = FALSE
+    )
+  }
+}
+
+write.csv(do.call(rbind, summary_rows), file.path(table_dir, "recordseq_DESeq2_construct_specific_summary.csv"), row.names = FALSE)
+if (length(outlier_rows) > 0) {
+  write.csv(do.call(rbind, outlier_rows), file.path(table_dir, "recordseq_preprocess_outliers.csv"), row.names = FALSE)
+} else {
+  write.csv(data.frame(dataset = character(), sample = character()), file.path(table_dir, "recordseq_preprocess_outliers.csv"), row.names = FALSE)
+}
+
+cat("Wrote construct-specific recoRdseq/DESeq2 outputs to ", table_dir, "\n", sep = "")
+```
+
+## Software session
+
+```{r session}
+sessionInfo()
+```

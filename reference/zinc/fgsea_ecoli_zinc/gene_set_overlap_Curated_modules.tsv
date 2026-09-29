@@ -1,0 +1,13 @@
+source	pathway	set_size_raw	overlap_with_ranked_genes
+Curated_modules	Zinc starvation / zinc import	5	5
+Curated_modules	Transition-metal homeostasis	16	15
+Curated_modules	Oxidative stress / peroxide response	13	13
+Curated_modules	Envelope / phage-shock / protein stress	12	12
+Curated_modules	TCA cycle / respiratory remodeling	17	17
+Curated_modules	Fe-S / redox-linked metabolism	13	13
+Curated_modules	Threonine / serine catabolism (tdc module)	10	10
+Curated_modules	Amino-acid fermentation	11	11
+Curated_modules	Propionate / short-chain fatty acid metabolism	11	11
+Curated_modules	Tryptophan / indole metabolism	2	2
+Curated_modules	Gluconate / galactitol utilization	11	10
+Curated_modules	DNA replication / growth-state genes	16	15

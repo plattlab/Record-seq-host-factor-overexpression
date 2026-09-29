@@ -1,0 +1,11 @@
+module	display_source	direction	NES	pval	padj	neglog10_padj	size	leadingEdge
+GO: amino acid catabolic process	GO_BP	control	-2.2892672952568405	2.960078373556227e-4	0.010047061495332701	1.9979609395338498	14	astc, asta, asnb, gadb, pata, gabd, astd, gada, gabt
+GO: cellular response to pH	GO_BP	control	-1.9537993419539903	6.749053516104469e-5	0.004580920074055909	2.3390472855431246	3	hdeb, hdea, gade
+GO: cellular response to acidic pH	GO_BP	control	-1.9537993419539903	6.749053516104469e-5	0.004580920074055909	2.3390472855431246	3	hdeb, hdea, gade
+GO: cellular stress response to acidic pH	GO_BP	control	-1.9537993419539903	6.749053516104469e-5	0.004580920074055909	2.3390472855431246	3	hdeb, hdea, gade
+GO: zinc ion import across plasma membrane	GO_BP	zinc deprivation	1.9206992989411078	3.810399023162147e-5	0.004580920074055909	2.3390472855431246	3	znua, znuc, znub
+GO: inorganic cation import across plasma membrane	GO_BP	zinc deprivation	1.9206992989411078	3.810399023162147e-5	0.004580920074055909	2.3390472855431246	3	znua, znuc, znub
+GO: inorganic ion import across plasma membrane	GO_BP	zinc deprivation	1.9206992989411078	3.810399023162147e-5	0.004580920074055909	2.3390472855431246	3	znua, znuc, znub
+Transition-metal homeostasis	Curated	zinc deprivation	2.113515348422868	5.908244516656688e-5	1.1816489033313376e-4	3.9275115437561468	5	zint, znua, znuc, znub
+Zinc starvation / zinc import	Curated	zinc deprivation	2.1597804844986976	1.3846443247708753e-6	5.538577299083501e-6	5.256601778684439	4	zint, znua, znuc, znub
+GO: translation	GO_BP	zinc deprivation	2.1883823873619326	1.7133965400195904e-4	0.009303743212306375	2.031342284846393	29	ykgo, ykgm, rplm, rpst, mqsr, rplu, rply, thya, rpsi, rpma, rpls, rpsf, args, rpsp, rpso, rplk

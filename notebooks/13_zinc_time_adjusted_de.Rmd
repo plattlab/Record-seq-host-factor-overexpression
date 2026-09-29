@@ -1,0 +1,347 @@
+---
+title: "Zinc differential recording with categorical time"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+Single zinc-versus-control model with a categorical time covariate, DESeq2 Wald tests and apeglm effect shrinkage. Preserves the located final DE source threshold of 250 counts with no 25-percent feature removal. The 7,000-count/25-percent settings belong to the older prediction workflow and are not silently substituted here. The original table retains its source flags at adjusted P < 0.05. Figure 5B display uses the September legend threshold, adjusted P <= 0.1 and absolute shrunken effect >= 0.5; Wald P values are not changed by shrinkage. Figure 5A is a schematic.
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## Settings and helpers
+
+```{r step-1}
+params <- list(min_sample_counts=250, max_adjusted_p_value=0.05, min_abs_log2_fold_change=0.5)
+set.seed(20260508)
+suppressPackageStartupMessages({
+  library(SummarizedExperiment)
+  library(S4Vectors)
+  library(DESeq2)
+  library(ggplot2)
+  library(dplyr)
+  library(tidyr)
+  library(readr)
+  library(stringr)
+  library(tibble)
+  library(purrr)
+  library(patchwork)
+  library(ggrepel)
+  library(pheatmap)
+  library(umap)
+  library(uwot)
+  library(scales)
+  library(KEGGREST)
+  library(matrixStats)
+})
+
+`%||%` <- function(x, y) if (is.null(x)) y else x
+
+root_dir <- normalizePath(".")
+zinc_dir <- "data/zinc/in_vivo"
+output_dir <- "results/zinc"
+fig_dir <- file.path(output_dir, "figures")
+table_dir <- file.path(output_dir, "tables")
+cache_dir <- file.path(output_dir, "cache")
+pathway_export_dir <- file.path(output_dir, "pathway_exports")
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(table_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(pathway_export_dir, recursive = TRUE, showWarnings = FALSE)
+
+source("vendor/recoRdseq/R/recoRdseq.R")
+
+theme_recordseq_publication <- function(base_size = 11) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.title = element_text(face = "bold", size = base_size + 2, hjust = 0),
+      plot.subtitle = element_text(size = base_size, color = "#4D4D4D"),
+      axis.title = element_text(face = "bold"),
+      axis.text = element_text(color = "#222222"),
+      strip.background = element_rect(fill = "#F2F2F2", color = "#D9D9D9", linewidth = 0.35),
+      strip.text = element_text(face = "bold", color = "#222222"),
+      legend.position = "bottom",
+      legend.title = element_text(face = "bold"),
+      panel.grid.major.y = element_line(color = "#ECECEC", linewidth = 0.25),
+      panel.grid.major.x = element_blank()
+    )
+}
+
+zinc_palette <- c(
+  "control" = "#4F8DCE",
+  "zinc depletion" = "#D7832F",
+  "iron depletion" = "#006400"
+)
+
+treatment_model_to_label <- c(
+  "control" = "control",
+  "zinc_depletion" = "zinc depletion",
+  "iron_depletion" = "iron depletion"
+)
+
+label_to_model <- setNames(names(treatment_model_to_label), treatment_model_to_label)
+
+safe_name <- function(x) {
+  x %>%
+    as.character() %>%
+    tolower() %>%
+    str_replace_all("[^a-z0-9]+", "_") %>%
+    str_replace_all("^_|_$", "")
+}
+
+lowercase_ggplot_labels <- function(p) {
+  if (!inherits(p, "ggplot")) {
+    return(p)
+  }
+  label_names <- names(p$labels)
+  for (nm in label_names) {
+    if (is.character(p$labels[[nm]])) {
+      p$labels[[nm]] <- tolower(p$labels[[nm]])
+    }
+  }
+  for (i in seq_along(p$layers)) {
+    layer_data <- p$layers[[i]]$data
+    if (is.data.frame(layer_data) && "label" %in% names(layer_data) && is.character(layer_data$label)) {
+      layer_data$label <- tolower(layer_data$label)
+      p$layers[[i]]$data <- layer_data
+    }
+    if ("label" %in% names(p$layers[[i]]$aes_params) && is.character(p$layers[[i]]$aes_params$label)) {
+      p$layers[[i]]$aes_params$label <- tolower(p$layers[[i]]$aes_params$label)
+    }
+  }
+  p
+}
+
+save_gg <- function(plot, name, width = 8, height = 6) {
+  plot <- lowercase_ggplot_labels(plot)
+  png_file <- file.path(fig_dir, paste0(name, ".png"))
+  pdf_file <- file.path(fig_dir, paste0(name, ".pdf"))
+  ggsave(png_file, plot, width = width, height = height, dpi = 320, bg = "white")
+  ggsave(pdf_file, plot, width = width, height = height, device = "pdf", bg = "white")
+  invisible(plot)
+}
+
+save_pheatmap <- function(ph, name, width = 8, height = 8) {
+  png_file <- file.path(fig_dir, paste0(name, ".png"))
+  pdf_file <- file.path(fig_dir, paste0(name, ".pdf"))
+  png(png_file, width = width, height = height, units = "in", res = 320, bg = "white")
+  grid::grid.newpage()
+  grid::grid.draw(ph$gtable)
+  dev.off()
+  grDevices::pdf(pdf_file, width = width, height = height, bg = "white")
+  grid::grid.newpage()
+  grid::grid.draw(ph$gtable)
+  dev.off()
+  invisible(ph)
+}
+
+write_table <- function(x, name) {
+  readr::write_csv(as.data.frame(x), file.path(table_dir, name), na = "")
+}
+```
+
+## Original preprocessing
+
+```{r step-2}
+rec_raw <- recoRdseq.input(
+  genome_counts = file.path(zinc_dir, "genomeCounts.txt"),
+  sample_metadata = file.path(zinc_dir, "metaData_updated.txt"),
+  sample_summary = file.path(zinc_dir, "summaryStats.txt")
+)
+
+metadata_raw <- as.data.frame(colData(rec_raw), stringsAsFactors = FALSE)
+colnames(metadata_raw) <- make.names(colnames(metadata_raw))
+rownames(metadata_raw) <- colnames(assay(rec_raw, "genomeCounts"))
+
+metadata_clean <- metadata_raw %>%
+  mutate(
+    sample_id = rownames(metadata_raw),
+    treatment_model = recode(Treatment,
+      "Control" = "control",
+      "Zinc_Depletion" = "zinc_depletion",
+      "Iron_Depletion" = "iron_depletion"
+    ),
+    treatment_label = recode(treatment_model, !!!treatment_model_to_label),
+    treatment_label = factor(treatment_label, levels = names(zinc_palette)),
+    time_hours = as.integer(Time),
+    timepoint_model = factor(paste0("t", time_hours), levels = paste0("t", c(24, 48, 72, 96))),
+    timepoint = factor(paste0(time_hours, " h"), levels = paste0(c(24, 48, 72, 96), " h")),
+    mouse_id = factor(Mouse_ID),
+    cage = factor(Cage),
+    iron_diet = str_squish(Iron....unit),
+    zinc_diet = str_squish(Zinc....unit),
+    summary_genome_counts = as.numeric(genomeCounts),
+    summary_plasmid_counts = as.numeric(plasmidCounts),
+    norm_group = interaction(treatment_model, timepoint_model, drop = TRUE, sep = "__")
+  )
+
+rownames(metadata_clean) <- metadata_clean$sample_id
+colData(rec_raw) <- S4Vectors::DataFrame(metadata_clean)
+
+raw_counts <- assay(rec_raw, "genomeCounts")
+raw_sample_metrics <- tibble(
+  sample_id = colnames(raw_counts),
+  genome_library_size = as.numeric(colSums(raw_counts)),
+  detected_genes = as.numeric(colSums(raw_counts > 0))
+) %>%
+  left_join(metadata_clean %>% as_tibble(rownames = "sample_id_from_row") %>% select(-sample_id_from_row), by = "sample_id")
+
+rec_pp <- recoRdseq.preprocess(
+  rec_raw,
+  min_sample_counts = params$min_sample_counts,
+  group_by = c("treatment_label", "timepoint"),
+  outlier_z_threshold = 3,
+  outlier_z_method = "median",
+  outlier_side = "low",
+  outlier_min_deficit_fraction = 0.25,
+  remove_low_count_feature_percent = NULL
+)
+
+rec_norm <- recoRdseq.transform(
+  rec_pp,
+  method = "vst",
+  normalize_by = "norm_group"
+)
+
+saveRDS(rec_norm, file.path(cache_dir, "zinc_recordseq_normalized.rds"))
+
+preprocess_summary <- tibble(
+  metric = c(
+    "samples in metadata and counts",
+    "features before preprocessing",
+    "samples after preprocessing",
+    "features after preprocessing",
+    "minimum sample count threshold",
+    "outlier samples removed"
+  ),
+  value = c(
+    ncol(rec_raw),
+    nrow(rec_raw),
+    ncol(rec_pp),
+    nrow(rec_pp),
+    params$min_sample_counts,
+    paste(S4Vectors::metadata(rec_pp)$outliers %||% character(0), collapse = "; ")
+  )
+)
+
+write_table(preprocess_summary, "preprocessing_summary.csv")
+preprocess_summary
+```
+
+## Pooled zinc contrast
+
+```{r step-3}
+make_de_subset <- function(recordseq_data, treatment_model, timepoint_model = NULL) {
+  md <- as.data.frame(colData(recordseq_data), stringsAsFactors = FALSE)
+  keep <- md$treatment_model %in% c("control", treatment_model)
+  if (!is.null(timepoint_model)) {
+    keep <- keep & md$timepoint_model == timepoint_model
+  }
+  sub_rec <- recordseq_data[, keep, drop = FALSE]
+  sub_md <- as.data.frame(colData(sub_rec), stringsAsFactors = FALSE)
+  sub_md$comparison_group <- factor(sub_md$treatment_model, levels = c("control", treatment_model))
+  sub_md$comparison_group_label <- factor(
+    treatment_model_to_label[as.character(sub_md$comparison_group)],
+    levels = c("control", treatment_model_to_label[[treatment_model]])
+  )
+  sub_md$timepoint_model <- factor(sub_md$timepoint_model, levels = paste0("t", c(24, 48, 72, 96)))
+  sub_md$timepoint <- factor(sub_md$timepoint, levels = paste0(c(24, 48, 72, 96), " h"))
+  colData(sub_rec) <- S4Vectors::DataFrame(sub_md)
+  sub_rec
+}
+
+extract_deseq_table <- function(de_rec, contrast_id, treatment_model, timepoint_label, mode) {
+  res <- as.data.frame(S4Vectors::metadata(de_rec)$DESeq2_results)
+  treatment_label <- treatment_model_to_label[[treatment_model]]
+  res %>%
+    as_tibble() %>%
+    mutate(
+      contrast_id = .env$contrast_id,
+      treatment_model = .env$treatment_model,
+      treatment = .env$treatment_label,
+      timepoint = .env$timepoint_label,
+      mode = .env$mode,
+      significant = !is.na(padj) &
+        padj < params$max_adjusted_p_value &
+        !is.na(log2FoldChange) &
+        abs(log2FoldChange) >= params$min_abs_log2_fold_change,
+      direction = case_when(
+        significant & log2FoldChange > 0 ~ "higher in treatment",
+        significant & log2FoldChange < 0 ~ "lower in treatment",
+        TRUE ~ "not significant"
+      )
+    ) %>%
+    arrange(padj, desc(abs(log2FoldChange)))
+}
+
+run_time_adjusted_de <- function(treatment_model) {
+  contrast_id <- paste(treatment_model, "vs_control", "time_adjusted", sep = "__")
+  sub_rec <- make_de_subset(rec_pp, treatment_model)
+  de_rec <- recoRdseq.DE(
+    sub_rec,
+    model_design = ~timepoint_model + comparison_group,
+    de_methods = "DESeq2",
+    compare_by = "comparison_group",
+    deseq2_test = "Wald",
+    shrink_log2_fold_change = TRUE
+  )
+  list(
+    contrast_id = contrast_id,
+    treatment_model = treatment_model,
+    timepoint_model = "all",
+    timepoint_label = "time adjusted",
+    mode = "timepoint factor model",
+    recordseq_data = de_rec,
+    table = extract_deseq_table(de_rec, contrast_id, treatment_model, "time adjusted", "timepoint factor model")
+  )
+}
+
+all_de <- list(run_time_adjusted_de("zinc_depletion"))
+de_all_table <- all_de[[1]]$table
+write_table(de_all_table,"in_vivo_timecourse_zinc_deseq2.csv")
+saveRDS(all_de,file.path(cache_dir,"recordseq_de_results.rds"))
+```
+
+## Figure 5B
+
+```{r step-4}
+make_recordseq_volcano <- function(de_obj) {
+  colors <- zinc_palette[c("control", treatment_model_to_label[[de_obj$treatment_model]])]
+  names(colors) <- c("control", treatment_model_to_label[[de_obj$treatment_model]])
+  p <- recoRdseq.plot(
+    de_obj$recordseq_data,
+    plot_types = "volcano",
+    color_by = "comparison_group_label",
+    group_color_map = colors,
+    max_adjusted_p_value = 0.1,
+    min_abs_log2_fold_change = params$min_abs_log2_fold_change,
+    volcano_top_labels_per_direction = 6
+  )$volcano +
+    labs(
+      title = paste0(
+        treatment_model_to_label[[de_obj$treatment_model]],
+        " vs control, ",
+        de_obj$timepoint_label
+      ),
+      caption = paste0(
+        "padj <= ", 0.1,
+        "; absolute log2 fold change >= ", params$min_abs_log2_fold_change
+      )
+    ) +
+    theme_recordseq_publication(base_size = 9)
+  lowercase_ggplot_labels(p)
+}
+
+p <- make_recordseq_volcano(all_de[[1]])
+save_gg(p,"Figure_5B_zinc_time_adjusted_volcano",width=5,height=4)
+```
+
+## Software session
+
+```{r session}
+sessionInfo()
+```

@@ -1,0 +1,513 @@
+---
+title: "SPF and monocolonized diet comparison"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+Existing gene-level concordance and pathway overrepresentation workflow. The published Science supplementary tables are inputs, not new monocolonized analyses. Each directional gene set and the testing universe are exported.
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## Existing comparison workflow
+
+```{r step-1}
+#!/usr/bin/env Rscript
+
+suppressPackageStartupMessages({
+  library(readr)
+  library(readxl)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+
+root_dir <- normalizePath(getwd())
+base_dir <- file.path(root_dir, "results", "diet")
+table_dir <- file.path(base_dir, "tables")
+term2gene_path <- file.path(base_dir, "pathways", "term2gene_ecocyc_kegg_go.csv")
+out_dir <- file.path(base_dir, "monocolonized_comparison")
+out_tables <- file.path(out_dir, "tables")
+out_pathways <- file.path(out_dir, "pathways")
+out_figures <- file.path(out_dir, "figures")
+dir.create(out_tables, recursive = TRUE, showWarnings = FALSE)
+dir.create(out_pathways, recursive = TRUE, showWarnings = FALSE)
+dir.create(out_figures, recursive = TRUE, showWarnings = FALSE)
+
+datasets <- c("in_vivo_1", "in_vivo_2")
+constructs <- c("pRec3_cyaA", "pRec3_yceQ")
+pathway_fdr <- 0.10
+pathway_plot_pvalue <- 0.05
+col_chow <- "#538bce"
+col_starch <- "#42bb7f"
+col_chow_bg <- "#eaf3fb"
+col_starch_bg <- "#edf8ef"
+col_shared <- "#2b2b2b"
+col_spf_only <- "#91d9ad"
+col_mono_only <- "#b7b7b7"
+col_opposite <- "#d86b4f"
+
+bh_adjust <- function(p) {
+  out <- rep(NA_real_, length(p))
+  ok <- is.finite(p)
+  out[ok] <- p.adjust(p[ok], method = "BH")
+  out
+}
+
+clean_label <- function(x) {
+  x <- as.character(x)
+  x <- gsub("&beta;", "beta", x, fixed = TRUE)
+  x <- gsub("&alpha;", "alpha", x, fixed = TRUE)
+  x <- gsub("</?i>|</?I>|</?sub>", "", x)
+  trimws(gsub("\\s+", " ", x))
+}
+
+strip_source_prefix <- function(x) {
+  x <- clean_label(x)
+  x <- gsub("^(EcoCyc|KEGG)\\s*\\|\\s*", "", x)
+  x <- gsub("^path:[^|]+\\|\\s*", "", x)
+  x <- gsub("^(BP|MF|CC)\\s*\\|\\s*GO:\\d+\\s*\\|\\s*", "", x)
+  x <- gsub("\\s*-\\s*Escherichia coli K-12 MG1655$", "", x)
+  trimws(x)
+}
+
+short_pathway_name <- function(pathway) {
+  raw <- strip_source_prefix(pathway)
+  low <- tolower(raw)
+  rules <- list(
+    c("glycolysis and the entner-doudoroff", "Glycolysis/ED"),
+    c("entner-doudoroff", "Entner-Doudoroff"),
+    c("pentose and glucuronate", "Pentose/glucuronate use"),
+    c("glucarate and d-galactarate", "Glucarate/galactarate"),
+    c("galactarate", "Galactarate use"),
+    c("glucarate", "Glucarate use"),
+    c("arabinose transmembrane", "Arabinose transport"),
+    c("arabinose", "Arabinose use"),
+    c("xylose", "Xylose use"),
+    c("fructose", "Fructose/mannose use"),
+    c("galactose", "Galactose use"),
+    c("galactonate", "Galactonate use"),
+    c("gluconate", "Gluconate use"),
+    c("sulfoquinovose", "Sulfoquinovose use"),
+    c("hexuronide", "Hexuronide use"),
+    c("glucuronide", "Glucuronide use"),
+    c("galacturonate", "Galacturonate use"),
+    c("fucose", "Fucose use"),
+    c("sialic", "Sialic acid use"),
+    c("n-acetylneuraminate", "Sialic acid use"),
+    c("n-acetylglucosamine", "Amino sugar use"),
+    c("starch and sucrose", "Starch/sucrose use"),
+    c("maltodextrin", "Maltodextrin transport"),
+    c("dextrin", "Dextrin transport"),
+    c("maltose", "Maltose transport"),
+    c("lipopolysaccharide", "LPS biosynthesis"),
+    c("lipid a", "Lipid A biosynthesis"),
+    c("kdo2-lipid a", "Kdo2-lipid A"),
+    c("o-antigen", "O-antigen precursors"),
+    c("enterobacterial common antigen", "ECA biosynthesis"),
+    c("dtdp-l-rhamnose", "dTDP-rhamnose"),
+    c("udp-n-acetyl", "UDP-GlcNAc metabolism"),
+    c("cell envelope", "Cell envelope"),
+    c("outer membrane", "Outer membrane"),
+    c("peptidoglycan", "Peptidoglycan"),
+    c("host", "Host interaction"),
+    c("symbiotic interaction", "Microbe interaction"),
+    c("interspecies interaction", "Microbe interaction"),
+    c("adhesion", "Host adhesion"),
+    c("virion attachment", "Host attachment"),
+    c("sos response", "SOS response"),
+    c("dna repair", "DNA repair"),
+    c("dna damage", "DNA damage response"),
+    c("response to stress", "Stress response"),
+    c("phage shock", "Phage shock"),
+    c("oxidative stress", "Oxidative stress"),
+    c("biofilm", "Biofilm"),
+    c("formate to nitrite", "Formate-nitrite respiration"),
+    c("nitrate", "Nitrate respiration"),
+    c("nitrite", "Nitrite respiration"),
+    c("fermentation", "Fermentation"),
+    c("tca cycle", "TCA cycle"),
+    c("glyoxylate", "Glyoxylate shunt"),
+    c("tryptophan", "Tryptophan metabolism"),
+    c("aromatic amino", "Aromatic amino acids"),
+    c("amino acid", "Amino acid metabolism"),
+    c("ribosome", "Ribosome"),
+    c("translation", "Translation"),
+    c("protein export", "Protein export"),
+    c("protein folding", "Protein folding")
+  )
+  for (rule in rules) {
+    if (grepl(rule[[1]], low, fixed = TRUE)) return(rule[[2]])
+  }
+  if (nchar(raw) > 40) paste0(trimws(substr(raw, 1, 38)), "...") else raw
+}
+
+family_key <- function(pathway_name, short_name) {
+  text <- tolower(paste(pathway_name, short_name))
+  rules <- list(
+    glucarate_galactarate = c("glucarate", "galactarate", "aldonic", "aldaric"),
+    arabinose = c("arabinose"),
+    xylose = c("xylose"),
+    pentose_glucuronate = c("pentose", "glucuronate", "glucuronide", "hexuronide", "hexuronate"),
+    fructose_mannose = c("fructose", "mannose"),
+    galactose = c("galactose", "galactonate"),
+    sulfoquinovose = c("sulfoquinovose"),
+    maltodextrin = c("maltodextrin", "dextrin"),
+    maltose = c("maltose"),
+    starch_sucrose = c("starch", "sucrose"),
+    fucose = c("fucose"),
+    sialic = c("sialic", "n-acetylneuraminate"),
+    amino_sugar = c("n-acetylglucosamine", "amino sugar"),
+    lps_lipid_a = c("lipopolysaccharide", "lipid a", "kdo"),
+    o_antigen_eca = c("o-antigen", "enterobacterial common antigen", "dtdp-l-rhamnose"),
+    envelope = c("cell envelope", "outer membrane", "peptidoglycan"),
+    host_microbe = c("host", "symbiotic", "interspecies", "adhesion", "virion"),
+    stress = c("stress", "sos", "dna repair", "dna damage", "phage shock", "biofilm"),
+    respiration = c("respiration", "electron transfer", "nitrate", "nitrite", "formate"),
+    fermentation = c("fermentation"),
+    amino = c("amino acid", "tryptophan", "aromatic amino"),
+    translation = c("ribosome", "translation"),
+    protein_export = c("protein export", "protein folding", "sec complex")
+  )
+  for (nm in names(rules)) {
+    if (any(vapply(rules[[nm]], grepl, logical(1), x = text, fixed = TRUE))) return(nm)
+  }
+  gsub("_+$", "", gsub("^_+", "", gsub("[^a-z0-9]+", "_", tolower(short_name))))
+}
+
+is_generic <- function(pathway_name, short_name) {
+  text <- tolower(paste(pathway_name, short_name))
+  any(grepl(paste(c(
+    "biological_process", "cellular_component", "molecular_function", "cellular process",
+    "metabolic process", "catabolic process", "small molecule", "organic acid",
+    "carboxylic acid", "transport/adaptation", "binding"
+  ), collapse = "|"), text))
+}
+
+read_monocolonized_degs <- function() {
+  paths <- c(
+    file.path(root_dir, "data", "diet", "in_vivo_comparison_monocolonized", "science.abm6038_table_s2.xlsx"),
+    file.path(root_dir, "data", "diet", "in_vivo_comparison_monocolonized", "science.abm6038_table_s3.xlsx")
+  )
+  frames <- lapply(paths, function(path) {
+    df <- read_excel(path, sheet = "Chow X Starch", skip = 2)
+    names(df) <- trimws(names(df))
+    direction_col <- grep("^upregulated", names(df), value = TRUE)[[1]]
+    df |>
+      filter(!is.na(geneID)) |>
+      transmute(
+        geneID = as.character(geneID),
+        log2Foldchange = as.numeric(log2Foldchange),
+        padj = as.numeric(padj),
+        direction = gsub("\\.diet", "", tolower(trimws(.data[[direction_col]])), fixed = FALSE),
+        experiment = tools::file_path_sans_ext(basename(path))
+      )
+  })
+  mono <- bind_rows(frames) |> filter(direction %in% c("chow", "starch"))
+  write_csv(mono, file.path(out_tables, "monocolonized_chow_vs_starch_DEGs.csv"))
+  mono
+}
+
+read_spf_deg <- function(dataset, construct) {
+  read_csv(file.path(table_dir, paste0("DE_list_calibrated_chow_vs_starch_", dataset, "_", construct, ".csv")), show_col_types = FALSE) |>
+    mutate(calibrated_sig = as.logical(calibrated_sig)) |>
+    filter(calibrated_sig) |>
+    transmute(
+      geneID,
+      log2FoldChange = calibrated_log2FoldChange,
+      padj = calibrated_padj,
+      direction,
+      dataset,
+      construct
+    )
+}
+
+compare_to_monocolonized <- function(mono_deg, spf_sig) {
+  mono <- mono_deg |> distinct(geneID, direction)
+  spf <- spf_sig |> distinct(geneID, direction)
+  counts <- list()
+  class_sets <- list()
+  for (direction in c("chow", "starch")) {
+    other <- ifelse(direction == "chow", "starch", "chow")
+    mono_same <- mono$geneID[mono$direction == direction]
+    mono_other <- mono$geneID[mono$direction == other]
+    spf_same <- spf$geneID[spf$direction == direction]
+    spf_other <- spf$geneID[spf$direction == other]
+    class_sets[[paste(direction, "shared", sep = "||")]] <- intersect(mono_same, spf_same)
+    class_sets[[paste(direction, "spf_only", sep = "||")]] <- setdiff(setdiff(spf_same, mono_same), mono_other)
+    counts[[length(counts) + 1]] <- data.frame(direction, category = "Monocolonized only", n = length(setdiff(setdiff(mono_same, spf_same), spf_other)))
+    counts[[length(counts) + 1]] <- data.frame(direction, category = "Shared same direction", n = length(intersect(mono_same, spf_same)))
+    counts[[length(counts) + 1]] <- data.frame(direction, category = "SPF only", n = length(setdiff(setdiff(spf_same, mono_same), mono_other)))
+    counts[[length(counts) + 1]] <- data.frame(direction, category = "Opposite direction", n = length(intersect(mono_same, spf_other)))
+  }
+  same <- inner_join(mono, spf, by = c("geneID", "direction"))
+  opposite <- inner_join(mono, spf, by = "geneID", suffix = c("_mono", "_spf")) |> filter(direction_mono != direction_spf)
+  spf_unique <- anti_join(spf, distinct(mono, geneID), by = "geneID")
+  list(counts = bind_rows(counts), same = same, opposite = opposite, spf_unique = spf_unique, class_sets = class_sets)
+}
+
+ora <- function(term2gene, gene_sets, universe) {
+  rows <- list()
+  grouped <- split(term2gene, paste(term2gene$source, term2gene$pathway_id, term2gene$pathway_name, sep = "\r"))
+  for (direction in names(gene_sets)) {
+    query <- intersect(unique(gene_sets[[direction]]), universe)
+    if (length(query) == 0) next
+    for (sub in grouped) {
+      members <- intersect(unique(sub$geneID), universe)
+      if (length(members) < 2) next
+      overlap <- sort(intersect(query, members))
+      if (length(overlap) == 0) next
+      rows[[length(rows) + 1]] <- data.frame(
+        source = sub$source[[1]],
+        direction = direction,
+        pathway_id = sub$pathway_id[[1]],
+        pathway_name = sub$pathway_name[[1]],
+        short_name = short_pathway_name(sub$pathway_name[[1]]),
+        pvalue = phyper(length(overlap) - 1, length(members), length(universe) - length(members), length(query), lower.tail = FALSE),
+        overlap_n = length(overlap),
+        query_n = length(query),
+        pathway_size = length(members),
+        gene_ratio = length(overlap) / length(query),
+        overlap_genes = paste(overlap, collapse = ";")
+      )
+    }
+  }
+  out <- bind_rows(rows)
+  if (nrow(out) == 0) return(out)
+  out |>
+    group_by(direction, source) |>
+    mutate(padj = bh_adjust(pvalue)) |>
+    ungroup() |>
+    mutate(
+      family_key = mapply(family_key, pathway_name, short_name),
+      generic = mapply(is_generic, pathway_name, short_name)
+    ) |>
+    arrange(direction, pvalue, padj, desc(overlap_n))
+}
+
+pick_pathways <- function(enrich, plot_group, n = 5, used_families = character(), pvalue_cutoff = pathway_plot_pvalue) {
+  if (nrow(enrich) == 0) return(enrich)
+  df <- enrich |> filter(!generic, !family_key %in% used_families, !is.na(pvalue), pvalue <= pvalue_cutoff)
+  if (nrow(df) == 0) return(df)
+  basis <- ifelse(grepl("shared", plot_group), "shared", "spf_only")
+  display_direction <- ifelse(grepl("^chow", plot_group), "chow", "starch")
+  text <- tolower(paste(df$pathway_name, df$short_name, df$overlap_genes))
+  priority <- if (basis == "shared") {
+    grepl("glucarate|galactarate|arabinose|xylose|pentose|fructose|mannose|galactose|glycerol|maltose|maltodextrin|starch|sucrose|sos|stress|dna repair|phage", text)
+  } else {
+    grepl("fucose|sialic|neuraminate|n-acetyl|glucuronide|hexuronide|galacturonate|sulfoquinovose|host|symbiotic|interspecies|adhesion|virion|outer membrane|cell envelope|lipopolysaccharide|lipid a|o-antigen|enterobacterial|peptidoglycan|formate|nitrite|nitrate|fermentation|glycan|biofilm", text)
+  }
+  df <- df |>
+    mutate(priority = as.integer(priority), source_rank = recode(source, EcoCyc = 0L, KEGG = 1L, GO = 2L, .default = 9L)) |>
+    arrange(desc(priority), pvalue, padj, source_rank, desc(overlap_n))
+  chosen <- df[0, ]
+  used <- character()
+  for (i in seq_len(nrow(df))) {
+    if (df$family_key[[i]] %in% used) next
+    chosen <- bind_rows(chosen, df[i, ])
+    used <- c(used, df$family_key[[i]])
+    if (nrow(chosen) >= n) break
+  }
+  chosen |> mutate(plot_group = plot_group, basis = basis, display_direction = display_direction)
+}
+
+select_pathways_for_plot <- function(class_enrich, n = 5, pvalue_cutoff = pathway_plot_pvalue) {
+  group_order <- c("chow shared", "chow SPF only", "starch shared", "starch SPF only")
+  selected <- list()
+  used_families <- character()
+  for (group in group_order) {
+    chosen <- pick_pathways(class_enrich |> filter(direction == group), group, n = n, used_families = used_families, pvalue_cutoff = pvalue_cutoff)
+    selected[[length(selected) + 1]] <- chosen
+    used_families <- unique(c(used_families, chosen$family_key))
+  }
+  bind_rows(selected)
+}
+
+plot_deg_overlap <- function(all_counts) {
+  all_counts$category <- factor(all_counts$category, c("Monocolonized only", "Shared same direction", "SPF only", "Opposite direction"))
+  p <- ggplot(all_counts, aes(direction, n, fill = category)) +
+    geom_col(width = 0.72, colour = "white", linewidth = 0.2) +
+    facet_grid(dataset ~ construct, labeller = labeller(construct = function(x) sub("pRec3_", "", x))) +
+    scale_fill_manual(values = c("Monocolonized only" = col_mono_only, "Shared same direction" = col_shared, "SPF only" = col_spf_only, "Opposite direction" = col_opposite)) +
+    labs(x = NULL, y = "DEGs", fill = NULL) +
+    theme_classic(base_size = 9) +
+    theme(legend.position = "right", plot.title = element_blank())
+  ggsave(file.path(out_figures, "DEG_overlap_with_monocolonized_by_construct.pdf"), p, width = 8.4, height = 6.0)
+}
+
+plot_alternate_pathways <- function(selected, dataset, construct = NULL) {
+  if (nrow(selected) == 0) return(invisible(NULL))
+  suffix <- if (is.null(construct)) paste0(dataset, "_concordant_constructs") else paste0(dataset, "_", construct)
+  group_order <- c("chow shared", "chow SPF only", "starch shared", "starch SPF only")
+  group_labels <- c(
+    "chow shared" = "Chow up, shared",
+    "chow SPF only" = "Chow up, SPF only",
+    "starch shared" = "Starch up, shared",
+    "starch SPF only" = "Starch up, SPF only"
+  )
+  df <- selected |>
+    mutate(
+      plot_group = factor(plot_group, group_order, labels = group_labels[group_order]),
+      strength = -log10(pmax(pvalue, 1e-300)),
+      signed_strength = ifelse(display_direction == "starch", strength, -strength)
+    ) |>
+    arrange(plot_group, strength)
+  y_groups <- rev(levels(df$plot_group))
+  df <- bind_rows(lapply(seq_along(y_groups), function(i) {
+    grp <- y_groups[[i]]
+    block <- df |> filter(plot_group == grp) |> arrange(strength)
+    if (nrow(block) == 0) return(block)
+    previous_n <- sum(vapply(y_groups[seq_len(i - 1)], function(g) sum(df$plot_group == g), numeric(1)))
+    block |> mutate(y = row_number() + previous_n + (i - 1) * 1.6)
+  })) |>
+    group_by(plot_group) |>
+    mutate(label = ifelse(duplicated(short_name) | duplicated(short_name, fromLast = TRUE), paste0(short_name, " (", source, ")"), short_name)) |>
+    ungroup()
+  max_abs <- max(1, max(abs(df$signed_strength), na.rm = TRUE)) * 1.08
+  section_df <- df |>
+    group_by(plot_group) |>
+    summarise(ymin = min(y) - 0.5, ymax = max(y) + 0.95, y_label = mean(c(ymin, ymax)), .groups = "drop") |>
+    mutate(x_label = max_abs * 1.085)
+  x_grid <- pretty(c(-max_abs, max_abs), n = 7)
+  x_grid <- x_grid[x_grid >= -max_abs & x_grid <= max_abs & abs(x_grid) > 1e-9]
+  p <- ggplot(df, aes(signed_strength, y)) +
+    annotate("rect", xmin = -max_abs, xmax = 0, ymin = -Inf, ymax = Inf, fill = col_chow_bg) +
+    annotate("rect", xmin = 0, xmax = max_abs, ymin = -Inf, ymax = Inf, fill = col_starch_bg) +
+    geom_rect(data = section_df, aes(xmin = -max_abs, xmax = max_abs, ymin = ymin, ymax = ymax), inherit.aes = FALSE, fill = NA, colour = "#222222", linewidth = 0.35) +
+    geom_vline(xintercept = x_grid, linewidth = 0.35, colour = "#d8ddd8") +
+    geom_hline(yintercept = df$y, linewidth = 0.25, colour = "#9aa0a0", linetype = "dashed", alpha = 0.55) +
+    geom_vline(xintercept = 0, linewidth = 0.55, colour = "#111111") +
+    geom_text(data = section_df, aes(x = x_label, y = y_label, label = plot_group), inherit.aes = FALSE, angle = 270, fontface = "bold", size = 3.0, colour = "#222222") +
+    geom_point(aes(size = pmin(overlap_n, 14), fill = display_direction), shape = 21, colour = "#2b2b2b", stroke = 0.3, alpha = 0.92) +
+    scale_fill_manual(values = c(chow = col_chow, starch = col_starch), guide = "none") +
+    scale_size_continuous(range = c(2.2, 7), guide = "none") +
+    scale_x_continuous(limits = c(-max_abs, max_abs * 1.18), breaks = x_grid) +
+    scale_y_continuous(breaks = df$y, labels = df$label, expand = expansion(mult = c(0.01, 0.03))) +
+    labs(x = "Signed -log10 p-value", y = NULL) +
+    theme_minimal(base_size = 8.3) +
+    theme(
+      panel.grid = element_blank(),
+      axis.line = element_line(colour = "#222222", linewidth = 0.35),
+      axis.line.y = element_blank(),
+      plot.title = element_blank()
+    )
+  ggsave(file.path(out_figures, paste0("alternate_pathway_plot_monocolonized_", suffix, ".pdf")), p, width = 11.2, height = max(6.8, 0.36 * nrow(df) + 2.0))
+}
+
+mono <- read_monocolonized_degs()
+term2gene <- read_csv(term2gene_path, show_col_types = FALSE) |> mutate(geneID = as.character(geneID))
+universe <- unique(term2gene$geneID)
+mono_sets <- list(chow = mono$geneID[mono$direction == "chow"], starch = mono$geneID[mono$direction == "starch"])
+mono_enrich <- ora(term2gene, mono_sets, universe)
+write_csv(mono_enrich, file.path(out_pathways, "monocolonized_chow_vs_starch_ORA.csv"))
+
+count_frames <- list()
+pathway_overlap_rows <- list()
+summary_rows <- list()
+
+for (dataset in datasets) for (construct in constructs) {
+  spf <- read_spf_deg(dataset, construct)
+  prefix <- paste0(dataset, "_", construct)
+  write_csv(spf, file.path(out_tables, paste0("SPF_chow_vs_starch_DEGs_", prefix, ".csv")))
+  cmp <- compare_to_monocolonized(mono, spf)
+  counts <- cmp$counts |> mutate(dataset = dataset, construct = construct, .before = 1)
+  count_frames[[length(count_frames) + 1]] <- counts
+  write_csv(cmp$same, file.path(out_tables, paste0("DEGs_shared_same_direction_with_monocolonized_", prefix, ".csv")))
+  write_csv(cmp$opposite, file.path(out_tables, paste0("DEGs_opposite_direction_with_monocolonized_", prefix, ".csv")))
+  write_csv(cmp$spf_unique, file.path(out_tables, paste0("DEGs_SPF_only_vs_monocolonized_", prefix, ".csv")))
+
+  gene_sets <- list(
+    "chow shared" = cmp$class_sets[[paste("chow", "shared", sep = "||")]],
+    "chow SPF only" = cmp$class_sets[[paste("chow", "spf_only", sep = "||")]],
+    "starch shared" = cmp$class_sets[[paste("starch", "shared", sep = "||")]],
+    "starch SPF only" = cmp$class_sets[[paste("starch", "spf_only", sep = "||")]]
+  )
+  class_enrich <- ora(term2gene, gene_sets, universe)
+  write_csv(class_enrich, file.path(out_pathways, paste0("ORA_monocolonized_classes_", prefix, ".csv")))
+
+  spf_sets <- list(chow = spf$geneID[spf$direction == "chow"], starch = spf$geneID[spf$direction == "starch"])
+  spf_enrich <- ora(term2gene, spf_sets, universe)
+  write_csv(spf_enrich, file.path(out_pathways, paste0("ORA_SPF_all_diet_signature_", prefix, ".csv")))
+
+  mono_hit <- mono_enrich |> filter(!is.na(padj), padj <= pathway_fdr)
+  spf_hit <- spf_enrich |> filter(!is.na(padj), padj <= pathway_fdr)
+  for (direction in c("chow", "starch")) {
+    m <- unique(paste(mono_hit$source[mono_hit$direction == direction], mono_hit$pathway_id[mono_hit$direction == direction], sep = "|"))
+    s <- unique(paste(spf_hit$source[spf_hit$direction == direction], spf_hit$pathway_id[spf_hit$direction == direction], sep = "|"))
+    pathway_overlap_rows[[length(pathway_overlap_rows) + 1]] <- data.frame(dataset, construct, direction, category = "monocolonized only", n = length(setdiff(m, s)))
+    pathway_overlap_rows[[length(pathway_overlap_rows) + 1]] <- data.frame(dataset, construct, direction, category = "shared pathway hit", n = length(intersect(m, s)))
+    pathway_overlap_rows[[length(pathway_overlap_rows) + 1]] <- data.frame(dataset, construct, direction, category = "SPF only", n = length(setdiff(s, m)))
+  }
+
+  selected <- select_pathways_for_plot(class_enrich, n = 5)
+  write_csv(selected, file.path(out_pathways, paste0("selected_alternate_pathways_", prefix, ".csv")))
+  plot_alternate_pathways(selected, dataset, construct)
+  summary_rows[[length(summary_rows) + 1]] <- data.frame(
+    dataset = dataset,
+    construct = construct,
+    spf_degs = n_distinct(spf$geneID),
+    shared_same_direction_degs = n_distinct(cmp$same$geneID),
+    opposite_direction_degs = n_distinct(cmp$opposite$geneID),
+    spf_only_degs = n_distinct(cmp$spf_unique$geneID),
+    selected_pathways = nrow(selected)
+  )
+}
+
+for (dataset in datasets) {
+  spf <- read_csv(file.path(table_dir, paste0("same_direction_DEGs_both_constructs_calibrated_diet_", dataset, ".csv")), show_col_types = FALSE) |>
+    transmute(
+      geneID = as.character(geneID),
+      direction = direction_a,
+      dataset = dataset,
+      construct = "concordant_constructs"
+    ) |>
+    filter(direction %in% c("chow", "starch")) |>
+    distinct(geneID, direction, .keep_all = TRUE)
+  prefix <- paste0(dataset, "_concordant_constructs")
+  write_csv(spf, file.path(out_tables, paste0("SPF_chow_vs_starch_DEGs_", prefix, ".csv")))
+  cmp <- compare_to_monocolonized(mono, spf)
+  write_csv(cmp$same, file.path(out_tables, paste0("DEGs_shared_same_direction_with_monocolonized_", prefix, ".csv")))
+  write_csv(cmp$opposite, file.path(out_tables, paste0("DEGs_opposite_direction_with_monocolonized_", prefix, ".csv")))
+  write_csv(cmp$spf_unique, file.path(out_tables, paste0("DEGs_SPF_only_vs_monocolonized_", prefix, ".csv")))
+
+  gene_sets <- list(
+    "chow shared" = cmp$class_sets[[paste("chow", "shared", sep = "||")]],
+    "chow SPF only" = cmp$class_sets[[paste("chow", "spf_only", sep = "||")]],
+    "starch shared" = cmp$class_sets[[paste("starch", "shared", sep = "||")]],
+    "starch SPF only" = cmp$class_sets[[paste("starch", "spf_only", sep = "||")]]
+  )
+  class_enrich <- ora(term2gene, gene_sets, universe)
+  write_csv(class_enrich, file.path(out_pathways, paste0("ORA_monocolonized_classes_", prefix, ".csv")))
+
+  selected <- select_pathways_for_plot(class_enrich, n = 5)
+  write_csv(selected, file.path(out_pathways, paste0("selected_alternate_pathways_", prefix, ".csv")))
+  plot_alternate_pathways(selected, dataset)
+  summary_rows[[length(summary_rows) + 1]] <- data.frame(
+    dataset = dataset,
+    construct = "concordant_constructs",
+    spf_degs = n_distinct(spf$geneID),
+    shared_same_direction_degs = n_distinct(cmp$same$geneID),
+    opposite_direction_degs = n_distinct(cmp$opposite$geneID),
+    spf_only_degs = n_distinct(cmp$spf_unique$geneID),
+    selected_pathways = nrow(selected)
+  )
+}
+
+all_counts <- bind_rows(count_frames)
+write_csv(all_counts, file.path(out_tables, "DEG_overlap_with_monocolonized_by_construct.csv"))
+plot_deg_overlap(all_counts)
+write_csv(bind_rows(pathway_overlap_rows), file.path(out_pathways, "pathway_hit_overlap_with_monocolonized_by_construct.csv"))
+summary <- bind_rows(summary_rows)
+write_csv(summary, file.path(out_tables, "monocolonized_comparison_summary.csv"))
+print(summary)
+```
+
+## Software session
+
+```{r session}
+sessionInfo()
+```

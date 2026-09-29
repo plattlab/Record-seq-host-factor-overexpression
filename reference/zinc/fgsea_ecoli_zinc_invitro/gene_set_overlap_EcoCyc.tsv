@@ -1,0 +1,462 @@
+source	pathway	set_size_raw	overlap_with_ranked_genes
+EcoCyc	EcoCyc | (5Z)-dodecenoate biosynthesis I	5	1
+EcoCyc	EcoCyc | (aminomethyl)phosphonate degradation	9	0
+EcoCyc	EcoCyc | (Kdo)2-lipid A biosynthesis (E. coli)	2	0
+EcoCyc	EcoCyc | 2-carboxy-14-naphthoquinol biosynthesis	7	0
+EcoCyc	EcoCyc | 2-deoxy-alpha-D-ribose 1-phosphate degradation	5	0
+EcoCyc	EcoCyc | 2-hydroxypenta-24-dienoate degradation	4	0
+EcoCyc	EcoCyc | 2-methylcitrate cycle I	6	2
+EcoCyc	EcoCyc | 2-O-alpha-mannosyl-D-glycerate degradation	3	0
+EcoCyc	EcoCyc | 2-oxoglutarate decarboxylation to succinyl-CoA	3	0
+EcoCyc	EcoCyc | 23-dihydroxybenzoate biosynthesis	3	0
+EcoCyc	EcoCyc | 3-dehydroquinate biosynthesis I	4	2
+EcoCyc	EcoCyc | 3-phenylpropanoate and 3-(3-hydroxyphenyl)propanoate degradation	12	0
+EcoCyc	EcoCyc | 3-phenylpropanoate and 3-(3-hydroxyphenyl)propanoate degradation to 2-hydroxypentadienoate	8	0
+EcoCyc	EcoCyc | 4-amino-2-methyl-5-diphosphomethylpyrimidine biosynthesis I	2	0
+EcoCyc	EcoCyc | 4-aminobenzoate biosynthesis I	3	0
+EcoCyc	EcoCyc | 4-aminobutanoate degradation I	3	1
+EcoCyc	EcoCyc | 4-aminobutanoate degradation II	2	2
+EcoCyc	EcoCyc | 4-hydroxybenzoate biosynthesis II (bacteria)	1	0
+EcoCyc	EcoCyc | 5-(methoxycarbonylmethoxy)uridine biosynthesis	5	0
+EcoCyc	EcoCyc | 5-aminoimidazole ribonucleotide biosynthesis I	5	0
+EcoCyc	EcoCyc | 5-aminoimidazole ribonucleotide biosynthesis II	5	0
+EcoCyc	EcoCyc | 6-hydroxymethyl-dihydropterin diphosphate biosynthesis I	4	0
+EcoCyc	EcoCyc | 8-amino-7-oxononanoate biosynthesis I	8	0
+EcoCyc	EcoCyc | acetate and ATP formation from acetyl-CoA I	3	0
+EcoCyc	EcoCyc | acetate conversion to acetyl-CoA	1	0
+EcoCyc	EcoCyc | acetoacetate degradation (to acetyl CoA)	4	0
+EcoCyc	EcoCyc | acyl carrier protein metabolism	3	0
+EcoCyc	EcoCyc | adenine and adenosine salvage II	2	0
+EcoCyc	EcoCyc | adenine and adenosine salvage III	7	2
+EcoCyc	EcoCyc | adenine and adenosine salvage V	5	2
+EcoCyc	EcoCyc | adenosine deoxyribonucleotides de novo biosynthesis II	6	4
+EcoCyc	EcoCyc | adenosine nucleotides degradation II	13	2
+EcoCyc	EcoCyc | adenosine nucleotides degradation III	2	1
+EcoCyc	EcoCyc | adenosine ribonucleotides de novo biosynthesis	3	1
+EcoCyc	EcoCyc | adenosylcobalamin biosynthesis from adenosylcobinamide-GDP I	3	0
+EcoCyc	EcoCyc | adenosylcobalamin salvage from cobalamin	1	0
+EcoCyc	EcoCyc | adenosylcobinamide-GDP salvage from cobinamide I	2	0
+EcoCyc	EcoCyc | ADP-L-glycero-beta-D-manno-heptose biosynthesis	4	0
+EcoCyc	EcoCyc | aerotaxis signal transduction	4	0
+EcoCyc	EcoCyc | alanine racemization	4	0
+EcoCyc	EcoCyc | all-trans-octaprenyl diphosphate biosynthesis	1	0
+EcoCyc	EcoCyc | allantoin degradation IV (anaerobic)	9	0
+EcoCyc	EcoCyc | allantoin degradation to glyoxylate III	5	0
+EcoCyc	EcoCyc | allantoin degradation to ureidoglycolate II (ammonia producing)	4	0
+EcoCyc	EcoCyc | aminopropylcadaverine biosynthesis	4	0
+EcoCyc	EcoCyc | ammonia assimilation cycle III	16	5
+EcoCyc	EcoCyc | ArcAB Two-Component Signal Transduction System quinone dependent	2	0
+EcoCyc	EcoCyc | arginine dependent acid resistance	1	0
+EcoCyc	EcoCyc | arsenic detoxification VI (E. coli)	8	0
+EcoCyc	EcoCyc | aspartate superpathway	27	1
+EcoCyc	EcoCyc | assimilatory sulfate reduction I	6	1
+EcoCyc	EcoCyc | AtoSC Two-Component Signal Transduction System	2	0
+EcoCyc	EcoCyc | ATP biosynthesis	8	1
+EcoCyc	EcoCyc | autoinducer AI-2 biosynthesis I	2	0
+EcoCyc	EcoCyc | autoinducer AI-2 degradation	3	0
+EcoCyc	EcoCyc | BaeSR Two-Component Signal Transduction System	2	0
+EcoCyc	EcoCyc | BarA UvrY Two-Component Signal Transduction System	2	0
+EcoCyc	EcoCyc | BasSR Two-Component Signal Transduction System	1	0
+EcoCyc	EcoCyc | beta-alanine biosynthesis III	1	0
+EcoCyc	EcoCyc | beta-D-glucuronide and D-glucuronate degradation	2	0
+EcoCyc	EcoCyc | biotin biosynthesis from 8-amino-7-oxononanoate I	4	0
+EcoCyc	EcoCyc | biotin biosynthesis I	12	0
+EcoCyc	EcoCyc | bis(guanylyl molybdenum cofactor) biosynthesis	1	0
+EcoCyc	EcoCyc | bis(guanylyl molybdopterin) cofactor sulfurylation	2	0
+EcoCyc	EcoCyc | BtsSR Two-Component Signal Transduction System	2	0
+EcoCyc	EcoCyc | cadaverine biosynthesis	2	0
+EcoCyc	EcoCyc | cardiolipin biosynthesis I	6	0
+EcoCyc	EcoCyc | cardiolipin biosynthesis III	5	0
+EcoCyc	EcoCyc | CDP-diacylglycerol biosynthesis I	4	0
+EcoCyc	EcoCyc | CDP-diacylglycerol biosynthesis II	4	0
+EcoCyc	EcoCyc | chemotaxis signal transduction	5	0
+EcoCyc	EcoCyc | chitobiose degradation	2	0
+EcoCyc	EcoCyc | chorismate biosynthesis from 3-dehydroquinate	6	2
+EcoCyc	EcoCyc | chorismate biosynthesis I	10	4
+EcoCyc	EcoCyc | cinnamate and 3-hydroxycinnamate degradation to 2-hydroxypentadienoate	8	0
+EcoCyc	EcoCyc | cis-cyclopropane fatty acid (CFA) biosynthesis	1	0
+EcoCyc	EcoCyc | cis-vaccenate biosynthesis	6	0
+EcoCyc	EcoCyc | citrate degradation	3	0
+EcoCyc	EcoCyc | citrate lyase activation	3	0
+EcoCyc	EcoCyc | CMP phosphorylation	3	0
+EcoCyc	EcoCyc | CMP-3-deoxy-D-manno-octulosonate biosynthesis	5	0
+EcoCyc	EcoCyc | coenzyme A biosynthesis I (bacteria)	3	0
+EcoCyc	EcoCyc | colanic acid (Escherichia coli K12) biosynthesis	11	0
+EcoCyc	EcoCyc | colanic acid building blocks biosynthesis	11	1
+EcoCyc	EcoCyc | conversion of succinate to propanoate	3	0
+EcoCyc	EcoCyc | CpxAR Two-Component Signal Transduction System	1	0
+EcoCyc	EcoCyc | CreCB Two-Component Signal Transduction System	2	0
+EcoCyc	EcoCyc | curcumin degradation	1	0
+EcoCyc	EcoCyc | CusSR Two-Component Signal Transduction System	2	0
+EcoCyc	EcoCyc | cyanate degradation	2	0
+EcoCyc	EcoCyc | cytidylyl molybdenum cofactor biosynthesis	1	0
+EcoCyc	EcoCyc | cytochrome c biogenesis (system I type)	18	0
+EcoCyc	EcoCyc | D-allose degradation	3	0
+EcoCyc	EcoCyc | D-arabinose degradation II	4	0
+EcoCyc	EcoCyc | D-fructuronate degradation	4	1
+EcoCyc	EcoCyc | D-galactarate degradation I	5	0
+EcoCyc	EcoCyc | D-galactonate degradation	3	0
+EcoCyc	EcoCyc | D-galactose degradation I (Leloir pathway)	5	0
+EcoCyc	EcoCyc | D-galacturonate degradation I	5	0
+EcoCyc	EcoCyc | D-glucarate degradation I	5	0
+EcoCyc	EcoCyc | D-gluconate degradation	2	0
+EcoCyc	EcoCyc | D-gulosides conversion to D-glucosides	3	0
+EcoCyc	EcoCyc | D-lactate to cytochrome bo oxidase electron transfer	5	0
+EcoCyc	EcoCyc | D-malate degradation	1	0
+EcoCyc	EcoCyc | D-mannose degradation I	4	0
+EcoCyc	EcoCyc | D-serine degradation	3	0
+EcoCyc	EcoCyc | D-sorbitol degradation II	1	0
+EcoCyc	EcoCyc | D-xylose degradation I	2	0
+EcoCyc	EcoCyc | DcuSR Two-Component Signal Transduction System C4-dicarboxylate-dependent	2	0
+EcoCyc	EcoCyc | demethylmenaquinol-8 biosynthesis I	1	0
+EcoCyc	EcoCyc | di-transpoly-cis-undecaprenyl phosphate biosynthesis	4	0
+EcoCyc	EcoCyc | DpiBA Two-Component Signal Transduction System	2	0
+EcoCyc	EcoCyc | dTDP-L-rhamnose biosynthesis	5	0
+EcoCyc	EcoCyc | dTDP-N-acetylthomosamine biosynthesis	6	0
+EcoCyc	EcoCyc | enterobacterial common antigen biosynthesis	5	0
+EcoCyc	EcoCyc | enterobactin biosynthesis	11	0
+EcoCyc	EcoCyc | Entner-Doudoroff shunt	2	0
+EcoCyc	EcoCyc | EnvZ/OmpR Two-Component Signal Transduction System	2	0
+EcoCyc	EcoCyc | ethanol degradation I	4	0
+EcoCyc	EcoCyc | ethanolamine utilization	10	0
+EcoCyc	EcoCyc | ethylene glycol degradation	2	0
+EcoCyc	EcoCyc | EvgSA Two-Component Signal Transduction System	2	0
+EcoCyc	EcoCyc | fatty acid beta-oxidation I (generic)	5	0
+EcoCyc	EcoCyc | fatty acid biosynthesis initiation (type II)	4	0
+EcoCyc	EcoCyc | fatty acid biosynthesis initiation II	3	0
+EcoCyc	EcoCyc | fatty acid biosynthesis initiation III	2	0
+EcoCyc	EcoCyc | fatty acid elongation -- saturated	6	1
+EcoCyc	EcoCyc | flavin biosynthesis I (bacteria and plants)	8	1
+EcoCyc	EcoCyc | folate polyglutamylation	2	0
+EcoCyc	EcoCyc | folate transformations III (E. coli)	12	1
+EcoCyc	EcoCyc | formaldehyde oxidation II (glutathione-dependent)	3	0
+EcoCyc	EcoCyc | formate to dimethyl sulfoxide electron transfer	9	0
+EcoCyc	EcoCyc | formate to nitrite electron transfer	9	0
+EcoCyc	EcoCyc | formate to trimethylamine N-oxide electron transfer	8	0
+EcoCyc	EcoCyc | fructose degradation	1	0
+EcoCyc	EcoCyc | fructoselysine and psicoselysine degradation	3	0
+EcoCyc	EcoCyc | galactitol degradation	7	0
+EcoCyc	EcoCyc | GDP-L-fucose biosynthesis I (from GDP-D-mannose)	2	0
+EcoCyc	EcoCyc | GDP-mannose biosynthesis	5	1
+EcoCyc	EcoCyc | GlrKR Two-Component Signal Transduction System	2	0
+EcoCyc	EcoCyc | gluconeogenesis I	22	2
+EcoCyc	EcoCyc | glucose and glucose-1-phosphate degradation	7	0
+EcoCyc	EcoCyc | glutathione biosynthesis	2	0
+EcoCyc	EcoCyc | glutathione-glutaredoxin redox reactions	3	1
+EcoCyc	EcoCyc | glutathionylspermidine biosynthesis	1	0
+EcoCyc	EcoCyc | glycerol and glycerophosphodiester degradation	7	1
+EcoCyc	EcoCyc | glycerol degradation I	5	1
+EcoCyc	EcoCyc | glycerol degradation V	4	0
+EcoCyc	EcoCyc | glycerol-3-phosphate to cytochrome bo oxidase electron transfer	5	1
+EcoCyc	EcoCyc | glycerol-3-phosphate to fumarate electron transfer	7	0
+EcoCyc	EcoCyc | glycerol-3-phosphate to hydrogen peroxide electron transport	4	0
+EcoCyc	EcoCyc | glycerophosphodiester degradation	6	1
+EcoCyc	EcoCyc | glycine betaine biosynthesis I (Gram-negative bacteria)	2	0
+EcoCyc	EcoCyc | glycine biosynthesis I	1	0
+EcoCyc	EcoCyc | glycine cleavage	4	0
+EcoCyc	EcoCyc | glycine degradation	9	0
+EcoCyc	EcoCyc | glycogen biosynthesis I (from ADP-D-Glucose)	4	0
+EcoCyc	EcoCyc | glycogen degradation I	7	1
+EcoCyc	EcoCyc | glycolate and glyoxylate degradation I	7	3
+EcoCyc	EcoCyc | glycolate and glyoxylate degradation II	4	4
+EcoCyc	EcoCyc | glycolysis I (from glucose 6-phosphate)	28	2
+EcoCyc	EcoCyc | glycolysis II (from fructose 6-phosphate)	22	1
+EcoCyc	EcoCyc | glyoxylate cycle	7	2
+EcoCyc	EcoCyc | guanine and guanosine salvage I	5	1
+EcoCyc	EcoCyc | guanine and guanosine salvage III	1	0
+EcoCyc	EcoCyc | guanosine deoxyribonucleotides de novo biosynthesis II	7	4
+EcoCyc	EcoCyc | guanosine nucleotides degradation III	11	1
+EcoCyc	EcoCyc | guanosine ribonucleotides de novo biosynthesis	5	1
+EcoCyc	EcoCyc | guanylyl molybdenum cofactor biosynthesis	1	0
+EcoCyc	EcoCyc | heme b biosynthesis II (oxygen-independent)	4	0
+EcoCyc	EcoCyc | heme b biosynthesis V (aerobic)	4	0
+EcoCyc	EcoCyc | HprSR Two-Component Signal Transduction System	2	0
+EcoCyc	EcoCyc | hydrogen production V	7	0
+EcoCyc	EcoCyc | hydrogen to dimethyl sulfoxide electron transfer	7	0
+EcoCyc	EcoCyc | hydrogen to fumarate electron transfer	8	0
+EcoCyc	EcoCyc | hydrogen to trimethylamine N-oxide electron transfer	6	0
+EcoCyc	EcoCyc | hydroxymethylpyrimidine salvage	2	0
+EcoCyc	EcoCyc | inosine-5'-phosphate biosynthesis I	5	0
+EcoCyc	EcoCyc | Kdo transfer to lipid IVA (E. coli)	1	0
+EcoCyc	EcoCyc | KdpDE Two-Component Signal Transduction System potassium-dependent	2	0
+EcoCyc	EcoCyc | ketogluconate metabolism	6	0
+EcoCyc	EcoCyc | L-alanine biosynthesis I	2	0
+EcoCyc	EcoCyc | L-alanine biosynthesis II	2	0
+EcoCyc	EcoCyc | L-alanine biosynthesis III	1	0
+EcoCyc	EcoCyc | L-alanine degradation I	5	0
+EcoCyc	EcoCyc | L-arabinose degradation I	3	0
+EcoCyc	EcoCyc | L-arginine biosynthesis I (via L-ornithine)	12	1
+EcoCyc	EcoCyc | L-arginine degradation II (AST pathway)	5	4
+EcoCyc	EcoCyc | L-arginine degradation III (arginine decarboxylase/agmatinase pathway)	3	0
+EcoCyc	EcoCyc | L-ascorbate degradation I (bacterial anaerobic)	7	0
+EcoCyc	EcoCyc | L-ascorbate degradation II (bacterial aerobic)	5	0
+EcoCyc	EcoCyc | L-asparagine biosynthesis I	1	1
+EcoCyc	EcoCyc | L-asparagine biosynthesis II	2	2
+EcoCyc	EcoCyc | L-asparagine degradation I	3	1
+EcoCyc	EcoCyc | L-aspartate biosynthesis	1	0
+EcoCyc	EcoCyc | L-aspartate degradation II (aerobic)	3	1
+EcoCyc	EcoCyc | L-aspartate degradation III (anaerobic)	4	1
+EcoCyc	EcoCyc | L-carnitine degradation I	5	0
+EcoCyc	EcoCyc | L-cysteine biosynthesis I	3	0
+EcoCyc	EcoCyc | L-cysteine biosynthesis VII (from S-sulfo-L-cysteine)	3	0
+EcoCyc	EcoCyc | L-cysteine degradation II	7	0
+EcoCyc	EcoCyc | L-cysteine degradation III	2	0
+EcoCyc	EcoCyc | L-fucose degradation I	4	0
+EcoCyc	EcoCyc | L-galactonate degradation	1	0
+EcoCyc	EcoCyc | L-glutamate biosynthesis I	6	2
+EcoCyc	EcoCyc | L-glutamate biosynthesis III	1	0
+EcoCyc	EcoCyc | L-glutamate degradation II	2	0
+EcoCyc	EcoCyc | L-glutamate degradation IX (via 4-aminobutanoate)	2	2
+EcoCyc	EcoCyc | L-glutamine biosynthesis I	1	1
+EcoCyc	EcoCyc | L-glutamine degradation I	15	4
+EcoCyc	EcoCyc | L-histidine biosynthesis	8	0
+EcoCyc	EcoCyc | L-homoserine biosynthesis	4	0
+EcoCyc	EcoCyc | L-idonate degradation	3	0
+EcoCyc	EcoCyc | L-isoleucine biosynthesis I (from threonine)	9	2
+EcoCyc	EcoCyc | L-lactaldehyde degradation (aerobic)	2	0
+EcoCyc	EcoCyc | L-lactaldehyde degradation (anaerobic)	1	0
+EcoCyc	EcoCyc | L-leucine biosynthesis	7	0
+EcoCyc	EcoCyc | L-lysine biosynthesis I	10	0
+EcoCyc	EcoCyc | L-lysine degradation I	10	6
+EcoCyc	EcoCyc | L-lyxose degradation	5	0
+EcoCyc	EcoCyc | L-methionine biosynthesis I	6	0
+EcoCyc	EcoCyc | L-ornithine biosynthesis I	6	1
+EcoCyc	EcoCyc | L-phenylalanine biosynthesis I	5	1
+EcoCyc	EcoCyc | L-proline biosynthesis I (from L-glutamate)	3	0
+EcoCyc	EcoCyc | L-rhamnose degradation I	4	0
+EcoCyc	EcoCyc | L-selenocysteine biosynthesis I (bacteria)	3	0
+EcoCyc	EcoCyc | L-serine biosynthesis	4	1
+EcoCyc	EcoCyc | L-serine degradation	5	0
+EcoCyc	EcoCyc | L-threonine biosynthesis	2	0
+EcoCyc	EcoCyc | L-threonine degradation I	8	1
+EcoCyc	EcoCyc | L-threonine degradation II	3	0
+EcoCyc	EcoCyc | L-threonine degradation III (to methylglyoxal)	3	0
+EcoCyc	EcoCyc | L-threonine degradation IV	4	1
+EcoCyc	EcoCyc | L-tryptophan biosynthesis	5	3
+EcoCyc	EcoCyc | L-tryptophan degradation II (via pyruvate)	2	0
+EcoCyc	EcoCyc | L-tyrosine biosynthesis I	4	1
+EcoCyc	EcoCyc | L-valine biosynthesis	9	2
+EcoCyc	EcoCyc | lactose degradation III	2	0
+EcoCyc	EcoCyc | lipid A-core biosynthesis (E. coli K-12)	10	0
+EcoCyc	EcoCyc | lipid IVA biosynthesis (E. coli)	6	0
+EcoCyc	EcoCyc | lipoate biosynthesis and incorporation I	2	0
+EcoCyc	EcoCyc | lipoate biosynthesis and incorporation II	2	0
+EcoCyc	EcoCyc | lipoate salvage I	1	0
+EcoCyc	EcoCyc | lipoprotein posttranslational modification (Gram-negative bacteria)	9	1
+EcoCyc	EcoCyc | malonyl-CoA biosynthesis via biotin-carboxyl carrier protein	4	0
+EcoCyc	EcoCyc | mannitol degradation I	1	0
+EcoCyc	EcoCyc | melibiose degradation	1	0
+EcoCyc	EcoCyc | menaquinol-8 biosynthesis	1	0
+EcoCyc	EcoCyc | methylerythritol phosphate pathway I	8	0
+EcoCyc	EcoCyc | methylglyoxal degradation I	5	0
+EcoCyc	EcoCyc | methylglyoxal degradation III	6	0
+EcoCyc	EcoCyc | methylglyoxal degradation IV	2	0
+EcoCyc	EcoCyc | methylphosphonate degradation I	5	0
+EcoCyc	EcoCyc | mixed acid fermentation	33	2
+EcoCyc	EcoCyc | molybdenum cofactor biosynthesis	10	0
+EcoCyc	EcoCyc | molybdopterin biosynthesis	6	0
+EcoCyc	EcoCyc | monocistronic leuX tRNA processing	8	0
+EcoCyc	EcoCyc | monocistronic tRNA processing I	3	0
+EcoCyc	EcoCyc | muropeptide degradation	4	1
+EcoCyc	EcoCyc | N-acetylglucosamine degradation I	2	0
+EcoCyc	EcoCyc | N-acetylneuraminate and N-acetylmannosamine degradation I	5	0
+EcoCyc	EcoCyc | N-end rule pathway I (prokaryotic)	1	0
+EcoCyc	EcoCyc | N6-L-threonylcarbamoyladenosine37-modified tRNA biosynthesis	5	0
+EcoCyc	EcoCyc | NAD de novo biosynthesis I	5	0
+EcoCyc	EcoCyc | NAD phosphorylation and dephosphorylation	3	0
+EcoCyc	EcoCyc | NAD salvage pathway I (PNC VI cycle)	4	0
+EcoCyc	EcoCyc | NAD salvage pathway II (PNC IV cycle)	3	0
+EcoCyc	EcoCyc | NAD salvage pathway IV (from nicotinamide riboside)	1	0
+EcoCyc	EcoCyc | NADH to cytochrome bd oxidase electron transfer I	17	1
+EcoCyc	EcoCyc | NADH to cytochrome bd oxidase electron transfer II	5	1
+EcoCyc	EcoCyc | NADH to cytochrome bo oxidase electron transfer I	17	0
+EcoCyc	EcoCyc | NADH to cytochrome bo oxidase electron transfer II	5	0
+EcoCyc	EcoCyc | NADH to dimethyl sulfoxide electron transfer	16	0
+EcoCyc	EcoCyc | NADH to fumarate electron transfer	17	0
+EcoCyc	EcoCyc | NADH to hydrogen peroxide electron transfer	14	0
+EcoCyc	EcoCyc | NADH to trimethylamine N-oxide electron transfer	15	0
+EcoCyc	EcoCyc | NarQ Two-Component Signal Transduction System nitrate dependent	2	0
+EcoCyc	EcoCyc | NarX Two-Component Signal Transduction System nitrate dependent	2	0
+EcoCyc	EcoCyc | NiFe(CO)(CN)2 cofactor biosynthesis	8	0
+EcoCyc	EcoCyc | nitrate reduction III (dissimilatory)	12	2
+EcoCyc	EcoCyc | nitrate reduction IX (dissimilatory)	9	2
+EcoCyc	EcoCyc | nitrate reduction VIII (dissimilatory)	19	2
+EcoCyc	EcoCyc | nitrate reduction VIIIb (dissimilatory)	4	2
+EcoCyc	EcoCyc | NtrBC Two-Component Regulatory System	2	1
+EcoCyc	EcoCyc | O-antigen building blocks biosynthesis (E. coli)	11	2
+EcoCyc	EcoCyc | oleate beta-oxidation	9	0
+EcoCyc	EcoCyc | palmitate biosynthesis II (type II fatty acid synthase)	5	0
+EcoCyc	EcoCyc | palmitoleate biosynthesis I (from (5Z)-dodec-5-enoate)	7	1
+EcoCyc	EcoCyc | pentose phosphate pathway	10	0
+EcoCyc	EcoCyc | pentose phosphate pathway (non-oxidative branch) I	7	0
+EcoCyc	EcoCyc | pentose phosphate pathway (oxidative branch) I	3	0
+EcoCyc	EcoCyc | peptidoglycan biosynthesis I (meso-diaminopimelate containing)	18	0
+EcoCyc	EcoCyc | peptidoglycan maturation (meso-diaminopimelate containing)	18	2
+EcoCyc	EcoCyc | peptidoglycan recycling I	20	0
+EcoCyc	EcoCyc | periplasmic disulfide bond formation	2	0
+EcoCyc	EcoCyc | periplasmic disulfide bond reduction	2	0
+EcoCyc	EcoCyc | phenylacetate degradation I (aerobic)	10	0
+EcoCyc	EcoCyc | phenylethylamine degradation I	2	0
+EcoCyc	EcoCyc | PhoQP Two-Component Signal Transduction System magnesium-dependent	2	0
+EcoCyc	EcoCyc | PhoRB Two-Component Signal Transduction System phosphate-dependent	2	0
+EcoCyc	EcoCyc | phosphatidylserine and phosphatidylethanolamine biosynthesis I	2	0
+EcoCyc	EcoCyc | phosphopantothenate biosynthesis I	5	2
+EcoCyc	EcoCyc | poly-beta-16-N-acetyl-D-glucosamine biosynthesis	4	0
+EcoCyc	EcoCyc | polycistronic tRNA processing I	7	0
+EcoCyc	EcoCyc | polycistronic tRNA processing II	8	0
+EcoCyc	EcoCyc | polycistronic tRNA processing III	7	0
+EcoCyc	EcoCyc | polycistronic tRNA processing IV	8	0
+EcoCyc	EcoCyc | polyisoprenoid biosynthesis (E. coli)	6	0
+EcoCyc	EcoCyc | polymyxin resistance	5	0
+EcoCyc	EcoCyc | ppGpp metabolism	6	0
+EcoCyc	EcoCyc | prenylated FMNH2 biosynthesis	4	1
+EcoCyc	EcoCyc | preQ0 biosynthesis	4	0
+EcoCyc	EcoCyc | proline degradation	1	0
+EcoCyc	EcoCyc | proline to cytochrome bo oxidase electron transfer	5	0
+EcoCyc	EcoCyc | propanoyl CoA degradation I	1	0
+EcoCyc	EcoCyc | PRPP biosynthesis	1	0
+EcoCyc	EcoCyc | pseudouridine degradation	2	0
+EcoCyc	EcoCyc | purine deoxyribonucleosides degradation I	2	2
+EcoCyc	EcoCyc | purine ribonucleosides degradation	6	2
+EcoCyc	EcoCyc | putrescine biosynthesis I	2	0
+EcoCyc	EcoCyc | putrescine biosynthesis III	1	1
+EcoCyc	EcoCyc | putrescine degradation I	3	1
+EcoCyc	EcoCyc | putrescine degradation II	4	0
+EcoCyc	EcoCyc | pyridoxal 5'-phosphate biosynthesis I	7	0
+EcoCyc	EcoCyc | pyridoxal 5'-phosphate salvage I	4	0
+EcoCyc	EcoCyc | pyrimidine deoxyribonucleosides degradation	3	0
+EcoCyc	EcoCyc | pyrimidine deoxyribonucleotide phosphorylation	4	0
+EcoCyc	EcoCyc | pyrimidine deoxyribonucleotides de novo biosynthesis I	11	4
+EcoCyc	EcoCyc | pyrimidine deoxyribonucleotides de novo biosynthesis II	9	2
+EcoCyc	EcoCyc | pyrimidine nucleobases salvage I	1	0
+EcoCyc	EcoCyc | pyrimidine nucleobases salvage II	2	0
+EcoCyc	EcoCyc | pyrimidine ribonucleosides degradation	4	0
+EcoCyc	EcoCyc | pyrimidine ribonucleosides salvage I	2	0
+EcoCyc	EcoCyc | pyrimidine ribonucleosides salvage II	4	0
+EcoCyc	EcoCyc | pyrimidine ribonucleosides salvage III	4	0
+EcoCyc	EcoCyc | PyrSR Two-Component Signal Transduction System	2	1
+EcoCyc	EcoCyc | pyruvate decarboxylation to acetyl CoA I	3	0
+EcoCyc	EcoCyc | pyruvate fermentation to (R)-lactate	1	0
+EcoCyc	EcoCyc | pyruvate fermentation to acetate IV	6	1
+EcoCyc	EcoCyc | pyruvate fermentation to ethanol I	7	1
+EcoCyc	EcoCyc | pyruvate to cytochrome bd oxidase electron transfer	5	2
+EcoCyc	EcoCyc | pyruvate to cytochrome bo oxidase electron transfer	5	1
+EcoCyc	EcoCyc | QseBC Two-Component Signal Transduction System quorum sensing related	2	0
+EcoCyc	EcoCyc | queuosine biosynthesis I (de novo)	4	0
+EcoCyc	EcoCyc | Rcs Signal Transduction System	3	0
+EcoCyc	EcoCyc | ribose phosphorylation	3	1
+EcoCyc	EcoCyc | RstBA Two-Component Signal Transduction System	2	0
+EcoCyc	EcoCyc | S-adenosyl-L-methionine biosynthesis	1	1
+EcoCyc	EcoCyc | S-adenosyl-L-methionine salvage I	5	1
+EcoCyc	EcoCyc | S-methyl-5'-thioadenosine degradation IV	1	0
+EcoCyc	EcoCyc | salvage pathways of pyrimidine deoxyribonucleotides	4	0
+EcoCyc	EcoCyc | salvage pathways of pyrimidine ribonucleotides	9	0
+EcoCyc	EcoCyc | sedoheptulose bisphosphate bypass	2	0
+EcoCyc	EcoCyc | siroheme biosynthesis	1	0
+EcoCyc	EcoCyc | sn-glycerol 3-phosphate anaerobic respiration	5	1
+EcoCyc	EcoCyc | spermidine biosynthesis I	2	0
+EcoCyc	EcoCyc | succinate to cytochrome bd oxidase electron transfer	8	1
+EcoCyc	EcoCyc | succinate to cytochrome bo oxidase electron transfer	8	0
+EcoCyc	EcoCyc | sulfate activation for sulfonation	3	1
+EcoCyc	EcoCyc | sulfoquinovose degradation I	4	0
+EcoCyc	EcoCyc | sulfoquinovosyl diacylglycerides and sulfoquinovosyl glycerol degradation	1	0
+EcoCyc	EcoCyc | superoxide radicals degradation	6	2
+EcoCyc	EcoCyc | superpathway of (Kdo)2-lipid A biosynthesis (E. coli)	15	0
+EcoCyc	EcoCyc | superpathway of 4-aminobutanoate degradation	5	3
+EcoCyc	EcoCyc | superpathway of 5-aminoimidazole ribonucleotide biosynthesis	6	0
+EcoCyc	EcoCyc | superpathway of acetate utilization and formation	4	0
+EcoCyc	EcoCyc | superpathway of adenosine nucleotides de novo biosynthesis II	9	5
+EcoCyc	EcoCyc | superpathway of adenosylcobalamin salvage from cobinamide I	5	0
+EcoCyc	EcoCyc | superpathway of aromatic amino acid biosynthesis	20	8
+EcoCyc	EcoCyc | superpathway of beta-D-glucuronosides degradation	6	1
+EcoCyc	EcoCyc | superpathway of branched chain amino acid biosynthesis	17	2
+EcoCyc	EcoCyc | superpathway of chorismate metabolism	60	8
+EcoCyc	EcoCyc | superpathway of coenzyme A biosynthesis I (bacteria)	9	2
+EcoCyc	EcoCyc | superpathway of D-glucarate and D-galactarate degradation	6	0
+EcoCyc	EcoCyc | superpathway of enterobacterial common antigen biosynthesis	12	0
+EcoCyc	EcoCyc | superpathway of fatty acid biosynthesis I (E. coli)	10	1
+EcoCyc	EcoCyc | superpathway of fatty acid biosynthesis initiation	6	0
+EcoCyc	EcoCyc | superpathway of fucose and rhamnose degradation	11	0
+EcoCyc	EcoCyc | superpathway of glycol metabolism and degradation	9	4
+EcoCyc	EcoCyc | superpathway of glycolysis and the Entner-Doudoroff pathway	32	2
+EcoCyc	EcoCyc | superpathway of glycolysis pyruvate dehydrogenase TCA and glyoxylate bypass	53	4
+EcoCyc	EcoCyc | superpathway of glyoxylate bypass and TCA	23	2
+EcoCyc	EcoCyc | superpathway of guanine and guanosine salvage	6	1
+EcoCyc	EcoCyc | superpathway of guanosine nucleotides de novo biosynthesis II	10	5
+EcoCyc	EcoCyc | superpathway of heme b biosynthesis from uroporphyrinogen-III	5	0
+EcoCyc	EcoCyc | superpathway of hexitol degradation (bacteria)	30	1
+EcoCyc	EcoCyc | superpathway of hexuronide and hexuronate degradation	8	1
+EcoCyc	EcoCyc | superpathway of histidine purine and pyrimidine biosynthesis	40	6
+EcoCyc	EcoCyc | superpathway of Kdo2-lipid A biosynthesis	24	0
+EcoCyc	EcoCyc | superpathway of L-alanine biosynthesis	5	0
+EcoCyc	EcoCyc | superpathway of L-arginine and L-ornithine degradation	13	4
+EcoCyc	EcoCyc | superpathway of L-arginine putrescine and 4-aminobutanoate degradation	12	4
+EcoCyc	EcoCyc | superpathway of L-asparagine biosynthesis	2	2
+EcoCyc	EcoCyc | superpathway of L-aspartate and L-asparagine biosynthesis	7	3
+EcoCyc	EcoCyc | superpathway of L-lysine L-threonine and L-methionine biosynthesis I	21	0
+EcoCyc	EcoCyc | superpathway of L-phenylalanine biosynthesis	15	5
+EcoCyc	EcoCyc | superpathway of L-serine and glycine biosynthesis I	5	1
+EcoCyc	EcoCyc | superpathway of L-threonine biosynthesis	7	0
+EcoCyc	EcoCyc | superpathway of L-threonine metabolism	24	4
+EcoCyc	EcoCyc | superpathway of L-tryptophan biosynthesis	15	7
+EcoCyc	EcoCyc | superpathway of L-tyrosine biosynthesis	14	5
+EcoCyc	EcoCyc | superpathway of menaquinol-8 biosynthesis I	10	0
+EcoCyc	EcoCyc | superpathway of methylglyoxal degradation	13	0
+EcoCyc	EcoCyc | Superpathway of monocistronic tRNA processing (E. coli)	9	0
+EcoCyc	EcoCyc | superpathway of N-acetylglucosamine N-acetylmannosamine and N-acetylneuraminate degradation	7	0
+EcoCyc	EcoCyc | superpathway of ornithine degradation	7	1
+EcoCyc	EcoCyc | superpathway of phenylethylamine degradation	12	0
+EcoCyc	EcoCyc | superpathway of phospholipid biosynthesis III (E. coli)	13	0
+EcoCyc	EcoCyc | superpathway of polyamine biosynthesis I	7	1
+EcoCyc	EcoCyc | Superpathway of polycistronic tRNA processing (E. coli)	11	0
+EcoCyc	EcoCyc | superpathway of purine deoxyribonucleosides degradation	7	2
+EcoCyc	EcoCyc | superpathway of purine nucleotides de novo biosynthesis II	21	6
+EcoCyc	EcoCyc | superpathway of pyridoxal 5'-phosphate biosynthesis and salvage	10	0
+EcoCyc	EcoCyc | superpathway of pyrimidine deoxyribonucleosides degradation	8	0
+EcoCyc	EcoCyc | superpathway of pyrimidine deoxyribonucleotides de novo biosynthesis	21	4
+EcoCyc	EcoCyc | superpathway of pyrimidine deoxyribonucleotides de novo biosynthesis (E. coli)	13	5
+EcoCyc	EcoCyc | superpathway of pyrimidine nucleobases salvage	5	0
+EcoCyc	EcoCyc | superpathway of pyrimidine ribonucleosides salvage	11	0
+EcoCyc	EcoCyc | superpathway of pyrimidine ribonucleotides de novo biosynthesis	12	0
+EcoCyc	EcoCyc | superpathway of S-adenosyl-L-methionine biosynthesis	11	1
+EcoCyc	EcoCyc | superpathway of sulfate assimilation and cysteine biosynthesis	13	2
+EcoCyc	EcoCyc | superpathway of tetrahydrofolate biosynthesis	11	0
+EcoCyc	EcoCyc | superpathway of thiamine diphosphate biosynthesis I	10	0
+EcoCyc	EcoCyc | superpathway of ubiquinol-8 biosynthesis (early decarboxylation)	10	0
+EcoCyc	EcoCyc | superpathway of UDP-N-acetyl-alpha-D-mannosaminouronate biosynthesis	2	0
+EcoCyc	EcoCyc | superpathway of unsaturated fatty acids biosynthesis (E. coli)	7	1
+EcoCyc	EcoCyc | taurine degradation IV	1	0
+EcoCyc	EcoCyc | TCA cycle I (prokaryotic)	21	1
+EcoCyc	EcoCyc | tetrahydrofolate biosynthesis I	4	0
+EcoCyc	EcoCyc | tetrahydromonapterin biosynthesis	3	0
+EcoCyc	EcoCyc | thiamine diphosphate biosynthesis I (E. coli)	2	0
+EcoCyc	EcoCyc | thiamine diphosphate salvage II	5	1
+EcoCyc	EcoCyc | thiamine diphosphate salvage V	3	1
+EcoCyc	EcoCyc | thiazole component of thiamine diphosphate biosynthesis I	6	0
+EcoCyc	EcoCyc | thioredoxin pathway	1	0
+EcoCyc	EcoCyc | thiosulfate disproportionation IV (rhodanese)	4	0
+EcoCyc	EcoCyc | TorTSR Signal Transduction System TMAO dependent	3	0
+EcoCyc	EcoCyc | trans trans-farnesyl diphosphate biosynthesis	1	0
+EcoCyc	EcoCyc | trehalose biosynthesis I	3	1
+EcoCyc	EcoCyc | trehalose degradation I (low osmolarity)	2	0
+EcoCyc	EcoCyc | trehalose degradation II (cytosolic)	2	1
+EcoCyc	EcoCyc | trehalose degradation VI (periplasmic)	1	1
+EcoCyc	EcoCyc | tRNA charging	23	1
+EcoCyc	EcoCyc | tRNA-uridine34 modifications (E. coli)	11	0
+EcoCyc	EcoCyc | two-component alkanesulfonate monooxygenase	2	0
+EcoCyc	EcoCyc | ubiquinol-8 biosynthesis (anaerobic)	6	0
+EcoCyc	EcoCyc | ubiquinol-8 biosynthesis (early decarboxylation)	7	0
+EcoCyc	EcoCyc | UDP-alpha-D-galactose biosynthesis	1	0
+EcoCyc	EcoCyc | UDP-alpha-D-glucose biosynthesis	2	0
+EcoCyc	EcoCyc | UDP-alpha-D-glucuronate biosynthesis (from UDP-glucose)	1	0
+EcoCyc	EcoCyc | UDP-N-acetyl-alpha-D-mannosamine biosynthesis	1	0
+EcoCyc	EcoCyc | UDP-N-acetyl-alpha-D-mannosaminouronate biosynthesis	1	0
+EcoCyc	EcoCyc | UDP-N-acetyl-D-glucosamine biosynthesis I	5	2
+EcoCyc	EcoCyc | UDP-N-acetylmuramoyl-pentapeptide biosynthesis I (meso-diaminopimelate containing)	9	0
+EcoCyc	EcoCyc | UhpBA Two Component Signal Transduction System	2	0
+EcoCyc	EcoCyc | UMP biosynthesis I	8	0
+EcoCyc	EcoCyc | uracil degradation III	6	3
+EcoCyc	EcoCyc | uroporphyrinogen-III I (from glutamate)	6	1
+EcoCyc	EcoCyc | UTP and CTP de novo biosynthesis	4	0
+EcoCyc	EcoCyc | xanthine and xanthosine salvage	4	1
+EcoCyc	EcoCyc | ZraSR Two-Component Signal Transduction System	2	0

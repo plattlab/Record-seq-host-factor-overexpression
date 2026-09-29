@@ -1,0 +1,791 @@
+---
+title: "Diet effect calibration and pathway enrichment"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+Preserves the implemented raw diet-significance screen and substantial residual effect-size filter. The column named calibrated_pvalue contains ORIGINAL DIET P values. It is not a residual-uncertainty test. The explicit .data reference removes ambiguous R data masking without changing the results. Frozen pathway memberships and UMAP coordinates preserve the manuscript annotation universe and orientation.
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## Existing calibration and enrichment workflow
+
+```{r step-1}
+#!/usr/bin/env Rscript
+
+suppressPackageStartupMessages({
+  library(readr)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+  library(ggrepel)
+  library(fgsea)
+})
+
+`%||%` <- function(a, b) if (!is.null(a)) a else b
+
+root_dir <- normalizePath(getwd())
+out_dir <- file.path(root_dir, "results", "diet")
+table_dir <- file.path(out_dir, "tables")
+figure_dir <- file.path(out_dir, "figures")
+pathway_dir <- file.path(out_dir, "pathways")
+report_dir <- file.path(out_dir, "reports")
+dir.create(figure_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(pathway_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(report_dir, recursive = TRUE, showWarnings = FALSE)
+
+datasets <- c("in_vivo_1", "in_vivo_2")
+constructs <- c("pRec3_cyaA", "pRec3_yceQ")
+padj_cutoff <- 0.05
+lfc_cutoff <- 0.5
+
+col_chow <- "#538bce"
+col_chow_light <- "#9bb8df"
+col_starch <- "#42bb7f"
+col_starch_light <- "#9bd9b7"
+col_starch1 <- "#8ccf9d"
+col_starch2 <- "#1f9d61"
+col_grey <- "#c8c8c8"
+col_discordant <- "#d86b4f"
+
+theme_pub <- function(base_size = 9) {
+  theme_classic(base_size = base_size) +
+    theme(
+      panel.grid = element_blank(),
+      axis.line = element_line(linewidth = 0.35, colour = "#222222"),
+      axis.ticks = element_line(linewidth = 0.3, colour = "#222222"),
+      legend.key = element_blank(),
+      plot.title = element_blank()
+    )
+}
+
+bh_adjust <- function(p) {
+  out <- rep(NA_real_, length(p))
+  ok <- is.finite(p)
+  out[ok] <- p.adjust(p[ok], method = "BH")
+  out
+}
+
+clean_label <- function(x) {
+  x <- as.character(x)
+  x <- gsub("&beta;", "beta", x, fixed = TRUE)
+  x <- gsub("&alpha;", "alpha", x, fixed = TRUE)
+  x <- gsub("</?i>|</?I>|</?sub>", "", x)
+  trimws(gsub("\\s+", " ", x))
+}
+
+strip_source_prefix <- function(x) {
+  x <- clean_label(x)
+  fixes <- c(
+    "GO:0034192" = "D-galactonate metabolism",
+    "GO:0019583" = "Galactonate metabolism",
+    "GO:0043603" = "Cellular amide metabolism"
+  )
+  for (id in names(fixes)) {
+    x <- ifelse(x == id, fixes[[id]], x)
+    x <- gsub(paste0(id, " \\| ", id), paste0(id, " | ", fixes[[id]]), x, fixed = TRUE)
+  }
+  x <- gsub("^(EcoCyc|KEGG)\\s*\\|\\s*", "", x)
+  x <- gsub("^path:[^|]+\\|\\s*", "", x)
+  x <- gsub("^(BP|MF|CC)\\s*\\|\\s*GO:\\d+\\s*\\|\\s*", "", x)
+  x <- gsub("\\s*-\\s*Escherichia coli K-12 MG1655$", "", x)
+  trimws(x)
+}
+
+short_pathway_name <- function(pathway) {
+  raw <- strip_source_prefix(pathway)
+  low <- tolower(raw)
+  rules <- list(
+    c("glycolysis pyruvate dehydrogenase tca and glyoxylate", "Glycolysis-TCA-glyoxylate"),
+    c("glycolysis and the entner-doudoroff", "Glycolysis/Entner-Doudoroff"),
+    c("glycolysis / gluconeogenesis", "Glycolysis/gluconeogenesis"),
+    c("pentose and glucuronate interconversions", "Pentose/glucuronate use"),
+    c("glucarate and d-galactarate", "Glucarate/galactarate"),
+    c("galactarate", "Galactarate degradation"),
+    c("glucarate", "Glucarate degradation"),
+    c("arabinose transmembrane", "Arabinose transport"),
+    c("arabinose", "Arabinose use"),
+    c("d-xylose transmembrane", "Xylose transport"),
+    c("xylose", "Xylose use"),
+    c("fructose and mannose metabolism", "Fructose/mannose use"),
+    c("galactose metabolism", "Galactose metabolism"),
+    c("d-galactonate", "Galactonate use"),
+    c("galactonate", "Galactonate metabolism"),
+    c("d-gluconate", "Gluconate metabolism"),
+    c("lactose", "Lactose use"),
+    c("fructoselysine", "Fructoselysine use"),
+    c("other glycan degradation", "Glycan degradation"),
+    c("sulfoquinovose", "Sulfoquinovose use"),
+    c("hexuronide", "Hexuronide/hexuronate use"),
+    c("glucuronoside", "Glucuronoside use"),
+    c("glucuronide", "Glucuronide use"),
+    c("galacturonate", "Galacturonate use"),
+    c("udp-n-acetylglucosamine", "UDP-GlcNAc metabolism"),
+    c("n-acetylneuraminate", "Sialic acid use"),
+    c("sialic acid", "Sialic acid use"),
+    c("l-fucose", "Fucose use"),
+    c("fucose", "Fucose use"),
+    c("maltodextrin", "Maltodextrin transport"),
+    c("dextrin", "Dextrin transport"),
+    c("maltose transmembrane", "Maltose import"),
+    c("maltose", "Maltose transport"),
+    c("starch and sucrose", "Starch/sucrose metabolism"),
+    c("lipopolysaccharide", "LPS biosynthesis"),
+    c("lipid a", "Lipid A biosynthesis"),
+    c("kdo2-lipid a", "Kdo2-lipid A"),
+    c("o-antigen", "O-antigen precursors"),
+    c("enterobacterial common antigen", "ECA biosynthesis"),
+    c("dtdp-l-rhamnose", "dTDP-rhamnose"),
+    c("nucleotide sugar", "Nucleotide-sugar biosynthesis"),
+    c("peptidoglycan", "Peptidoglycan"),
+    c("cell envelope", "Cell envelope"),
+    c("outer membrane", "Outer membrane"),
+    c("sos response", "SOS response"),
+    c("phage shock", "Phage shock"),
+    c("oxidative stress", "Oxidative stress"),
+    c("acidic ph", "Acid pH stress"),
+    c("response to heat", "Heat response"),
+    c("chemical stress", "Chemical stress"),
+    c("response to stress", "Stress response"),
+    c("dna repair", "DNA repair"),
+    c("nucleotide-excision repair", "Nucleotide excision repair"),
+    c("biofilm", "Biofilm"),
+    c("nadh dehydrogenase", "Respiratory complex I"),
+    c("nadh to ", "Respiratory electron transfer"),
+    c("anaerobic electron transport", "Anaerobic electron transport"),
+    c("aerobic electron transport", "Aerobic electron transport"),
+    c("formate to nitrite", "Formate-nitrite respiration"),
+    c("nitrate", "Nitrate respiration"),
+    c("nitrite", "Nitrite respiration"),
+    c("mixed acid fermentation", "Mixed-acid fermentation"),
+    c("pyruvate fermentation to ethanol", "Ethanol fermentation"),
+    c("hydrogen production", "Hydrogen production"),
+    c("tca cycle", "TCA cycle"),
+    c("glyoxylate", "Glyoxylate shunt/TCA"),
+    c("fatty acid beta-oxidation", "Fatty acid beta-oxidation"),
+    c("biosynthesis of amino acids", "Amino acid biosynthesis"),
+    c("aromatic amino acid", "Aromatic amino acids"),
+    c("tryptophan", "Tryptophan biosynthesis"),
+    c("branched", "Branched-chain amino acids"),
+    c("valine", "Branched-chain amino acids"),
+    c("cysteine", "Sulfur/cysteine assimilation"),
+    c("sulfate", "Sulfur/cysteine assimilation"),
+    c("pentose phosphate pathway", "Pentose phosphate"),
+    c("ribosome", "Ribosome"),
+    c("translation", "Translation"),
+    c("protein folding", "Protein folding"),
+    c("transport", "Transport/adaptation")
+  )
+  for (rule in rules) {
+    if (grepl(rule[[1]], low, fixed = TRUE)) return(rule[[2]])
+  }
+  if (nchar(raw) > 58) paste0(trimws(substr(raw, 1, 55)), "...") else raw
+}
+
+family_key <- function(pathway_name, short_name) {
+  text <- tolower(paste(pathway_name, short_name))
+  rules <- list(
+    arabinose = c("arabinose"),
+    xylose = c("xylose"),
+    glucarate_galactarate = c("glucarate", "galactarate", "aldaric", "aldonic"),
+    galacturonate_glucuronate = c("galacturonate", "glucuronate", "glucuronide", "hexuronide", "hexuronate"),
+    fucose = c("fucose"),
+    sialic = c("sialic", "n-acetylneuraminate"),
+    amino_sugars = c("n-acetylglucosamine", "n-acetylmannosamine", "udp-glcnac"),
+    maltodextrin = c("maltodextrin", "dextrin"),
+    maltose = c("maltose"),
+    lps_lipid_a = c("lipopolysaccharide", "lipid a", "kdo"),
+    o_antigen_eca = c("o-antigen", "enterobacterial common antigen", "dtdp-l-rhamnose"),
+    envelope = c("cell envelope", "outer membrane", "peptidoglycan"),
+    host_microbe = c("host", "symbiotic", "interspecies", "adhesion", "virion"),
+    stress = c("stress", "sos", "dna repair", "dna damage", "phage shock"),
+    respiration_complex = c("nadh to", "nadh dehydrogenase", "electron transfer"),
+    respiration = c("respiration", "nitrate", "nitrite", "formate"),
+    fermentation = c("fermentation"),
+    amino = c("amino acid", "tryptophan", "aromatic amino", "branched-chain"),
+    sulfur = c("sulfur", "cysteine", "sulfate"),
+    translation = c("ribosome", "translation"),
+    pentose_phosphate = c("pentose phosphate", "ribose phosphate"),
+    galactose = c("galactose metabolism")
+  )
+  for (nm in names(rules)) {
+    if (any(vapply(rules[[nm]], grepl, logical(1), x = text, fixed = TRUE))) return(nm)
+  }
+  gsub("_+$", "", gsub("^_+", "", gsub("[^a-z0-9]+", "_", tolower(short_name))))
+}
+
+read_de_table <- function(dataset, construct, comparison) {
+  stem <- if (comparison == "raw_diet") "DE_list_raw_chow_vs_starch" else "DE_list_starch2_vs_starch1"
+  read_csv(file.path(table_dir, paste0(stem, "_", dataset, "_", construct, ".csv")), show_col_types = FALSE) |>
+    mutate(sig = as.logical(sig))
+}
+
+read_umap <- function(dataset) {
+  archived <- file.path(root_dir, "data", "diet", "state_coordinates", paste0(dataset, "_pRec3_final_umap_coordinates.csv"))
+  coords <- read_csv(archived, show_col_types = FALSE)
+  coords <- coords[, !duplicated(names(coords))]
+  coords |>
+    filter(construct %in% constructs) |>
+    mutate(
+      time_hours = as.numeric(time_hours),
+      state_label = ifelse(diet == "chow", "chow", cluster)
+    )
+}
+
+plot_umap_facets <- function(dataset) {
+  coords <- read_umap(dataset)
+  write_csv(coords, file.path(table_dir, paste0("umap_coordinates_", dataset, "_construct_facets.csv")))
+  for (construct in constructs) {
+    write_csv(filter(coords, construct == !!construct), file.path(table_dir, paste0("umap_coordinates_", dataset, "_", construct, ".csv")))
+  }
+  p <- ggplot(coords, aes(UMAP1, UMAP2, colour = state_label, shape = construct, size = time_hours)) +
+    geom_point(alpha = 0.9, stroke = 0.35) +
+    facet_wrap(~construct, nrow = 1, labeller = as_labeller(c(pRec3_cyaA = "cyaA", pRec3_yceQ = "yceQ"))) +
+    scale_colour_manual(values = c(chow = col_chow, starch1 = col_starch1, starch2 = col_starch2), breaks = c("chow", "starch1", "starch2")) +
+    scale_size_continuous(range = c(1.6, 4.6), breaks = c(12, 24, 48, 72, 96)) +
+    labs(x = "UMAP1", y = "UMAP2", colour = NULL, shape = NULL, size = "hours") +
+    theme_pub(9) +
+    theme(strip.background = element_blank(), strip.text = element_text(face = "bold"))
+  ggsave(file.path(figure_dir, paste0("umap_", dataset, "_construct_facets.pdf")), p, width = 8.6, height = 3.9)
+  split(coords, coords$construct)
+}
+
+chow_like_state <- function(umap_df) {
+  rows <- lapply(c("starch1", "starch2"), function(state) {
+    by_time <- split(umap_df, umap_df$time_hours)
+    d <- c()
+    w <- c()
+    for (sub in by_time) {
+      chow <- sub[sub$state_label == "chow", c("UMAP1", "UMAP2"), drop = FALSE]
+      st <- sub[sub$state_label == state, c("UMAP1", "UMAP2"), drop = FALSE]
+      if (nrow(chow) > 0 && nrow(st) > 0) {
+        d <- c(d, sqrt(sum((colMeans(chow) - colMeans(st))^2)))
+        w <- c(w, nrow(st))
+      }
+    }
+    if (length(d) > 0) {
+      data.frame(starch_state = state, distance_to_chow = weighted.mean(d, w), n_matched_timepoints = length(d), method = "time_matched_umap_centroid")
+    } else {
+      centers <- aggregate(cbind(UMAP1, UMAP2) ~ state_label, umap_df, mean)
+      c0 <- centers[centers$state_label == "chow", c("UMAP1", "UMAP2")]
+      s0 <- centers[centers$state_label == state, c("UMAP1", "UMAP2")]
+      data.frame(starch_state = state, distance_to_chow = sqrt(sum((c0 - s0)^2)), n_matched_timepoints = 0, method = "overall_umap_centroid")
+    }
+  }) |> bind_rows()
+  rows$chow_like_state <- rows$distance_to_chow == min(rows$distance_to_chow, na.rm = TRUE)
+  rows
+}
+
+approx_lfc_se <- function(lfc, pvalue) {
+  p <- pmin(pmax(as.numeric(pvalue), 1e-300), 1)
+  z <- abs(qnorm(p / 2, lower.tail = FALSE))
+  se <- abs(as.numeric(lfc)) / z
+  se[!is.finite(se) | se <= 0] <- NA_real_
+  fallback <- median(se, na.rm = TRUE)
+  if (!is.finite(fallback)) fallback <- 1
+  pmin(pmax(ifelse(is.na(se), fallback, se), fallback / 20), fallback * 50)
+}
+
+calibrate_diet <- function(raw, state, dataset, construct, similarity) {
+  chow_like <- similarity$starch_state[similarity$chow_like_state][1]
+  non_chow_like <- ifelse(chow_like == "starch2", "starch1", "starch2")
+  axis_sign <- ifelse(chow_like == "starch1", 1, -1)
+  axis_name <- paste0(non_chow_like, "_vs_", chow_like)
+  state_sub <- state |>
+    transmute(
+      geneID,
+      starch_state_log2FoldChange = log2FoldChange,
+      starch_state_pvalue = pvalue,
+      starch_state_padj = padj,
+      starch_state_sig = sig,
+      starch_state_direction = direction,
+      starch_state_stat = stat
+    )
+  m <- raw |>
+    left_join(state_sub, by = "geneID") |>
+    mutate(starch_axis_log2FoldChange = axis_sign * ifelse(is.na(starch_state_log2FoldChange), 0, starch_state_log2FoldChange))
+  diet_se <- approx_lfc_se(m$log2FoldChange, m$pvalue)
+  axis_se <- approx_lfc_se(m$starch_axis_log2FoldChange, ifelse(is.na(m$starch_state_pvalue), 1, m$starch_state_pvalue))
+  x <- as.numeric(m$starch_axis_log2FoldChange)
+  y <- as.numeric(m$log2FoldChange)
+  weights <- 1 / (diet_se^2 + axis_se^2)
+  valid <- is.finite(x) & is.finite(y) & is.finite(weights) & weights > 0
+  denom <- sum(weights[valid] * x[valid]^2)
+  beta <- if (denom > 0) sum(weights[valid] * x[valid] * y[valid]) / denom else 0
+  fitted <- beta * x
+  residual <- y - fitted
+  resid_var <- sum(weights[valid] * (y[valid] - beta * x[valid])^2) / max(1, sum(valid) - 1)
+  beta_se <- if (denom > 0) sqrt(resid_var / denom) else 0
+  cal_se <- sqrt(diet_se^2 + (beta^2) * axis_se^2 + (x^2) * (beta_se^2))
+  z <- residual / cal_se
+  pvalue <- 2 * pnorm(abs(z), lower.tail = FALSE)
+  m <- m |>
+    mutate(
+      comparison = "chow_vs_starch_calibrated",
+      chow_like_starch_state = chow_like,
+      non_chow_like_starch_state = non_chow_like,
+      starch_axis = axis_name,
+      starch_axis_beta = beta,
+      starch_axis_fitted_log2FoldChange = fitted,
+      calibrated_log2FoldChange = residual,
+      calibrated_lfcSE = cal_se,
+      calibrated_stat = z,
+      calibrated_pvalue = .data$pvalue, # original diet Wald P, not residual uncertainty
+      calibrated_padj = bh_adjust(.data$pvalue),
+      calibrated_sig = sig & !is.na(calibrated_padj) & calibrated_padj <= padj_cutoff & abs(calibrated_log2FoldChange) >= lfc_cutoff,
+      direction = ifelse(calibrated_log2FoldChange > 0, "starch", "chow"),
+      raw_direction = ifelse(log2FoldChange > 0, "starch", "chow")
+    ) |>
+    arrange(calibrated_padj, calibrated_pvalue)
+  summary <- data.frame(
+    dataset = dataset,
+    construct = construct,
+    chow_like_starch_state = chow_like,
+    starch_axis = axis_name,
+    starch_axis_beta = beta,
+    raw_chow_vs_starch_DEGs = sum(raw$sig, na.rm = TRUE),
+    calibrated_chow_vs_starch_DEGs = sum(m$calibrated_sig, na.rm = TRUE)
+  )
+  list(table = m, summary = summary)
+}
+
+plot_volcano <- function(cal, dataset, construct) {
+  df <- cal |>
+    mutate(
+      neg_log10_padj = -log10(pmax(calibrated_padj, 1e-300)),
+      status = case_when(
+        calibrated_sig & calibrated_log2FoldChange < 0 ~ "chow",
+        calibrated_sig & calibrated_log2FoldChange > 0 ~ "starch",
+        sig & !calibrated_sig & log2FoldChange < 0 ~ "not kept chow",
+        sig & !calibrated_sig & log2FoldChange > 0 ~ "not kept starch",
+        TRUE ~ "not significant"
+      )
+    )
+  labels <- df |> filter(calibrated_sig) |> arrange(calibrated_padj, padj) |> slice_head(n = 8)
+  p <- ggplot(df, aes(calibrated_log2FoldChange, neg_log10_padj, colour = status)) +
+    geom_point(aes(alpha = status, size = status), stroke = 0) +
+    geom_vline(xintercept = c(-lfc_cutoff, lfc_cutoff), linetype = "dashed", linewidth = 0.25, colour = "#555555") +
+    geom_hline(yintercept = -log10(padj_cutoff), linetype = "dashed", linewidth = 0.25, colour = "#555555") +
+    geom_text_repel(data = labels, aes(label = geneID), size = 2.1, max.overlaps = Inf, min.segment.length = 0, box.padding = 0.15) +
+    annotate("text", x = -Inf, y = Inf, label = paste0("DEGs: ", sum(df$calibrated_sig, na.rm = TRUE)), hjust = -0.1, vjust = 1.3, size = 3.2) +
+    scale_colour_manual(values = c("not significant" = col_grey, "not kept chow" = col_chow_light, "not kept starch" = col_starch_light, chow = col_chow, starch = col_starch)) +
+    scale_alpha_manual(values = c("not significant" = 0.28, "not kept chow" = 0.75, "not kept starch" = 0.75, chow = 0.9, starch = 0.9), guide = "none") +
+    scale_size_manual(values = c("not significant" = 0.9, "not kept chow" = 1.3, "not kept starch" = 1.3, chow = 1.5, starch = 1.5), guide = "none") +
+    labs(x = "log2FC (starch vs chow)", y = "-log10 adjusted p-value", colour = NULL) +
+    theme_pub(9) +
+    theme(legend.position = "right")
+  ggsave(file.path(figure_dir, paste0("volcano_chow_vs_starch_", dataset, "_", construct, ".pdf")), p, width = 6.4, height = 4.7)
+}
+
+plot_concordance <- function(xdf, ydf, filename, label_x, label_y, comparison, sig_col, lfc_col) {
+  gx <- xdf$geneID[which(xdf[[sig_col]])]
+  gy <- ydf$geneID[which(ydf[[sig_col]])]
+  genes <- union(gx, gy)
+  if (length(genes) == 0) {
+    empty <- data.frame(geneID = character(), x = numeric(), y = numeric(), color = character())
+    write_csv(empty, file.path(table_dir, paste0(filename, "_genes.csv")))
+    return(data.frame(comparison = comparison, x = label_x, y = label_y, pearson_r = NA_real_, spearman_rho = NA_real_, n_union_degs = 0))
+  }
+  m <- full_join(
+    xdf |> select(geneID, x = all_of(lfc_col), direction_x = direction),
+    ydf |> select(geneID, y = all_of(lfc_col), direction_y = direction),
+    by = "geneID"
+  ) |>
+    filter(geneID %in% genes) |>
+    mutate(x = replace_na(x, 0), y = replace_na(y, 0))
+  pr <- if (nrow(m) >= 2) cor(m$x, m$y, method = "pearson") else NA_real_
+  sr <- if (nrow(m) >= 2) cor(m$x, m$y, method = "spearman") else NA_real_
+  m <- m |>
+    mutate(
+      present_direction = coalesce(direction_x, direction_y),
+      color = case_when(
+        grepl("starch_state", comparison) & present_direction == "starch1" ~ col_starch1,
+        grepl("starch_state", comparison) & present_direction == "starch2" ~ col_starch2,
+        present_direction == "chow" ~ col_chow,
+        present_direction == "starch" ~ col_starch,
+        TRUE ~ "#777777"
+      ),
+      discordant = (x * y < 0) | (!is.na(direction_x) & !is.na(direction_y) & direction_x != direction_y),
+      color = ifelse(discordant, col_discordant, color)
+    )
+  write_csv(m, file.path(table_dir, paste0(filename, "_genes.csv")))
+  lim <- max(0.75, max(abs(c(m$x, m$y)), na.rm = TRUE) * 1.08)
+  p <- ggplot(m, aes(x, y)) +
+    geom_hline(yintercept = 0, linewidth = 0.25, colour = "#555555") +
+    geom_vline(xintercept = 0, linewidth = 0.25, colour = "#555555") +
+    geom_abline(slope = 1, intercept = 0, linetype = "dashed", linewidth = 0.25, colour = "#333333") +
+    geom_point(aes(colour = color), size = 1.6, alpha = 0.8) +
+    scale_colour_identity() +
+    coord_equal(xlim = c(-lim, lim), ylim = c(-lim, lim)) +
+    annotate("text", x = -lim * 0.93, y = lim * 0.93, hjust = 0, vjust = 1, size = 2.7,
+             label = sprintf("Pearson r=%.2f\nSpearman rho=%.2f\nn=%d", pr, sr, nrow(m))) +
+    labs(x = label_x, y = label_y) +
+    theme_pub(9)
+  ggsave(file.path(figure_dir, paste0(filename, ".pdf")), p, width = 4.7, height = 4.4)
+  data.frame(comparison = comparison, x = label_x, y = label_y, pearson_r = pr, spearman_rho = sr, n_union_degs = nrow(m))
+}
+
+plot_full_corr_heatmap <- function(de_tables, data_key, sig_col, lfc_col, filename) {
+  profiles <- list()
+  for (dataset in datasets) for (construct in constructs) {
+    label <- paste(dataset, sub("pRec3_", "", construct))
+    profiles[[label]] <- de_tables[[paste(dataset, construct, data_key, sep = "||")]]
+  }
+  labels <- names(profiles)
+  mat <- matrix(NA_real_, length(labels), length(labels), dimnames = list(labels, labels))
+  rows <- list()
+  for (i in seq_along(labels)) for (j in seq_along(labels)) {
+    df_i <- profiles[[i]]
+    df_j <- profiles[[j]]
+    if (i == j) {
+      r <- 1
+      n <- sum(df_i[[sig_col]], na.rm = TRUE)
+    } else {
+      genes <- union(df_i$geneID[which(df_i[[sig_col]])], df_j$geneID[which(df_j[[sig_col]])])
+      n <- length(genes)
+      if (n >= 2) {
+        merged <- full_join(select(df_i, geneID, x = all_of(lfc_col)), select(df_j, geneID, y = all_of(lfc_col)), by = "geneID") |>
+          filter(geneID %in% genes) |>
+          mutate(x = replace_na(x, 0), y = replace_na(y, 0))
+        r <- cor(merged$x, merged$y, method = "pearson")
+      } else {
+        r <- NA_real_
+      }
+    }
+    mat[i, j] <- r
+    rows[[length(rows) + 1]] <- data.frame(x = labels[[i]], y = labels[[j]], pearson_r = r, n_union_degs = n)
+  }
+  write_csv(bind_rows(rows), file.path(table_dir, paste0(filename, "_full_matrix_values.csv")))
+  heat <- as.data.frame(as.table(mat))
+  names(heat) <- c("x", "y", "r")
+  p <- ggplot(heat, aes(x, y, fill = r)) +
+    geom_tile(colour = "white", linewidth = 0.3) +
+    geom_text(aes(label = sprintf("%.2f", r)), size = 2.9) +
+    scale_fill_gradient2(low = "#4c78a8", mid = "white", high = "#c44e52", midpoint = 0, limits = c(-1, 1), name = "Pearson r") +
+    coord_equal() +
+    labs(x = NULL, y = NULL) +
+    theme_minimal(base_size = 9) +
+    theme(panel.grid = element_blank(), axis.text.x = element_text(angle = 35, hjust = 1), plot.title = element_blank())
+  ggsave(file.path(figure_dir, paste0(filename, ".pdf")), p, width = 5.4, height = 4.6)
+}
+
+read_term2gene <- function(universe) {
+  read_csv("data/annotations/diet_term2gene.csv",show_col_types=FALSE) |>
+    filter(geneID %in% universe) |> distinct()
+}
+
+ora <- function(term2gene, gene_sets, universe) {
+  rows <- list()
+  universe <- unique(universe)
+  grouped <- split(term2gene, paste(term2gene$source, term2gene$pathway_id, term2gene$pathway_name, sep = "\r"))
+  for (direction in names(gene_sets)) {
+    query <- intersect(unique(gene_sets[[direction]]), universe)
+    if (length(query) == 0) next
+    for (sub in grouped) {
+      members <- intersect(unique(sub$geneID), universe)
+      if (length(members) < 2) next
+      overlap <- sort(intersect(query, members))
+      if (length(overlap) == 0) next
+      rows[[length(rows) + 1]] <- data.frame(
+        source = sub$source[[1]],
+        direction = direction,
+        pathway_id = sub$pathway_id[[1]],
+        pathway_name = sub$pathway_name[[1]],
+        short_name = short_pathway_name(sub$pathway_name[[1]]),
+        pvalue = phyper(length(overlap) - 1, length(members), length(universe) - length(members), length(query), lower.tail = FALSE),
+        overlap_n = length(overlap),
+        query_n = length(query),
+        pathway_size = length(members),
+        gene_ratio = length(overlap) / length(query),
+        overlap_genes = paste(overlap, collapse = ";")
+      )
+    }
+  }
+  out <- bind_rows(rows)
+  if (nrow(out) == 0) return(out)
+  out |>
+    group_by(direction, source) |>
+    mutate(padj = bh_adjust(pvalue)) |>
+    ungroup() |>
+    arrange(direction, padj, pvalue, desc(overlap_n))
+}
+
+run_prerank <- function(term2gene, ranks, dataset, comparison) {
+  ranks <- ranks[is.finite(ranks)]
+  if (length(ranks) < 20 || length(unique(ranks)) < 10) return(tibble())
+  pathways <- split(term2gene$geneID, paste(term2gene$source, term2gene$pathway_id, term2gene$pathway_name, sep = " | "))
+  pathways <- lapply(pathways, function(x) intersect(unique(x), names(ranks)))
+  pathways <- pathways[lengths(pathways) >= 2 & lengths(pathways) <= 500]
+  ranks <- sort(ranks + seq(-1e-9, 1e-9, length.out = length(ranks)), decreasing = TRUE)
+  res <- tryCatch(suppressWarnings(fgsea(pathways = pathways, stats = ranks, minSize = 2, maxSize = 500, nperm = 1000)), error = function(e) tibble())
+  if (nrow(res) == 0) return(tibble())
+  res |>
+    as_tibble() |>
+    separate(pathway, into = c("source", "pathway_id", "pathway_name"), sep = " \\| ", remove = FALSE, extra = "merge") |>
+    mutate(
+      short_name = vapply(pathway_name, short_pathway_name, character(1)),
+      direction = ifelse(NES > 0, ifelse(grepl("diet", comparison), "starch", "starch2"), ifelse(grepl("diet", comparison), "chow", "starch1")),
+      dataset = dataset,
+      comparison = comparison
+    ) |>
+    arrange(padj, pval)
+}
+
+same_direction_genes <- function(de_tables, dataset, comparison, directions) {
+  a <- de_tables[[paste(dataset, "pRec3_cyaA", comparison, sep = "||")]]
+  b <- de_tables[[paste(dataset, "pRec3_yceQ", comparison, sep = "||")]]
+  sig_col <- ifelse(comparison == "calibrated_diet", "calibrated_sig", "sig")
+  lfc_col <- ifelse(comparison == "calibrated_diet", "calibrated_log2FoldChange", "log2FoldChange")
+  stat_col <- ifelse(comparison == "calibrated_diet", "calibrated_stat", "stat")
+  shared <- inner_join(
+    a |> filter(.data[[sig_col]]) |> select(geneID, direction_a = direction),
+    b |> filter(.data[[sig_col]]) |> select(geneID, direction_b = direction),
+    by = "geneID"
+  ) |>
+    filter(direction_a == direction_b)
+  gene_sets <- setNames(lapply(directions, function(d) shared$geneID[shared$direction_a == d]), directions)
+  ranks <- inner_join(
+    a |> select(geneID, stat_a = all_of(stat_col)),
+    b |> select(geneID, stat_b = all_of(stat_col)),
+    by = "geneID"
+  ) |>
+    mutate(rank_stat = rowMeans(cbind(stat_a, stat_b), na.rm = TRUE))
+  list(gene_sets = gene_sets, ranks = setNames(ranks$rank_stat, ranks$geneID), shared = shared)
+}
+
+is_generic_pathway <- function(pathway_name, short_name) {
+  text <- tolower(paste(pathway_name, short_name))
+  any(grepl(paste(c(
+    "biological_process", "cellular process", "molecular_function", "metabolic process",
+    "catabolic process", "small molecule", "organic acid", "carboxylic acid",
+    "protein-containing complex", "binding", "metabolic pathways"
+  ), collapse = "|"), text))
+}
+
+select_interesting <- function(ora_df) {
+  if (nrow(ora_df) == 0) return(ora_df)
+  df <- ora_df |>
+    filter(overlap_n >= 2) |>
+    mutate(
+      generic = mapply(is_generic_pathway, pathway_name, short_name),
+      family = mapply(family_key, pathway_name, short_name),
+      source_rank = recode(source, EcoCyc = 0L, KEGG = 1L, GO = 2L, .default = 9L)
+    ) |>
+    filter(!generic)
+  if (nrow(df) == 0) return(df)
+  bind_rows(lapply(sort(unique(df$direction)), function(direction_i) {
+    sub <- df |> filter(direction == direction_i) |> arrange(pvalue, padj, source_rank, desc(overlap_n))
+    chosen <- sub[0, ]
+    used <- character()
+    for (i in seq_len(nrow(sub))) {
+      if (sub$family[[i]] %in% used || tolower(sub$short_name[[i]]) %in% tolower(chosen$short_name)) next
+      chosen <- bind_rows(chosen, sub[i, ])
+      used <- c(used, sub$family[[i]])
+      if (nrow(chosen) >= 10) break
+    }
+    chosen
+  }))
+}
+
+pathway_plot <- function(selected, filename, mode) {
+  if (nrow(selected) == 0) return(invisible(NULL))
+  df <- selected |>
+    mutate(
+      strength = -log10(pmax(pvalue, 1e-300)),
+      signed_strength = if (mode == "diet") ifelse(direction == "starch", strength, -strength) else ifelse(direction == "starch2", strength, -strength),
+      label = short_name,
+      label = ave(label, label, FUN = function(x) if (length(x) == 1) x else paste(x, selected$source[match(x, selected$short_name)]))
+    ) |>
+    arrange(signed_strength) |>
+    mutate(y = row_number())
+  max_abs <- max(1, max(abs(df$signed_strength), na.rm = TRUE)) * 1.08
+  x_grid <- pretty(c(-max_abs, max_abs), n = 7)
+  x_grid <- x_grid[x_grid >= -max_abs & x_grid <= max_abs & abs(x_grid) > 1e-9]
+  colors <- if (mode == "diet") c(chow = col_chow, starch = col_starch) else c(starch1 = col_starch1, starch2 = col_starch2)
+  bg_left <- if (mode == "diet") "#eaf3fb" else "#f2fbf5"
+  bg_right <- if (mode == "diet") "#edf8ef" else "#dff3e7"
+  p <- ggplot(df, aes(signed_strength, y)) +
+    annotate("rect", xmin = -max_abs, xmax = 0, ymin = -Inf, ymax = Inf, fill = bg_left) +
+    annotate("rect", xmin = 0, xmax = max_abs, ymin = -Inf, ymax = Inf, fill = bg_right) +
+    geom_vline(xintercept = x_grid, linewidth = 0.35, colour = "#d8ddd8") +
+    geom_hline(yintercept = df$y, linewidth = 0.28, colour = "#9aa0a0", linetype = "dashed", alpha = 0.65) +
+    geom_vline(xintercept = 0, linewidth = 0.55, colour = "#111111") +
+    geom_point(aes(size = pmin(overlap_n, 14), fill = direction), shape = 21, colour = "#2b2b2b", stroke = 0.3, alpha = 0.92) +
+    scale_fill_manual(values = colors, guide = "none") +
+    scale_size_continuous(range = c(2.2, 7), guide = "none") +
+    scale_x_continuous(limits = c(-max_abs, max_abs)) +
+    scale_y_continuous(breaks = df$y, labels = df$label, expand = expansion(mult = c(0.02, 0.02))) +
+    labs(x = "Signed -log10 p-value", y = NULL) +
+    theme_minimal(base_size = 8.5) +
+    theme(
+      panel.grid = element_blank(),
+      axis.line = element_line(colour = "#222222", linewidth = 0.35),
+      plot.title = element_blank()
+    )
+  h <- max(6.2, 0.38 * nrow(df) + 1.1)
+  ggsave(file.path(figure_dir, paste0(filename, ".pdf")), p, width = 9.6, height = h)
+}
+
+pathway_overlap_plot <- function(pathway_hits) {
+  rows <- list()
+  for (comparison in unique(pathway_hits$comparison)) for (direction in unique(pathway_hits$direction)) {
+    sub <- pathway_hits |> filter(comparison == !!comparison, direction == !!direction)
+    s1 <- sub |> filter(dataset == "in_vivo_1") |> pull(pathway_key) |> unique()
+    s2 <- sub |> filter(dataset == "in_vivo_2") |> pull(pathway_key) |> unique()
+    rows[[length(rows) + 1]] <- data.frame(comparison, direction, category = "in_vivo_1 only", n = length(setdiff(s1, s2)))
+    rows[[length(rows) + 1]] <- data.frame(comparison, direction, category = "shared", n = length(intersect(s1, s2)))
+    rows[[length(rows) + 1]] <- data.frame(comparison, direction, category = "in_vivo_2 only", n = length(setdiff(s2, s1)))
+  }
+  out <- bind_rows(rows)
+  write_csv(out, file.path(pathway_dir, "pathway_overlap_counts_across_datasets.csv"))
+  plot_df <- out |> filter(comparison != "raw_diet") |> mutate(comparison = recode(comparison, calibrated_diet = "chow_vs_starch"))
+  if (nrow(plot_df) == 0) return(invisible(NULL))
+  p <- ggplot(plot_df, aes(direction, n, fill = category)) +
+    geom_col(position = position_dodge(width = 0.8), width = 0.72) +
+    facet_wrap(~comparison, scales = "free_x") +
+    scale_fill_manual(values = c("in_vivo_1 only" = "#9fb9d8", shared = "#292929", "in_vivo_2 only" = "#91d9ad")) +
+    labs(x = NULL, y = "Pathway hits", fill = NULL) +
+    theme_pub(9)
+  ggsave(file.path(figure_dir, "pathway_hit_overlap_across_datasets.pdf"), p, width = 7.8, height = 3.4)
+}
+
+de_tables <- list()
+similarity_rows <- list()
+calibration_rows <- list()
+
+for (dataset in datasets) {
+  umaps <- plot_umap_facets(dataset)
+  for (construct in constructs) {
+    sim <- chow_like_state(umaps[[construct]]) |> mutate(dataset = dataset, construct = construct, .before = 1)
+    similarity_rows[[length(similarity_rows) + 1]] <- sim
+    raw <- read_de_table(dataset, construct, "raw_diet")
+    state <- read_de_table(dataset, construct, "starch_state")
+    cal <- calibrate_diet(raw, state, dataset, construct, sim)
+    de_tables[[paste(dataset, construct, "raw_diet", sep = "||")]] <- raw
+    de_tables[[paste(dataset, construct, "starch_state", sep = "||")]] <- state
+    de_tables[[paste(dataset, construct, "calibrated_diet", sep = "||")]] <- cal$table
+    calibration_rows[[length(calibration_rows) + 1]] <- cal$summary
+    write_csv(cal$table, file.path(table_dir, paste0("DE_list_calibrated_chow_vs_starch_", dataset, "_", construct, ".csv")))
+    write_csv(filter(cal$table, calibrated_sig), file.path(table_dir, paste0("DEGs_calibrated_chow_vs_starch_", dataset, "_", construct, ".csv")))
+    plot_volcano(cal$table, dataset, construct)
+  }
+}
+
+write_csv(bind_rows(similarity_rows), file.path(table_dir, "chow_like_starch_state_by_dataset_construct.csv"))
+write_csv(bind_rows(calibration_rows), file.path(table_dir, "calibrated_chow_vs_starch_summary_by_dataset_construct.csv"))
+
+concordance_rows <- list()
+for (info in list(
+  chow_vs_starch = list(sig = "calibrated_sig", lfc = "calibrated_log2FoldChange", label = "chow vs starch log2FC", key = "calibrated_diet"),
+  starch_state = list(sig = "sig", lfc = "log2FoldChange", label = "starch2 vs starch1 log2FC", key = "starch_state")
+)) {
+  plot_comparison <- names(which(vapply(list(
+    chow_vs_starch = list(sig = "calibrated_sig"), starch_state = list(sig = "sig")
+  ), function(x) identical(x$sig, info$sig), logical(1))))[1]
+  rows <- list()
+  for (dataset in datasets) {
+    rows[[length(rows) + 1]] <- plot_concordance(
+      de_tables[[paste(dataset, "pRec3_cyaA", info$key, sep = "||")]],
+      de_tables[[paste(dataset, "pRec3_yceQ", info$key, sep = "||")]],
+      paste0("concordance_within_", dataset, "_", plot_comparison, "_cyaA_vs_yceQ"),
+      paste(dataset, "cyaA log2FC"),
+      paste(dataset, "yceQ log2FC"),
+      plot_comparison,
+      info$sig,
+      info$lfc
+    )
+  }
+  for (construct in constructs) {
+    rows[[length(rows) + 1]] <- plot_concordance(
+      de_tables[[paste("in_vivo_1", construct, info$key, sep = "||")]],
+      de_tables[[paste("in_vivo_2", construct, info$key, sep = "||")]],
+      paste0("concordance_across_datasets_", construct, "_", plot_comparison),
+      paste("in_vivo_1", sub("pRec3_", "", construct), "log2FC"),
+      paste("in_vivo_2", sub("pRec3_", "", construct), "log2FC"),
+      plot_comparison,
+      info$sig,
+      info$lfc
+    )
+  }
+  concordance_rows <- c(concordance_rows, rows)
+  plot_full_corr_heatmap(de_tables, info$key, info$sig, info$lfc, paste0("correlation_heatmap_", plot_comparison))
+}
+write_csv(bind_rows(concordance_rows), file.path(table_dir, "concordance_summary_all_comparisons.csv"))
+
+universe <- unique(unlist(lapply(de_tables, `[[`, "geneID")))
+term2gene <- read_term2gene(universe)
+write_csv(term2gene, file.path(pathway_dir, "term2gene_ecocyc_kegg_go.csv"))
+
+pathway_hits <- list()
+pathway_summary <- list()
+for (dataset in datasets) {
+  for (cfg in list(
+    list(comparison = "raw_diet", output_name = "raw_diet", mode = "diet", directions = c("chow", "starch")),
+    list(comparison = "calibrated_diet", output_name = "chow_vs_starch", mode = "diet", directions = c("chow", "starch")),
+    list(comparison = "starch_state", output_name = "starch_state", mode = "starch_state", directions = c("starch1", "starch2"))
+  )) {
+    sg <- same_direction_genes(de_tables, dataset, cfg$comparison, cfg$directions)
+    write_csv(sg$shared, file.path(table_dir, paste0("same_direction_DEGs_both_constructs_", cfg$comparison, "_", dataset, ".csv")))
+    ora_df <- ora(term2gene, sg$gene_sets, universe) |> mutate(dataset = dataset, comparison = cfg$comparison)
+    write_csv(ora_df, file.path(pathway_dir, paste0("ORA_", cfg$comparison, "_", dataset, "_same_direction_both_constructs.csv")))
+    fg <- run_prerank(term2gene, sg$ranks, dataset, cfg$comparison)
+    write_csv(fg, file.path(pathway_dir, paste0("fgsea_prerank_", cfg$comparison, "_", dataset, "_both_construct_average_rank.csv")))
+    selected <- select_interesting(ora_df)
+    write_csv(selected, file.path(pathway_dir, paste0("selected_interesting_pathways_", cfg$comparison, "_", dataset, ".csv")))
+    if (cfg$comparison != "raw_diet") pathway_plot(selected, paste0("pathway_plot_", cfg$output_name, "_", dataset), cfg$mode)
+    sig_hits <- ora_df |> filter(!is.na(padj), padj <= 0.10) |> mutate(pathway_key = paste(source, pathway_id, sep = " | "))
+    if (nrow(sig_hits) > 0) pathway_hits[[length(pathway_hits) + 1]] <- sig_hits
+    pathway_summary[[length(pathway_summary) + 1]] <- data.frame(
+      dataset = dataset,
+      comparison = cfg$comparison,
+      same_direction_DEGs = paste(paste(cfg$directions, lengths(sg$gene_sets), sep = "="), collapse = "; "),
+      ORA_hits_FDR10 = sum(ora_df$padj <= 0.10, na.rm = TRUE),
+      fgsea_hits_FDR10 = sum(fg$padj <= 0.10, na.rm = TRUE)
+    )
+  }
+}
+write_csv(bind_rows(pathway_summary), file.path(pathway_dir, "pathway_enrichment_summary.csv"))
+if (length(pathway_hits) > 0) {
+  pathway_hits <- bind_rows(pathway_hits)
+  write_csv(pathway_hits, file.path(pathway_dir, "significant_ORA_pathway_hits_FDR10_for_overlap.csv"))
+  pathway_overlap_plot(pathway_hits)
+}
+
+report_lines <- c(
+  "# Construct-Specific Chow vs Starch Redo",
+  "",
+  "The active analysis is now implemented in R. DESeq2/recoRdseq produces raw diet and starch-state contrasts, then this script calibrates chow-vs-starch logFC using the oriented starch-state axis closest to chow.",
+  "",
+  "## Calibration Summary",
+  "",
+  paste(capture.output(print(bind_rows(calibration_rows), row.names = FALSE)), collapse = "\n"),
+  "",
+  "## Concordance Summary",
+  "",
+  paste(capture.output(print(bind_rows(concordance_rows), row.names = FALSE)), collapse = "\n"),
+  "",
+  "## Pathway Summary",
+  "",
+  paste(capture.output(print(bind_rows(pathway_summary), row.names = FALSE)), collapse = "\n"),
+  "",
+  "## Interpretation",
+  "",
+  "Diet-side signals emphasize carbohydrate utilization, respiration/fermentation, envelope remodeling, and surface glycoconjugate biosynthesis. Starch-state signals emphasize stress and DNA-damage/stress programs on the starch1 side, and host/community-facing glycan, envelope, and nutrient-acquisition programs on the starch2 side when supported by both constructs."
+)
+writeLines(report_lines, file.path(report_dir, "construct_specific_chow_starch_redo_report.md"))
+
+print(bind_rows(calibration_rows))
+print(bind_rows(concordance_rows))
+print(bind_rows(pathway_summary))
+```
+
+## Software session
+
+```{r session}
+sessionInfo()
+```

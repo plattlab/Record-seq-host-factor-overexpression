@@ -1,0 +1,746 @@
+---
+title: "Paraquat differential recording and supporting panels"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+Figure 3B/C and S8A–D. Consensus requires DESeq2 and edgeR adjusted P < 0.1 with matching signs. The existing script builds exact reference-result plots and supplementary log-CPM PCA. Refit and clustering workflows are documented separately. The source matrix version of 3B is retained alongside the absolute-count bar version.
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## Existing consensus and panel workflow
+
+```{r step-1}
+#!/usr/bin/env Rscript
+
+# Reanalysis and publication-panel generation for the paraquat experiment.
+# Outputs are individual vector PDFs. The assembled main Figure 3 is not edited.
+
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(ggplot2)
+  library(purrr)
+  library(readr)
+  library(readxl)
+  library(scales)
+  library(stringr)
+  library(tidyr)
+})
+
+root <- normalizePath(getwd())
+deg_dir <- file.path(root, "reference/paraquat/de")
+benchmark_dir <- file.path(root, "data/benchmark")
+main_out <- file.path(root, "results/figure3/panels")
+supp_out <- file.path(
+  root,
+  "results/figure3/supplement"
+)
+derived_out <- file.path(root, "results/figure3/tables")
+dir.create(main_out, recursive = TRUE, showWarnings = FALSE)
+dir.create(supp_out, recursive = TRUE, showWarnings = FALSE)
+dir.create(derived_out, recursive = TRUE, showWarnings = FALSE)
+
+construct_order <- c(
+  "pRseq2", "pRseq3-cyaA", "pRseq3-hemN", "pRseq3-yceQ", "pRseq3-hldD"
+)
+pRseq3_order <- construct_order[-1]
+dose_order <- c("0", "0.01", "0.1", "1", "10")
+comparison_doses <- dose_order[-1]
+
+construct_cols <- c(
+  "pRseq2" = "#7F7F7F",
+  "pRseq3-cyaA" = "#007B6C",
+  "pRseq3-hemN" = "#5F459B",
+  "pRseq3-yceQ" = "#C21E5C",
+  "pRseq3-hldD" = "#3375BA"
+)
+dose_cols <- c(
+  "0" = "#538BCE",
+  "0.01" = "#F89C9C",
+  "0.1" = "#F35B70",
+  "1" = "#A4243B",
+  "10" = "#260C1A"
+)
+
+construct_labels <- c(
+  "pRseq2" = "pRseq2",
+  "pRseq3-cyaA" = "pRseq3-cyaA",
+  "pRseq3-hemN" = "pRseq3-hemN",
+  "pRseq3-yceQ" = "pRseq3-yceQ",
+  "pRseq3-hldD" = "pRseq3-hldD"
+)
+
+theme_panel <- function(base_size = 8.5) {
+  theme_classic(base_size = base_size, base_family = "sans") +
+    theme(
+      axis.text = element_text(colour = "black"),
+      axis.title = element_text(colour = "black"),
+      axis.line = element_line(linewidth = 0.35, colour = "black"),
+      axis.ticks = element_line(linewidth = 0.3, colour = "black"),
+      strip.background = element_blank(),
+      strip.text = element_text(face = "bold", colour = "black"),
+      panel.spacing = grid::unit(0.8, "lines"),
+      legend.key.height = grid::unit(3.2, "mm"),
+      legend.key.width = grid::unit(4.2, "mm"),
+      legend.title = element_text(size = rel(0.95)),
+      legend.text = element_text(size = rel(0.9)),
+      plot.margin = margin(4, 6, 4, 5)
+    )
+}
+
+clean_construct <- function(x) {
+  case_when(
+    str_detect(x, "pFS1113|control1113") ~ "pRseq2",
+    str_detect(x, regex("cyaA", ignore_case = TRUE)) ~ "pRseq3-cyaA",
+    str_detect(x, regex("hemN", ignore_case = TRUE)) ~ "pRseq3-hemN",
+    str_detect(x, regex("hldD|rfaD", ignore_case = TRUE)) ~ "pRseq3-hldD",
+    str_detect(x, regex("yceQ", ignore_case = TRUE)) ~ "pRseq3-yceQ",
+    TRUE ~ NA_character_
+  )
+}
+
+read_deg_file <- function(file) {
+  parsed <- str_match(
+    basename(file),
+    "^(DESeq2|edgeR)_(.+)\\.Paraquat\\.([0-9.]+)_vs_0\\.csv$"
+  )
+  dat <- suppressMessages(
+    read_csv(file, show_col_types = FALSE, name_repair = "minimal")
+  )
+  method_scalar <- parsed[, 2]
+  tibble(
+    method = method_scalar,
+    construct_raw = parsed[, 3],
+    dose = parsed[, 4],
+    gene = as.character(dat$geneID),
+    padj = as.numeric(dat$padj),
+    log2_fc = if (method_scalar == "DESeq2") {
+      as.numeric(dat$log2FoldChange)
+    } else {
+      as.numeric(dat$logFC)
+    }
+  )
+}
+
+deg_files <- list.files(
+  deg_dir,
+  pattern = "^(DESeq2|edgeR)_.*\\.csv$",
+  full.names = TRUE
+)
+
+deg_long <- map_dfr(deg_files, read_deg_file) |>
+  mutate(
+    construct = clean_construct(construct_raw),
+    construct = factor(construct, levels = construct_order),
+    dose = factor(dose, levels = comparison_doses),
+    significant = !is.na(padj) & padj < 0.1
+  ) |>
+  filter(!is.na(construct), !is.na(dose), !is.na(gene), gene != "")
+
+sig_method <- deg_long |>
+  filter(significant) |>
+  distinct(construct, dose, gene, method, .keep_all = TRUE)
+
+consensus <- sig_method |>
+  select(construct, dose, gene, method, log2_fc) |>
+  pivot_wider(names_from = method, values_from = log2_fc) |>
+  filter(!is.na(DESeq2), !is.na(edgeR)) |>
+  mutate(
+    direction_agrees = sign(DESeq2) == sign(edgeR),
+    direction = if_else(DESeq2 >= 0, "Upregulated", "Downregulated")
+  )
+
+if (any(!consensus$direction_agrees)) {
+  stop("A consensus DEG has opposite DESeq2 and edgeR directions.")
+}
+
+consensus_counts <- consensus |>
+  count(construct, dose, name = "consensus_degs") |>
+  complete(
+    construct = factor(construct_order, levels = construct_order),
+    dose = factor(comparison_doses, levels = comparison_doses),
+    fill = list(consensus_degs = 0L)
+  ) |>
+  arrange(dose, construct)
+
+write_csv(consensus_counts, file.path(derived_out, "consensus_DEG_counts.csv"))
+
+# -----------------------------------------------------------------------------
+# Alternative Figure 3B: relative DEG-recovery matrix
+# -----------------------------------------------------------------------------
+
+baseline_counts <- consensus_counts |>
+  filter(construct == "pRseq2") |>
+  transmute(dose, pRseq2_degs = consensus_degs)
+
+gain_matrix <- consensus_counts |>
+  filter(construct != "pRseq2") |>
+  left_join(baseline_counts, by = "dose") |>
+  mutate(
+    fold_vs_pRseq2 = consensus_degs / pRseq2_degs,
+    log2_fold = log2(fold_vs_pRseq2),
+    cell_label = if_else(
+      fold_vs_pRseq2 >= 10,
+      sprintf("%.0fx", fold_vs_pRseq2),
+      sprintf("%.1fx", fold_vs_pRseq2)
+    ),
+    text_group = if_else(log2_fold >= 2.0, "light", "dark"),
+    construct = factor(construct, levels = rev(pRseq3_order))
+  )
+
+dose_axis_labels <- baseline_counts |>
+  arrange(dose) |>
+  transmute(
+    dose = as.character(dose),
+    label = paste0(as.character(dose), "\n(n=", pRseq2_degs, ")")
+  )
+dose_axis_labels <- setNames(dose_axis_labels$label, dose_axis_labels$dose)
+
+p_main_b <- ggplot(gain_matrix, aes(x = dose, y = construct, fill = log2_fold)) +
+  geom_tile(colour = "white", linewidth = 1.1, width = 0.96, height = 0.92) +
+  geom_text(
+    aes(label = cell_label, colour = text_group),
+    size = 3.0,
+    fontface = "bold"
+  ) +
+  scale_colour_manual(values = c("dark" = "#222222", "light" = "white"), guide = "none") +
+  scale_fill_gradient2(
+    low = "#C7D4E8",
+    mid = "white",
+    high = "#006D5B",
+    midpoint = 0,
+    limits = c(log2(0.75), log2(8)),
+    oob = squish,
+    breaks = log2(c(0.75, 1, 2, 4, 8)),
+    labels = c("0.75", "1", "2", "4", "8+"),
+    name = "DEGs relative\nto pRseq2 (fold)"
+  ) +
+  scale_x_discrete(labels = dose_axis_labels, drop = FALSE) +
+  scale_y_discrete(labels = construct_labels, drop = FALSE) +
+  labs(
+    x = "Paraquat (mM)\npRseq2 consensus DEG count in parentheses",
+    y = NULL
+  ) +
+  coord_cartesian(clip = "off") +
+  theme_panel(9) +
+  theme(
+    axis.line = element_blank(),
+    axis.ticks = element_blank(),
+    panel.grid = element_blank(),
+    legend.position = "right",
+    axis.text.x = element_text(size = 8.5, lineheight = 0.9),
+    axis.text.y = element_text(size = 9),
+    axis.title.x = element_text(size = 8.5),
+    plot.margin = margin(3, 4, 3, 3)
+  )
+
+ggsave(
+  file.path(main_out, "Figure_3B_alternative_relative_DEG_gain_matrix.pdf"),
+  p_main_b,
+  width = 6.9,
+  height = 2.25,
+  units = "in",
+  device = pdf
+)
+write_csv(gain_matrix, file.path(derived_out, "Figure_3B_relative_DEG_gain_values.csv"))
+
+# -----------------------------------------------------------------------------
+# Figure S7A: direction composition of consensus DEGs
+# -----------------------------------------------------------------------------
+
+direction_counts <- consensus |>
+  count(construct, dose, direction, name = "n") |>
+  group_by(construct, dose) |>
+  mutate(total = sum(n), fraction = n / total) |>
+  ungroup() |>
+  complete(
+    construct = factor(construct_order, levels = construct_order),
+    dose = factor(comparison_doses, levels = comparison_doses),
+    direction = c("Downregulated", "Upregulated"),
+    fill = list(n = 0L, total = 0L, fraction = 0)
+  ) |>
+  group_by(construct, dose) |>
+  mutate(
+    total = max(total),
+    fraction = if_else(total > 0, n / total, 0),
+    signed_fraction = if_else(direction == "Downregulated", -fraction, fraction)
+  ) |>
+  ungroup()
+
+direction_totals <- direction_counts |>
+  distinct(construct, dose, total)
+
+p_s7a <- ggplot(
+  direction_counts,
+  aes(y = construct, x = signed_fraction, fill = direction)
+) +
+  geom_col(width = 0.68, colour = "white", linewidth = 0.25) +
+  geom_vline(xintercept = 0, linewidth = 0.3, colour = "#444444") +
+  geom_text(
+    data = direction_totals,
+    aes(y = construct, x = 1.32, label = paste0("n=", scales::comma(total))),
+    inherit.aes = FALSE,
+    hjust = 1,
+    size = 2.35,
+    colour = "#333333"
+  ) +
+  facet_wrap(
+    ~ dose,
+    nrow = 1,
+    labeller = labeller(dose = function(x) paste0(x, " mM"))
+  ) +
+  scale_fill_manual(
+    values = c("Downregulated" = "#4C78A8", "Upregulated" = "#C21E5C"),
+    name = "Consensus DEG direction"
+  ) +
+  scale_x_continuous(
+    limits = c(-1, 1.35),
+    breaks = c(-1, -0.5, 0, 0.5, 1),
+    labels = function(x) percent(abs(x), accuracy = 1),
+    expand = expansion(mult = c(0, 0))
+  ) +
+  scale_y_discrete(labels = construct_labels, limits = rev(construct_order)) +
+  labs(x = "Fraction of consensus DEGs", y = NULL) +
+  theme_panel(8) +
+  theme(
+    legend.position = "bottom",
+    axis.line.y = element_blank(),
+    axis.ticks.y = element_blank(),
+    panel.spacing.x = grid::unit(1.05, "lines")
+  )
+
+ggsave(
+  file.path(supp_out, "Figure_S8D_consensus_DEG_direction_composition.pdf"),
+  p_s7a,
+  width = 8.4,
+  height = 2.8,
+  units = "in",
+  device = pdf
+)
+write_csv(direction_counts, file.path(derived_out, "Figure_S8D_direction_counts.csv"))
+
+# -----------------------------------------------------------------------------
+# Figure S7C: DESeq2-edgeR agreement matrix
+# -----------------------------------------------------------------------------
+
+method_agreement <- sig_method |>
+  group_by(construct, dose) |>
+  summarise(
+    DESeq2 = list(unique(gene[method == "DESeq2"])),
+    edgeR = list(unique(gene[method == "edgeR"])),
+    intersection = length(intersect(DESeq2[[1]], edgeR[[1]])),
+    union = length(union(DESeq2[[1]], edgeR[[1]])),
+    jaccard = intersection / union,
+    .groups = "drop"
+  ) |>
+  mutate(
+    label = sprintf("%.2f", jaccard),
+    construct = factor(construct, levels = rev(construct_order)),
+    dose = factor(dose, levels = comparison_doses)
+  ) |>
+  select(-DESeq2, -edgeR)
+
+p_s7c <- ggplot(method_agreement, aes(x = dose, y = construct, fill = jaccard)) +
+  geom_tile(colour = "white", linewidth = 1.0, width = 0.96, height = 0.92) +
+  geom_text(aes(label = label), size = 2.8, fontface = "bold") +
+  scale_fill_gradientn(
+    colours = c("white", "#C6DBEF", "#6BAED6", "#08519C"),
+    limits = c(0, 1),
+    breaks = c(0, 0.25, 0.5, 0.75, 1),
+    name = "Jaccard index"
+  ) +
+  scale_y_discrete(labels = construct_labels, drop = FALSE) +
+  labs(x = "Paraquat (mM)", y = NULL) +
+  theme_panel(8.5) +
+  theme(
+    axis.line = element_blank(),
+    axis.ticks = element_blank(),
+    panel.grid = element_blank(),
+    legend.position = "right"
+  )
+
+ggsave(
+  file.path(supp_out, "Figure_S8B_DESeq2_edgeR_Jaccard_agreement.pdf"),
+  p_s7c,
+  width = 5.2,
+  height = 2.65,
+  units = "in",
+  device = pdf
+)
+write_csv(method_agreement, file.path(derived_out, "Figure_S8B_method_agreement.csv"))
+
+# -----------------------------------------------------------------------------
+# Figure S7D: all-dose sample PCA, calculated separately for each construct
+# -----------------------------------------------------------------------------
+
+bad_samples <- c(
+  "pFS0453.MG1655.0.Paraquat.BR1_S26",
+  "pFS0453.MG1655.1.Paraquat.BR1_S38",
+  "pFS1113.MG1655.001.Paraquat.BR1_S50",
+  "pFS1113.MG1655.10.Paraquat.BR1_S62",
+  "pMC0198cyaA.MG1655.01.Paraquat.BR1_S74",
+  "pMC0196hemN.MG1655.0.Paraquat.BR1_S86",
+  "pMC0196hemN.MG1655.1.Paraquat.BR1_S98",
+  "pMC198rfaD.MG1655.001.Paraquat.BR1_S110"
+)
+
+design <- read_excel(file.path(benchmark_dir, "DesignMatrix.xlsx")) |>
+  transmute(
+    sample = Sample,
+    dose = factor(as.character(Paraquat), levels = dose_order),
+    construct = factor(clean_construct(Gene), levels = construct_order)
+  ) |>
+  filter(!sample %in% bad_samples, !is.na(construct))
+
+counts_raw <- suppressMessages(
+  read_tsv(
+    file.path(benchmark_dir, "outputs/countsMatrices/genomeCounts.txt"),
+    show_col_types = FALSE,
+    name_repair = "minimal"
+  )
+)
+
+original_count_names <- names(counts_raw)[-(1:6)]
+sample_map <- tibble(
+  original = original_count_names,
+  sample = original_count_names |>
+    basename() |>
+    str_remove("\\.bam$") |>
+    str_replace_all("-", ".")
+)
+sample_map <- sample_map |>
+  semi_join(design, by = "sample")
+
+count_matrix <- as.matrix(counts_raw[, sample_map$original, drop = FALSE])
+storage.mode(count_matrix) <- "numeric"
+rownames(count_matrix) <- counts_raw$Geneid
+colnames(count_matrix) <- sample_map$sample
+count_matrix <- count_matrix[!duplicated(rownames(count_matrix)), , drop = FALSE]
+count_matrix <- count_matrix[
+  !rownames(count_matrix) %in% c("cyaA", "hemN", "hldD", "rfaD", "yceQ"),
+  ,
+  drop = FALSE
+]
+
+pca_by_construct <- map_dfr(construct_order, function(current_construct) {
+  current_design <- design |>
+    filter(construct == current_construct, sample %in% colnames(count_matrix))
+  mat <- count_matrix[, current_design$sample, drop = FALSE]
+  cpm <- sweep(mat, 2, colSums(mat), "/") * 1e6
+  transformed <- log2(cpm + 0.5)
+  transformed <- transformed[rowSums(is.finite(transformed)) == ncol(transformed), , drop = FALSE]
+  variances <- apply(transformed, 1, var)
+  keep <- names(sort(variances, decreasing = TRUE))[seq_len(min(500, length(variances)))]
+  pca <- prcomp(t(transformed[keep, , drop = FALSE]), center = TRUE, scale. = FALSE)
+  variance_explained <- (pca$sdev ^ 2) / sum(pca$sdev ^ 2)
+  scores <- as.data.frame(pca$x[, 1:2, drop = FALSE]) |>
+    tibble::rownames_to_column("sample") |>
+    left_join(current_design, by = "sample") |>
+    mutate(
+      facet_label = paste0(
+        current_construct,
+        "\nPC1 ", percent(variance_explained[1], accuracy = 1),
+        "; PC2 ", percent(variance_explained[2], accuracy = 1)
+      )
+    )
+  scores
+})
+
+facet_order <- pca_by_construct |>
+  distinct(construct, facet_label) |>
+  arrange(construct) |>
+  pull(facet_label)
+pca_by_construct <- pca_by_construct |>
+  mutate(facet_label = factor(facet_label, levels = facet_order))
+
+p_s7d <- ggplot(pca_by_construct, aes(x = PC1, y = PC2, fill = dose)) +
+  geom_point(shape = 21, size = 2.1, stroke = 0.35, colour = "black", alpha = 0.95) +
+  facet_wrap(~ facet_label, nrow = 1, scales = "free") +
+  scale_fill_manual(values = dose_cols, drop = FALSE, name = "Paraquat (mM)") +
+  labs(x = "PC1 (construct-specific PCA)", y = "PC2") +
+  theme_panel(7.5) +
+  theme(
+    legend.position = "bottom",
+    panel.border = element_rect(fill = NA, colour = "#555555", linewidth = 0.3),
+    axis.line = element_blank(),
+    strip.text = element_text(size = 7.2, lineheight = 0.9),
+    panel.spacing.x = grid::unit(0.7, "lines")
+  )
+
+ggsave(
+  file.path(supp_out, "Figure_S8C_all_dose_construct_specific_PCA.pdf"),
+  p_s7d,
+  width = 9.0,
+  height = 2.65,
+  units = "in",
+  device = pdf
+)
+write_csv(pca_by_construct, file.path(derived_out, "Figure_S8C_PCA_scores.csv"))
+
+# -----------------------------------------------------------------------------
+# Figure S7E: genome-aligning spacer yield across the paraquat series
+# -----------------------------------------------------------------------------
+
+total_counts <- suppressMessages(
+  read_tsv(
+    file.path(benchmark_dir, "outputs/countsMatrices/totalCounts.txt"),
+    show_col_types = FALSE
+  )
+) |>
+  mutate(
+    sample = sampleName |>
+      str_remove("\\.bam$") |>
+      str_replace_all("-", ".")
+  ) |>
+  inner_join(design, by = "sample") |>
+  mutate(
+    dose = factor(dose, levels = dose_order),
+    construct = factor(construct, levels = construct_order)
+  )
+
+yield_summary <- total_counts |>
+  group_by(construct, dose) |>
+  summarise(
+    n = n(),
+    mean = mean(genomeCounts),
+    sem = sd(genomeCounts) / sqrt(n),
+    .groups = "drop"
+  )
+
+p_s7e <- ggplot(total_counts, aes(x = dose, y = genomeCounts, colour = construct)) +
+  geom_line(
+    data = yield_summary,
+    aes(y = mean, group = construct),
+    linewidth = 0.65
+  ) +
+  geom_errorbar(
+    data = yield_summary,
+    aes(y = mean, ymin = mean - sem, ymax = mean + sem),
+    width = 0.12,
+    linewidth = 0.4
+  ) +
+  geom_point(
+    position = position_jitter(width = 0.08, height = 0),
+    size = 1.45,
+    alpha = 0.75
+  ) +
+  geom_point(
+    data = yield_summary,
+    aes(y = mean),
+    size = 2.1,
+    shape = 18
+  ) +
+  scale_colour_manual(values = construct_cols, labels = construct_labels, drop = TRUE) +
+  scale_y_continuous(
+    labels = function(x) x / 1e5,
+    expand = expansion(mult = c(0.04, 0.08))
+  ) +
+  labs(
+    x = "Paraquat (mM)",
+    y = expression("Genome-aligning unique spacers"~(x10^5)),
+    colour = NULL
+  ) +
+  theme_panel(8.5) +
+  theme(legend.position = "bottom")
+
+ggsave(
+  file.path(supp_out, "Figure_S8A_genome_aligning_spacer_yield_across_paraquat.pdf"),
+  p_s7e,
+  width = 6.8,
+  height = 3.0,
+  units = "in",
+  device = pdf
+)
+write_csv(total_counts, file.path(derived_out, "Figure_S8A_sample_yields.csv"))
+write_csv(yield_summary, file.path(derived_out, "Figure_S8A_yield_summary.csv"))
+
+
+```
+
+## Current main panels
+
+The core-marker overlap code was recovered from the original zinc directory R history. The supplied 408-gene list is preserved, including its header describing a multi-dose/multi-construct definition. That header differs from the simplified 10-mM-only legend description and requires author reconciliation.
+
+```{r main-panels}
+# Figure 3B: absolute counts, with one independently scaled facet per dose.
+p_deg_counts_bar <- ggplot(
+  consensus_counts,
+  aes(x = construct, y = consensus_degs, fill = construct)
+) +
+  geom_col(
+    width = 0.72,
+    color = "black",
+    linewidth = 0.25
+  ) +
+  geom_text(
+    aes(label = comma(consensus_degs)),
+    vjust = -0.35,
+    size = 2.5,
+    color = "black"
+  ) +
+  facet_wrap(
+    ~ dose,
+    nrow = 1,
+    scales = "free_y",
+    labeller = labeller(dose = function(x) paste0(x, " mM"))
+  ) +
+  scale_fill_manual(values = construct_cols, drop = FALSE) +
+  scale_y_continuous(
+    labels = comma,
+    expand = expansion(mult = c(0, 0.18))
+  ) +
+  labs(
+    title = NULL,
+    x = NULL,
+    y = "Number of DEGs"
+  ) +
+  guides(fill = "none") +
+  theme_classic(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 16),
+    axis.text.x = element_text(angle = 40, hjust = 1, vjust = 1, color = "black"),
+    axis.text.y = element_text(color = "black"),
+    axis.title.y = element_text(size = 12),
+    axis.ticks.x = element_blank(),
+    strip.background = element_blank(),
+    strip.text = element_text(face = "bold", size = 12),
+    panel.spacing.x = unit(1.1, "lines"),
+    plot.margin = margin(8, 8, 8, 8)
+  )
+
+p_deg_counts_bar
+
+
+ggsave(file.path(main_out,"Figure_3B_absolute_DEG_counts.pdf"),p_deg_counts_bar,width=8,height=3.4)
+paraquat_core_genes <- scan("data/paraquat/paraquat_core_genes.txt",what=character(),comment.char="#",quiet=TRUE)
+core_n <- length(unique(paraquat_core_genes))
+stopifnot(core_n==408)
+dose_order <- c("0.01","0.1","1","10")
+colour_code <- c("0.01"="#F89C9C","0.1"="#F67878","1"="#A4243B","10"="#260C1A")
+core_overlap_df <- consensus %>%
+mutate(
+construct = as.character(construct),
+dose = as.character(dose),
+is_core = gene %in% paraquat_core_genes
+) %>%
+filter(dose %in% dose_order) %>%
+group_by(construct, dose) %>%
+summarise(
+n_core_detected = n_distinct(gene[is_core]),
+.groups = "drop"
+) %>%
+complete(
+construct = construct_order,
+dose = dose_order,
+fill = list(n_core_detected = 0)
+) %>%
+mutate(
+construct = factor(construct, levels = rev(construct_order)),
+dose = factor(dose, levels = dose_order),
+n_core_detected = as.integer(n_core_detected),
+pct_core_detected = 100 * n_core_detected / core_n,
+label = if_else(
+n_core_detected > 0,
+paste0(round(pct_core_detected), "%"),
+""
+),
+text_col = case_when(
+as.character(dose) %in% c("1", "10") ~ "white",
+TRUE ~ "black"
+)
+)
+# Segment from first dose, 0.01 mM, to last dose, 10 mM
+segment_df <- core_overlap_df %>%
+mutate(dose_chr = as.character(dose)) %>%
+group_by(construct) %>%
+summarise(
+x_start = n_core_detected[dose_chr == "0.01"][1],
+x_end   = n_core_detected[dose_chr == "10"][1],
+.groups = "drop"
+) %>%
+mutate(
+x_start = replace_na(x_start, 0L),
+x_end = replace_na(x_end, 0L)
+)
+p_core_overlap_dotplot <- ggplot(
+core_overlap_df,
+aes(
+x = n_core_detected,
+y = construct
+)
+) +
+geom_vline(
+xintercept = c(0, 1, 10, 100, 400),
+color = "grey90",
+linewidth = 0.4
+) +
+geom_segment(
+data = segment_df,
+aes(
+x = x_start,
+xend = x_end,
+y = construct,
+yend = construct
+),
+inherit.aes = FALSE,
+color = "grey65",
+linewidth = 0.7
+) +
+geom_point(
+aes(fill = dose),
+shape = 21,
+size = 3,
+stroke = 0.5,
+color = "black",
+alpha = 0.98
+) +
+geom_text(
+aes(label = label),
+color = "black",
+vjust = ifelse(core_overlap_df$dose == "10", -1.5, 2.1),
+size = 2.6,
+fontface = "bold",
+show.legend = FALSE
+) +
+scale_fill_manual(
+values = colour_code[dose_order],
+name = "Paraquat\n(mM)",
+drop = FALSE
+) +
+scale_color_identity() +
+scale_x_continuous(
+trans = scales::pseudo_log_trans(base = 10, sigma = 1),
+limits = c(0, max(400, core_n)),
+breaks = c(0, 1, 10, 100, 400),
+labels = c("0", "1", "10", "100", "400"),
+expand = expansion(mult = c(0.02, 0.05))
+) +
+labs(
+x = "Core paraquat markers detected",
+y = NULL
+) +
+theme_classic(base_size = 12) +
+theme(
+axis.text.x = element_text(color = "black", size = 10),
+axis.text.y = element_text(color = "black", face = "bold", size = 11),
+axis.title.x = element_text(size = 12, margin = margin(t = 8)),
+axis.ticks.y = element_blank(),
+axis.line.y = element_blank(),
+legend.position = "bottom",
+legend.title = element_text(size = 10),
+legend.text = element_text(size = 10),
+panel.grid.major.x = element_blank(),
+panel.grid.minor.x = element_blank(),
+plot.margin = margin(8, 12, 8, 8)
+)
+p_core_overlap_dotplot
+
+ggsave(file.path(main_out,"Figure_3C_core_marker_recovery.pdf"),p_core_overlap_dotplot,width=6.8,height=4.3)
+write_csv(core_overlap_df,file.path(derived_out,"Figure_3C_core_marker_recovery.csv"))
+
+```

@@ -1,0 +1,462 @@
+pathway	genes
+PhoQP Two-Component Signal Transduction System magnesium-dependent	phoQ,phoP
+DcuSR Two-Component Signal Transduction System C4-dicarboxylate-dependent	dcuS,dcuR
+QseBC Two-Component Signal Transduction System quorum sensing related	qseB,qseC
+AtoSC Two-Component Signal Transduction System	atoS,atoC
+BaeSR Two-Component Signal Transduction System	baeS,baeR
+PhoRB Two-Component Signal Transduction System phosphate-dependent	phoR,phoB
+CreCB Two-Component Signal Transduction System	creC,creB
+EvgSA Two-Component Signal Transduction System	evgS,evgA
+UhpBA Two Component Signal Transduction System	uhpB,uhpA
+Rcs Signal Transduction System	rcsC,rcsD,rcsB
+KdpDE Two-Component Signal Transduction System potassium-dependent	kdpD,kdpE
+RstBA Two-Component Signal Transduction System	rstB,rstA
+ZraSR Two-Component Signal Transduction System	zraS,zraR
+DpiBA Two-Component Signal Transduction System	dpiA,dpiB
+EnvZ/OmpR Two-Component Signal Transduction System	envZ,ompR
+BarA UvrY Two-Component Signal Transduction System	barA,uvrY
+GlrKR Two-Component Signal Transduction System	glrK,glrR
+ArcAB Two-Component Signal Transduction System quinone dependent	arcA,arcB
+TorTSR Signal Transduction System TMAO dependent	torT,torS,torR
+NtrBC Two-Component Regulatory System	glnL,glnG
+CusSR Two-Component Signal Transduction System	cusS,cusR
+NarQ Two-Component Signal Transduction System nitrate dependent	narQ,narP
+NarX Two-Component Signal Transduction System nitrate dependent	narX,narL
+chemotaxis signal transduction	cheA,cheB,cheR,cheW,cheY
+aerotaxis signal transduction	aer,tsr,cheA,cheW
+PyrSR Two-Component Signal Transduction System	ypdA,ypdB
+BtsSR Two-Component Signal Transduction System	btsS,btsR
+HprSR Two-Component Signal Transduction System	hprS,hprR
+periplasmic disulfide bond formation	dsbA,dsbB
+N-end rule pathway I (prokaryotic)	aat
+fatty acid biosynthesis initiation (type II)	accD,accA,fabD,fabH
+superpathway of fatty acid biosynthesis initiation	accD,accA,fabH,fabD,fabB,fabF
+superpathway of fatty acid biosynthesis I (E. coli)	accD,accA,fabH,fabD,fabB,fabF,fabG,fabZ,fabA,fabI
+pyruvate decarboxylation to acetyl CoA I	aceF,lpd,aceE
+acyl carrier protein metabolism	acpH,acpT,acpS
+acetate conversion to acetyl-CoA	acs
+superpathway of acetate utilization and formation	acs,eutD,pta,ackA
+purine deoxyribonucleosides degradation I	add,deoD
+superpathway of purine deoxyribonucleosides degradation	add,deoD,deoB,deoC,mhpF,adhE,eutE
+purine ribonucleosides degradation	add,pgeF,ppnP,xapA,deoD,deoB
+ethanol degradation I	adhP,adhE,mhpF,eutE
+arginine dependent acid resistance	adiA
+L-arginine degradation III (arginine decarboxylase/agmatinase pathway)	adiA,speA,speB
+superpathway of L-arginine putrescine and 4-aminobutanoate degradation	adiA,speB,patA,puuC,patD,puuA,puuB,puuD,puuE,gabT,gabD,sad
+superpathway of L-arginine and L-ornithine degradation	adiA,speF,speB,patA,puuC,patD,puuA,puuB,puuD,puuE,gabT,gabD,sad
+L-alanine biosynthesis II	alaC,alaA
+methylglyoxal degradation IV	aldA,lldD
+L-lactaldehyde degradation (aerobic)	aldA,lldD
+D-allose degradation	alsK,rpiB,alsE
+ppGpp metabolism	apaH,gpp,spoT,adk,ndk,relA
+L-arabinose degradation I	araA,araB,araD
+L-ornithine biosynthesis I	argA,argB,argC,gabT,argD,argE
+polymyxin resistance	arnA,arnB,arnC,arnD,arnT
+chorismate biosynthesis from 3-dehydroquinate	aroD,aroE,aroK,aroL,aroA,aroC
+3-dehydroquinate biosynthesis I	aroF,aroH,aroG,aroB
+chorismate biosynthesis I	aroF,aroH,aroG,aroB,aroD,aroE,aroK,aroL,aroA,aroC
+superpathway of L-tryptophan biosynthesis	aroF,aroH,aroG,aroB,aroD,aroE,aroK,aroL,aroA,aroC,trpD,trpE,trpC,trpA,trpB
+superpathway of aromatic amino acid biosynthesis	aroF,aroH,aroG,aroB,aroD,aroE,aroK,aroL,aroA,aroC,trpD,trpE,trpC,trpA,trpB,tyrA,pheA,ilvE,aspC,tyrB
+superpathway of L-tyrosine biosynthesis	aroF,aroH,aroG,aroB,aroD,aroE,aroK,aroL,aroA,aroC,tyrA,pheA,aspC,tyrB
+superpathway of L-phenylalanine biosynthesis	aroF,aroH,aroG,aroB,aroD,aroE,aroK,aroL,aroA,aroC,tyrA,pheA,ilvE,aspC,tyrB
+L-asparagine biosynthesis I	asnB
+L-asparagine biosynthesis II	asnB,asnA
+superpathway of L-asparagine biosynthesis	asnB,asnA
+L-aspartate biosynthesis	aspC
+L-glutamate degradation II	aspC,aspA
+superpathway of L-aspartate and L-asparagine biosynthesis	aspC,aspA,asnB,asnA,iaaA,ansA,ansB
+superpathway of L-lysine L-threonine and L-methionine biosynthesis I	aspC,lysC,metL,thrA,asd,dapA,dapB,dapD,serC,argD,dapE,dapF,lysA,metA,metB,malY,metC,metE,metH,thrB,thrC
+superpathway of L-threonine biosynthesis	aspC,lysC,metL,thrA,asd,thrB,thrC
+aspartate superpathway	aspC,nadB,nadA,nadC,nadD,nadE,lysC,metL,thrA,asd,dapA,dapB,dapD,serC,argD,dapE,dapF,lysA,metA,metB,malY,metC,metE,metH,metK,thrB,thrC
+L-cysteine degradation III	aspC,sseA
+L-arginine degradation II (AST pathway)	astA,astB,astC,astD,astE
+ATP biosynthesis	atpD,atpG,atpA,atpH,atpC,atpB,atpF,atpE
+BasSR Two-Component Signal Transduction System	basS
+glycine betaine biosynthesis I (Gram-negative bacteria)	betA,betB
+biotin biosynthesis from 8-amino-7-oxononanoate I	bioA,bioD,ynfK,bioB
+8-amino-7-oxononanoate biosynthesis I	bioC,fabG,fabZ,fabI,fabB,fabF,bioH,bioF
+biotin biosynthesis I	bioC,fabG,fabZ,fabI,fabB,fabF,bioH,bioF,bioA,bioD,ynfK,bioB
+malonyl-CoA biosynthesis via biotin-carboxyl carrier protein	birA,accC,accD,accA
+adenosylcobalamin salvage from cobalamin	btuR
+adenosylcobinamide-GDP salvage from cobinamide I	btuR,cobU
+L-carnitine degradation I	caiT,caiC,caiA,caiB,caiD
+L-arginine biosynthesis I (via L-ornithine)	carA,carB,argA,argB,argC,gabT,argD,argE,argF,argI,argG,argH
+superpathway of histidine purine and pyrimidine biosynthesis	carA,carB,prs,pyrI,pyrB,pyrC,pyrD,pyrE,pyrF,pyrH,adk,ndk,pyrG,purF,purD,purT,purL,purM,purK,purE,purC,purB,hisG,hisI,hisA,hisF,hisH,purH,guaB,guaA,gmk,nrdF,nrdE,nrdB,nrdA,nrdD,purA,hisB,hisC,hisD
+UMP biosynthesis I	carA,carB,pyrI,pyrB,pyrC,pyrD,pyrE,pyrF
+superpathway of pyrimidine ribonucleotides de novo biosynthesis	carA,carB,pyrI,pyrB,pyrC,pyrD,pyrE,pyrF,pyrH,adk,ndk,pyrG
+superpathway of pyrimidine deoxyribonucleotides de novo biosynthesis	carA,carB,pyrI,pyrB,pyrC,pyrD,pyrE,pyrF,pyrH,adk,ndk,pyrG,nrdB,nrdA,nrdF,nrdE,nudI,dut,mazG,thyA,tmk
+cytochrome c biogenesis (system I type)	ccmE,ccmD,ccmC,trxA,dsbD,yidC,secY,secG,secE,yajC,secF,secD,dsbA,ccmG,ccmH,ccmA,ccmB,ccmF
+salvage pathways of pyrimidine ribonucleotides	cdd,codA,udk,cmk,ppnP,udp,adk,ndk,upp
+salvage pathways of pyrimidine deoxyribonucleotides	cdd,deoA,ppnP,tdk
+pyrimidine deoxyribonucleosides degradation	cdd,ppnP,deoA
+superpathway of pyrimidine deoxyribonucleosides degradation	cdd,ppnP,deoA,deoB,deoC,mhpF,adhE,eutE
+pyrimidine ribonucleosides degradation	cdd,ppnP,udp,deoB
+pyrimidine ribonucleosides salvage II	cdd,rihB,rihA,rihC
+pyrimidine ribonucleosides salvage I	cdd,udk
+superpathway of pyrimidine ribonucleosides salvage	cdd,udk,cmk,adk,ndk,rihB,rihA,rihC,upp,pyrH,pyrG
+cis-cyclopropane fatty acid (CFA) biosynthesis	cfa
+chitobiose degradation	chbG,chbF
+citrate degradation	citE,citF,citD
+citrate lyase activation	citG,citX,citC
+CMP phosphorylation	cmk,adk,ndk
+5-(methoxycarbonylmethoxy)uridine biosynthesis	cmoA,yceA,cmoB,cmoM,trmL
+superpathway of adenosylcobalamin salvage from cobinamide I	cobT,btuR,cobU,cobS,cobC
+adenosylcobalamin biosynthesis from adenosylcobinamide-GDP I	cobT,cobS,cobC
+pyrimidine nucleobases salvage II	codA,upp
+CpxAR Two-Component Signal Transduction System	cpxA
+curcumin degradation	curA
+cyanate degradation	cynT,cynS
+L-cysteine biosynthesis I	cysE,cysM,cysK
+L-cysteine biosynthesis VII (from S-sulfo-L-cysteine)	cysE,cysM,grxA
+siroheme biosynthesis	cysG
+sulfate activation for sulfonation	cysN,cysD,cysC
+assimilatory sulfate reduction I	cysN,cysD,cysC,cysH,cysI,cysJ
+superpathway of sulfate assimilation and cysteine biosynthesis	cysN,cysD,serA,ydiJ,serC,serB,cysE,cysC,cysH,cysI,cysJ,cysM,cysK
+L-cysteine degradation II	cyuA,tnaA,cysM,cysK,malY,metC,ridA
+alanine racemization	dadX,alr,metC,malY
+L-alanine degradation I	dadX,alr,metC,malY,dadA
+L-aspartate degradation II (aerobic)	dcuA,aspA,glnA
+L-aspartate degradation III (anaerobic)	dcuB,dcuA,aspA,glnA
+2-deoxy-alpha-D-ribose 1-phosphate degradation	deoB,deoC,mhpF,adhE,eutE
+coenzyme A biosynthesis I (bacteria)	dfp,coaD,coaE
+D-galactonate degradation	dgoD,dgoK,dgoA
+D-lactate to cytochrome bo oxidase electron transfer	dld,cyoC,cyoB,cyoA,cyoD
+D-malate degradation	dmlA
+methylerythritol phosphate pathway I	dxs,dxr,ispD,ispE,ispF,ispG,ispH,idi
+thiazole component of thiamine diphosphate biosynthesis I	dxs,thiF,thiH,iscS,thiI,thiG
+Entner-Doudoroff shunt	edd,eda
+23-dihydroxybenzoate biosynthesis	entC,entB,entA
+enterobactin biosynthesis	entC,entD,acpS,acpT,alaS,thrS,serS,entE,entF,entB,entA
+pyridoxal 5'-phosphate biosynthesis I	epd,dxs,pdxB,serC,pdxA,pdxJ,pdxH
+ethanolamine utilization	eutC,eutB,adhP,adhE,mhpF,eutE,eutD,pta,purT,ackA
+acetate and ATP formation from acetyl-CoA I	eutD,pta,ackA
+(5Z)-dodecenoate biosynthesis I	fabA,fabZ,fabB,fabG,fabI
+superpathway of unsaturated fatty acids biosynthesis (E. coli)	fabA,fabZ,fabB,fabG,fabI,fabF,tesA
+fatty acid biosynthesis initiation III	fabB,fabF
+cis-vaccenate biosynthesis	fabB,fabF,fabG,fabZ,fabI,tesA
+palmitoleate biosynthesis I (from (5Z)-dodec-5-enoate)	fabB,fabG,fabA,fabZ,fabI,fabF,tesA
+fatty acid elongation -- saturated	fabF,fabB,fabG,fabZ,fabA,fabI
+palmitate biosynthesis II (type II fatty acid synthase)	fabG,fabZ,fabI,fabB,fabF
+fatty acid biosynthesis initiation II	fabH,fabB,fabF
+fatty acid beta-oxidation I (generic)	fadB,fadJ,fadE,fadI,fadA
+oleate beta-oxidation	fadD,fadE,fadJ,fadB,fadA,fadI,atoB,fadM,tesB
+folate transformations III (E. coli)	fau,folM,folA,gcvT,gcvH,gcvP,lpd,thyA,glyA,folD,metF,metH
+bis(guanylyl molybdopterin) cofactor sulfurylation	fdhD,iscS
+formate to dimethyl sulfoxide electron transfer	fdoI,fdoH,fdoG,fdnG,fdnH,fdnI,dmsC,dmsB,dmsA
+nitrate reduction III (dissimilatory)	fdoI,fdoH,fdoG,fdnG,fdnH,fdnI,narV,narZ,narY,narI,narH,narG
+formate to nitrite electron transfer	fdoI,fdoH,fdoG,fdnG,fdnH,fdnI,nrfC,nrfD,nrfA
+formate to trimethylamine N-oxide electron transfer	fdoI,fdoH,fdoG,fdnG,fdnH,fdnI,torA,torC
+tetrahydromonapterin biosynthesis	folE,folX,folM
+6-hydroxymethyl-dihydropterin diphosphate biosynthesis I	folE,nudB,folB,folK
+superpathway of tetrahydrofolate biosynthesis	folE,pabA,pabB,pabC,nudB,folB,folK,folP,folC,folM,folA
+preQ0 biosynthesis	folE,queD,queE,queC
+tetrahydrofolate biosynthesis I	folP,folC,folM,folA
+fructoselysine and psicoselysine degradation	frlC,frlD,frlB
+formaldehyde oxidation II (glutathione-dependent)	frmA,yeiG,frmB
+fructose degradation	fruK
+D-arabinose degradation II	fucI,fucK,fucA,aldA
+L-lactaldehyde degradation (anaerobic)	fucO
+ethylene glycol degradation	fucO,aldA
+superpathway of glycol metabolism and degradation	fucO,aldA,glcF,glcE,glcD,glcB,gcl,glxK,garK
+L-fucose degradation I	fucU,fucI,fucK,fucA
+superpathway of fucose and rhamnose degradation	fucU,rhaM,rhaA,rhaB,rhaD,fucI,fucK,fucA,fucO,aldA,lldD
+4-aminobutanoate degradation II	gabT,gabD
+L-glutamate degradation IX (via 4-aminobutanoate)	gadB,gadA
+UDP-alpha-D-galactose biosynthesis	galE
+D-galactose degradation I (Leloir pathway)	galM,galK,galE,galT,pgm
+D-galactarate degradation I	garD,garL,garR,glxK,garK
+galactitol degradation	gatA,gatB,gatC,gatD,pfkB,gatY,kbaY
+glycine cleavage	gcvT,gcvH,gcvP,lpd
+glycine degradation	gcvT,gcvH,gcvP,lpd,glyA,tdcG,sdaA,tdcB,sdaB
+L-glutamate biosynthesis III	gdhA
+ketogluconate metabolism	ghrB,dkgA,dkgB,idnD,idnO,idnK
+glycolate and glyoxylate degradation I	glcF,glcE,glcD,gcl,garR,glxK,garK
+glycolate and glyoxylate degradation II	glcF,glcE,glcD,glcB
+glycerol degradation V	gldA,dhaM,dhaL,dhaK
+O-antigen building blocks biosynthesis (E. coli)	glf,rffH,rfbA,pgi,kduI,glmS,glmM,glmU,rfbB,rfbC,rfbD
+glycogen degradation I	glgP,glgX,malP,malZ,pgm,malQ,glk
+L-glutamine biosynthesis I	glnA
+methylglyoxal degradation I	gloA,gloC,yeiG,gloB,dld
+superpathway of methylglyoxal degradation	gloA,yqhD,yeaE,dkgA,dkgB,gpr,aldA,lldD,gldA,gloC,yeiG,gloB,dld
+glycerol-3-phosphate to hydrogen peroxide electron transport	glpC,glpB,glpA,ccp
+glycerol-3-phosphate to fumarate electron transfer	glpC,glpB,glpA,frdD,frdC,frdB,frdA
+nitrate reduction IX (dissimilatory)	glpC,glpB,glpA,narV,narZ,narY,narI,narH,narG
+glycerol-3-phosphate to cytochrome bo oxidase electron transfer	glpD,cyoC,cyoB,cyoA,cyoD
+sn-glycerol 3-phosphate anaerobic respiration	glpD,napH,napG,napA,napB
+glycerol degradation I	glpK,glpC,glpB,glpA,glpD
+glycerol and glycerophosphodiester degradation	glpK,ugpQ,glpQ,glpC,glpB,glpA,glpD
+L-glutamine degradation I	glsA,glsB,carA,carB,asnB,trpD,trpE,pabA,pabB,gltB,gltD,hisF,hisH,guaA,pyrG
+ammonia assimilation cycle III	gltB,gltD,glnA,glsA,glsB,carA,carB,asnB,trpD,trpE,pabA,pabB,hisF,hisH,guaA,pyrG
+uroporphyrinogen-III I (from glutamate)	gltX,hemA,hemL,hemB,hemC,hemD
+glycine biosynthesis I	glyA
+D-serine degradation	glyA,dsdA,ridA
+folate polyglutamylation	glyA,folC
+GDP-L-fucose biosynthesis I (from GDP-D-mannose)	gmd,fcl
+D-gluconate degradation	gntK,idnK
+CDP-diacylglycerol biosynthesis I	gpsA,plsB,plsC,cdsA
+CDP-diacylglycerol biosynthesis II	gpsA,plsB,plsC,cdsA
+superpathway of phospholipid biosynthesis III (E. coli)	gpsA,plsB,plsC,cdsA,pssA,psd,pgsA,pgpC,pgpB,pgpA,clsC,clsB,clsA
+glutathione-glutaredoxin redox reactions	grxC,grxA,grxB
+glutathione biosynthesis	gshA,gshB
+guanine and guanosine salvage III	gsk
+glutathionylspermidine biosynthesis	gss
+guanosine ribonucleotides de novo biosynthesis	guaB,guaA,gmk,adk,ndk
+superpathway of guanosine nucleotides de novo biosynthesis II	guaB,guaA,gmk,nrdF,nrdE,nrdB,nrdA,adk,ndk,nrdD
+superpathway of D-glucarate and D-galactarate degradation	gudD,garD,garL,garR,glxK,garK
+D-glucarate degradation I	gudD,garL,garR,glxK,garK
+CMP-3-deoxy-D-manno-octulosonate biosynthesis	gutQ,kdsD,kdsA,kdsC,kdsB
+cinnamate and 3-hydroxycinnamate degradation to 2-hydroxypentadienoate	hcaE,hcaF,hcaD,hcaC,mhpA,hcaB,mhpB,mhpC
+heme b biosynthesis V (aerobic)	hemE,hemF,hemG,hemH
+superpathway of heme b biosynthesis from uroporphyrinogen-III	hemE,hemF,hemG,hemN,hemH
+heme b biosynthesis II (oxygen-independent)	hemE,hemN,hemG,hemH
+L-histidine biosynthesis	hisG,hisI,hisA,hisF,hisH,hisB,hisC,hisD
+hydrogen to dimethyl sulfoxide electron transfer	hybC,hybO,hybB,hybA,dmsC,dmsB,dmsA
+hydrogen to fumarate electron transfer	hybC,hybO,hybB,hybA,frdD,frdC,frdB,frdA
+hydrogen to trimethylamine N-oxide electron transfer	hybC,hybO,hybB,hybA,torA,torC
+hydrogen production V	hycE,hycB,hycG,hycF,hycC,hycD,fdhF
+NiFe(CO)(CN)2 cofactor biosynthesis	hypD,hypF,slyD,hypB,hypE,hypA,hybD,hycI
+L-asparagine degradation I	iaaA,ansA,ansB
+L-idonate degradation	idnD,idnO,idnK
+L-isoleucine biosynthesis I (from threonine)	ilvA,ridA,ilvM,ilvG,ilvH,ilvI,ilvC,ilvD,ilvE
+L-alanine biosynthesis I	ilvE,avtA
+superpathway of L-alanine biosynthesis	ilvE,iscS,alaC,alaA,avtA
+superpathway of branched chain amino acid biosynthesis	ilvH,ilvI,ilvM,ilvG,ilvN,ilvB,ilvA,ridA,ilvC,ilvD,ilvE,leuA,leuD,leuC,dmlA,leuB,tyrB
+L-valine biosynthesis	ilvH,ilvI,ilvM,ilvG,ilvN,ilvB,ilvC,ilvD,ilvE
+L-alanine biosynthesis III	iscS
+tRNA-uridine34 modifications (E. coli)	iscS,tusA,tusD,tusC,tusB,tusE,mnmA,mnmG,mnmE,mnmC,selU
+trans trans-farnesyl diphosphate biosynthesis	ispA
+superpathway of chorismate metabolism	ispA,aroF,aroH,aroG,entD,acpS,acpT,alaS,thrS,serS,entE,entF,entB,folE,nudB,folB,folK,aroB,aroD,aroE,aroK,aroL,aroA,aroC,tyrA,pheA,ilvE,aspC,tyrB,trpD,trpE,trpC,trpA,trpB,menF,entC,menD,menH,menC,menE,menB,menI,menA,ubiE,entA,pabA,pabB,pabC,folP,folC,folM,folA,ispB,ubiC,ubiA,ubiD,ubiI,ubiG,ubiH,ubiF
+polyisoprenoid biosynthesis (E. coli)	ispA,ispB,ispU,pgpB,ybjG,bacA
+all-trans-octaprenyl diphosphate biosynthesis	ispB
+superpathway of menaquinol-8 biosynthesis I	ispB,menF,menD,menH,menC,menE,menB,menI,menA,ubiE
+di-transpoly-cis-undecaprenyl phosphate biosynthesis	ispU,pgpB,ybjG,bacA
+lactose degradation III	lacZ,bglX
+muropeptide degradation	ldcA,mpaA,ycjG,pepD
+cadaverine biosynthesis	ldcC,cadA
+L-lysine degradation I	ldcC,cadA,patA,patD,gabT,puuE,gabD,sad,csiD,lhgO
+superpathway of polyamine biosynthesis I	ldcC,cadA,speD,speC,speA,speB,speE
+aminopropylcadaverine biosynthesis	ldcC,cadA,speD,speE
+pyruvate fermentation to (R)-lactate	ldhA
+L-leucine biosynthesis	leuA,leuD,leuC,dmlA,leuB,tyrB,ilvE
+L-galactonate degradation	lgoD
+lipoprotein posttranslational modification (Gram-negative bacteria)	lgt,lspA,rseP,sppA,lnt,lolC,lolD,lolE,lolB
+lipoate biosynthesis and incorporation I	lipB,lipA
+ADP-L-glycero-beta-D-manno-heptose biosynthesis	lpcA,rfaE,gmhB,rfaD
+lipoate salvage I	lplA
+lipoate biosynthesis and incorporation II	lplA,lipA
+superpathway of Kdo2-lipid A biosynthesis	lpxA,gutQ,kdsD,kdsA,kdsC,kdsB,lpxC,lpxD,lpxH,lpxB,lpxK,waaA,lpxL,lpxM,waaC,waaF,waaP,waaQ,waaG,waaY,waaB,waaO,waaJ,waaU
+superpathway of (Kdo)2-lipid A biosynthesis (E. coli)	lpxA,gutQ,kdsD,kdsA,kdsC,kdsB,lpxC,lpxD,lpxH,lpxB,lpxK,waaA,lpxP,lpxM,lpxL
+lipid IVA biosynthesis (E. coli)	lpxA,lpxC,lpxD,lpxH,lpxB,lpxK
+(Kdo)2-lipid A biosynthesis (E. coli)	lpxL,lpxM
+autoinducer AI-2 degradation	lsrK,lsrG,lsrF
+L-threonine degradation IV	ltaE,mhpF,adhE,eutE
+superpathway of L-threonine metabolism	ltaE,tdh,yiaY,tdcB,ilvA,ridA,ilvM,ilvG,ilvH,ilvI,ilvC,ilvD,ilvE,pflB,grcA,tdcE,pta,ackA,tdcD,kbl,tynA,mhpF,adhE,eutE
+L-lysine biosynthesis I	lysC,asd,dapA,dapB,dapD,serC,argD,dapE,dapF,lysA
+L-homoserine biosynthesis	lysC,metL,thrA,asd
+superpathway of S-adenosyl-L-methionine biosynthesis	lysC,metL,thrA,asd,metA,metB,malY,metC,metE,metH,metK
+glycolysis I (from glucose 6-phosphate)	manX,manY,manZ,crr,ptsG,pgi,kduI,yggF,ybhA,glpX,fbp,ybiV,hxpA,yidA,yigL,pfkA,pfkB,fbaB,fbaA,tpiA,gapA,pgk,gpmM,gpmA,eno,pykF,pykA,ppsA
+superpathway of glycolysis pyruvate dehydrogenase TCA and glyoxylate bypass	manX,manY,manZ,crr,ptsG,pgi,kduI,yggF,ybhA,glpX,fbp,ybiV,hxpA,yidA,yigL,pfkA,pfkB,fbaB,fbaA,tpiA,gapA,pgk,gpmM,gpmA,eno,pykF,pykA,ppsA,lpd,aceF,aceE,mdh,maeA,gltA,acnB,acnA,icd,sucB,sucA,sucC,sucD,aceA,sdhD,sdhC,sdhB,sdhA,fumE,fumD,fumA,fumB,fumC,mqo,aceB
+superpathway of glycolysis and the Entner-Doudoroff pathway	manX,manY,manZ,crr,ptsG,zwf,pgl,pgi,kduI,yggF,ybhA,glpX,fbp,ybiV,hxpA,yidA,yigL,pfkA,pfkB,fbaB,fbaA,tpiA,edd,eda,gapA,pgk,gpmM,gpmA,eno,pykF,pykA,ppsA
+D-mannose degradation I	manX,manY,manZ,manA
+glyoxylate cycle	mdh,maeA,gltA,acnB,acnA,aceA,aceB
+superpathway of glyoxylate bypass and TCA	mdh,maeA,gltA,acnB,acnA,icd,lpd,sucB,sucA,sucC,sucD,aceA,sdhD,sdhC,sdhB,sdhA,fumE,fumD,fumA,fumB,fumC,mqo,aceB
+TCA cycle I (prokaryotic)	mdh,maeA,gltA,acnB,acnA,icd,lpd,sucB,sucA,sucC,sucD,sdhD,sdhC,sdhB,sdhA,fumE,fumD,fumA,fumB,fumC,mqo
+gluconeogenesis I	mdh,maeA,maeB,ppsA,pck,eno,gpmM,pgk,gapA,fbaB,fbaA,tpiA,yggF,ybhA,glpX,fbp,ybiV,hxpA,yidA,yigL,pgi,kduI
+melibiose degradation	melA
+demethylmenaquinol-8 biosynthesis I	menA
+2-carboxy-14-naphthoquinol biosynthesis	menF,menD,menH,menC,menE,menB,menI
+L-methionine biosynthesis I	metA,metB,malY,metC,metH,metE
+tRNA charging	metG,glyQ,glyS,hisS,lysS,lysU,pheT,pheS,proS,serS,thrS,trpS,tyrS,aspS,asnS,alaS,valS,leuS,ileS,gltX,glnS,cysS,argS
+S-adenosyl-L-methionine biosynthesis	metK
+3-phenylpropanoate and 3-(3-hydroxyphenyl)propanoate degradation to 2-hydroxypentadienoate	mhpA,hcaE,hcaF,hcaD,hcaC,hcaB,mhpB,mhpC
+3-phenylpropanoate and 3-(3-hydroxyphenyl)propanoate degradation	mhpA,hcaE,hcaF,hcaD,hcaC,hcaB,mhpB,mhpC,mhpD,mhpE,mhpF,eutE
+2-hydroxypenta-24-dienoate degradation	mhpD,mhpE,mhpF,eutE
+peptidoglycan recycling I	mltF,slt,mltD,mltC,mltB,mltA,emtA,ampG,amiD,ampD,ldcA,nagZ,anmK,murQ,nagA,glmM,glmU,murA,murB,mpl
+2-O-alpha-mannosyl-D-glycerate degradation	mngB,glxK,garK
+molybdopterin biosynthesis	moaA,moeB,moaC,ynjE,moaE,moaD
+guanylyl molybdenum cofactor biosynthesis	mobA
+bis(guanylyl molybdenum cofactor) biosynthesis	mobA
+cytidylyl molybdenum cofactor biosynthesis	mocA
+molybdenum cofactor biosynthesis	mog,cysP,cysU,cysW,cysA,sbp,modA,modB,modC,moeA
+peptidoglycan maturation (meso-diaminopimelate containing)	mrcA,mrcB,pbpC,mtgA,mrdB,ftsW,ftsI,mrdA,dacA,dacD,dacC,yfeW,ampH,dacB,ldtD,mepS,mepH,ldtE
+mannitol degradation I	mtlD
+superpathway of hexitol degradation (bacteria)	mtlD,srlD,gatA,gatB,gatC,pfkA,pfkB,yggF,ybhA,glpX,fbp,ybiV,hxpA,yidA,yigL,phoA,fbaB,fbaA,tpiA,gatD,gatY,kbaY,gapA,pgk,gpmA,gpmM,eno,pykF,pykA,ppsA
+S-methyl-5'-thioadenosine degradation IV	mtn
+autoinducer AI-2 biosynthesis I	mtn,luxS
+S-adenosyl-L-methionine salvage I	mtn,luxS,metE,metH,metK
+UDP-N-acetylmuramoyl-pentapeptide biosynthesis I (meso-diaminopimelate containing)	murA,murI,ddlB,ddlA,murB,murC,murD,murE,murF
+peptidoglycan biosynthesis I (meso-diaminopimelate containing)	murA,murI,ddlB,ddlA,murB,murC,murD,murE,murF,mraY,murG,murJ,mrcA,mrcB,pbpC,mtgA,mrdB,ftsW
+NAD de novo biosynthesis I	nadB,nadA,nadC,nadD,nadE
+NAD salvage pathway I (PNC VI cycle)	nadD,nadE,pncA,pncB
+NAD salvage pathway II (PNC IV cycle)	nadD,nadE,pncC
+NAD phosphorylation and dephosphorylation	nadK,pntA,pntB
+NAD salvage pathway IV (from nicotinamide riboside)	nadR
+N-acetylglucosamine degradation I	nagA,nagB
+NADH to cytochrome bo oxidase electron transfer II	ndh,cyoC,cyoB,cyoA,cyoD
+nitrate reduction VIIIb (dissimilatory)	ndh,narI,narH,narG
+NADH to cytochrome bd oxidase electron transfer II	ndh,ynhF,cydX,cydB,cydA
+guanosine deoxyribonucleotides de novo biosynthesis II	nrdB,nrdA,nrdF,nrdE,adk,ndk,nrdD
+adenosine deoxyribonucleotides de novo biosynthesis II	nrdB,nrdA,nrdF,nrdE,ndk,nrdD
+pyrimidine deoxyribonucleotides de novo biosynthesis I	nrdB,nrdA,nrdF,nrdE,ndk,nudI,dut,mazG,thyA,tmk,adk
+superpathway of pyrimidine deoxyribonucleotides de novo biosynthesis (E. coli)	nrdB,nrdA,nrdF,nrdE,nrdD,ndk,adk,dcd,nudI,dut,mazG,thyA,tmk
+pyrimidine deoxyribonucleotides de novo biosynthesis II	nrdD,dcd,nudI,dut,mazG,thyA,tmk,adk,ndk
+prenylated FMNH2 biosynthesis	nudJ,nudF,thiM,ubiX
+NADH to hydrogen peroxide electron transfer	nuoI,nuoG,nuoF,nuoE,nuoC,nuoB,nuoN,nuoM,nuoL,nuoK,nuoJ,nuoH,nuoA,ccp
+NADH to cytochrome bo oxidase electron transfer I	nuoI,nuoG,nuoF,nuoE,nuoC,nuoB,nuoN,nuoM,nuoL,nuoK,nuoJ,nuoH,nuoA,cyoC,cyoB,cyoA,cyoD
+NADH to dimethyl sulfoxide electron transfer	nuoI,nuoG,nuoF,nuoE,nuoC,nuoB,nuoN,nuoM,nuoL,nuoK,nuoJ,nuoH,nuoA,dmsC,dmsB,dmsA
+NADH to fumarate electron transfer	nuoI,nuoG,nuoF,nuoE,nuoC,nuoB,nuoN,nuoM,nuoL,nuoK,nuoJ,nuoH,nuoA,frdD,frdC,frdB,frdA
+nitrate reduction VIII (dissimilatory)	nuoI,nuoG,nuoF,nuoE,nuoC,nuoB,nuoN,nuoM,nuoL,nuoK,nuoJ,nuoH,nuoA,narV,narZ,narY,narI,narH,narG
+NADH to trimethylamine N-oxide electron transfer	nuoI,nuoG,nuoF,nuoE,nuoC,nuoB,nuoN,nuoM,nuoL,nuoK,nuoJ,nuoH,nuoA,torA,torC
+NADH to cytochrome bd oxidase electron transfer I	nuoI,nuoG,nuoF,nuoE,nuoC,nuoB,nuoN,nuoM,nuoL,nuoK,nuoJ,nuoH,nuoA,ynhF,cydX,cydB,cydA
+trehalose biosynthesis I	otsA,otsB,phoA
+phenylacetate degradation I (aerobic)	paaK,paaB,paaC,paaA,paaE,paaG,paaZ,paaJ,paaF,paaH
+4-aminobenzoate biosynthesis I	pabA,pabB,pabC
+phosphopantothenate biosynthesis I	panB,ilvC,panE,panC,coaA
+superpathway of coenzyme A biosynthesis I (bacteria)	panB,panD,ilvC,panE,panC,coaA,dfp,coaD,coaE
+beta-alanine biosynthesis III	panD
+putrescine degradation I	patA,puuC,patD
+superpathway of pyridoxal 5'-phosphate biosynthesis and salvage	pdxK,pdxY,pdxI,epd,dxs,pdxB,serC,pdxA,pdxJ,pdxH
+pyridoxal 5'-phosphate salvage I	pdxK,pdxY,pdxI,pdxH
+sedoheptulose bisphosphate bypass	pfkA,fbaA
+glycolysis II (from fructose 6-phosphate)	pfkA,pfkB,yggF,ybhA,glpX,fbp,ybiV,hxpA,yidA,yigL,phoA,fbaB,fbaA,tpiA,gapA,pgk,gpmA,gpmM,eno,pykF,pykA,ppsA
+pyruvate fermentation to acetate IV	pflB,tdcE,grcA,eutD,pta,ackA
+pyruvate fermentation to ethanol I	pflB,tdcE,grcA,mhpF,adhE,eutE,adhP
+poly-beta-16-N-acetyl-D-glucosamine biosynthesis	pgaC,pgaD,pgaB,pgaA
+UDP-N-acetyl-D-glucosamine biosynthesis I	pgi,kduI,glmS,glmM,glmU
+GDP-mannose biosynthesis	pgi,kduI,manA,cpsG,cpsB
+colanic acid building blocks biosynthesis	pgi,kduI,pgm,galU,ugd,manA,cpsG,cpsB,gmd,fcl,galE
+UDP-alpha-D-glucose biosynthesis	pgm,galU
+glycogen biosynthesis I (from ADP-D-Glucose)	pgm,glgC,glgA,glgB
+cardiolipin biosynthesis I	pgsA,pgpC,pgpB,pgpA,clsB,clsA
+cardiolipin biosynthesis III	pgsA,pgpC,pgpB,pgpA,clsC
+methylphosphonate degradation I	phnI,phnM,phnJ,phnP,phnN
+(aminomethyl)phosphonate degradation	phnO,phnI,phnM,phnJ,phnP,phnN,apt,phoA,ppa
+adenosine nucleotides degradation II	phoA,ushA,umpG,umpH,aphA,add,pgeF,ppnP,xapA,deoD,xdhC,xdhB,xdhA
+arsenic detoxification VI (E. coli)	pitB,pitA,pstS,pstC,pstA,pstB,arsC,arsB
+pyruvate to cytochrome bo oxidase electron transfer	poxB,cyoC,cyoB,cyoA,cyoD
+pyruvate to cytochrome bd oxidase electron transfer	poxB,ynhF,cydX,cydB,cydA
+mixed acid fermentation	ppc,pykF,pykA,mdh,fumE,fumD,fumA,fumB,fumC,frdD,frdC,frdB,frdA,pflB,tdcE,grcA,gltA,acnB,icd,eutD,pta,ackA,adhE,eutE,adhP,ldhA,hycE,hycB,hycG,hycF,hycC,hycD,fdhF
+adenosine nucleotides degradation III	ppnN,amn
+adenine and adenosine salvage V	ppnP,pgeF,deoD,add,gsk
+adenine and adenosine salvage III	ppnP,pgeF,deoD,add,xapA,gpt,hpt
+xanthine and xanthosine salvage	ppnP,xapA,deoD,gpt
+superpathway of guanine and guanosine salvage	ppnP,xapA,deoD,gsk,hpt,gpt
+guanine and guanosine salvage I	ppnP,xapA,deoD,hpt,gpt
+L-proline biosynthesis I (from L-glutamate)	proB,proA,proC
+2-methylcitrate cycle I	prpE,acs,prpC,prpD,acnB,prpB
+PRPP biosynthesis	prs
+phosphatidylserine and phosphatidylethanolamine biosynthesis I	pssA,psd
+pseudouridine degradation	psuK,psuG
+adenosine ribonucleotides de novo biosynthesis	purA,purB,adk
+superpathway of adenosine nucleotides de novo biosynthesis II	purA,purB,adk,nrdF,nrdE,nrdB,nrdA,ndk,nrdD
+5-aminoimidazole ribonucleotide biosynthesis I	purF,purD,purN,purL,purM
+superpathway of 5-aminoimidazole ribonucleotide biosynthesis	purF,purD,purN,purT,purL,purM
+5-aminoimidazole ribonucleotide biosynthesis II	purF,purD,purT,purL,purM
+superpathway of purine nucleotides de novo biosynthesis II	purF,purD,purT,purL,purM,purK,purE,purC,purB,purH,purA,adk,nrdB,nrdA,nrdF,nrdE,ndk,nrdD,guaB,guaA,gmk
+inosine-5'-phosphate biosynthesis I	purK,purE,purC,purB,purH
+proline degradation	putA
+proline to cytochrome bo oxidase electron transfer	putA,cyoC,cyoB,cyoA,cyoD
+putrescine degradation II	puuA,puuB,puuC,puuD
+superpathway of 4-aminobutanoate degradation	puuE,gabT,gabD,puuC,sad
+4-aminobutanoate degradation I	puuE,puuC,sad
+UTP and CTP de novo biosynthesis	pyrH,adk,ndk,pyrG
+queuosine biosynthesis I (de novo)	queF,tgt,queA,queG
+ribose phosphorylation	rbsD,fucU,rbsK
+enterobacterial common antigen biosynthesis	rfe,rffM,rffT,wzxE,wzyE
+dTDP-L-rhamnose biosynthesis	rffH,rfbA,rfbB,rfbC,rfbD
+dTDP-N-acetylthomosamine biosynthesis	rffH,rfbA,rffG,rfbB,wecE,rffC
+superpathway of enterobacterial common antigen biosynthesis	rffH,rfbA,wecC,rfe,rffM,rffG,rfbB,wecE,rffC,rffT,wzxE,wzyE
+L-lyxose degradation	rhaA,lyxK,sgbU,sgbE,araD
+L-rhamnose degradation I	rhaM,rhaA,rhaB,rhaD
+flavin biosynthesis I (bacteria and plants)	ribB,ribA,ribD,yigB,ybjI,ribE,ribC,ribF
+adenine and adenosine salvage II	rihC,apt
+pyrimidine ribonucleosides salvage III	rihC,rihB,rihA,codA
+polycistronic tRNA processing II	rnc,pcnB,rnb,pnp,rph,rnpA,rnpB,rnt
+Superpathway of polycistronic tRNA processing (E. coli)	rne,rnc,rnpA,rnpB,rnb,pnp,rph,pcnB,rnt,rnd,rbn
+monocistronic tRNA processing I	rne,rnpA,rnpB
+Superpathway of monocistronic tRNA processing (E. coli)	rne,rnpA,rnpB,pnp,rnb,rph,rnt,rnd,rbn
+polycistronic tRNA processing I	rne,rnpA,rnpB,rph,rnt,rnd,rbn
+polycistronic tRNA processing III	rne,rnpA,rnpB,rph,rnt,rnd,rbn
+monocistronic leuX tRNA processing	rnpA,rnpB,pnp,rnb,rph,rnt,rnd,rbn
+polycistronic tRNA processing IV	rnpA,rnpB,rnb,pnp,rph,rnt,rnd,rbn
+pentose phosphate pathway (non-oxidative branch) I	rpe,rpiA,rpiB,tktB,tktA,talA,talB
+uracil degradation III	rutA,rutB,rutC,ydfG,rutE,rutD
+propanoyl CoA degradation I	scpA
+conversion of succinate to propanoate	scpA,scpB,scpC
+succinate to cytochrome bo oxidase electron transfer	sdhD,sdhC,sdhB,sdhA,cyoC,cyoB,cyoA,cyoD
+succinate to cytochrome bd oxidase electron transfer	sdhD,sdhC,sdhB,sdhA,ynhF,cydX,cydB,cydA
+L-selenocysteine biosynthesis I (bacteria)	selD,serS,selA
+L-serine biosynthesis	serA,ydiJ,serC,serB
+superpathway of L-serine and glycine biosynthesis I	serA,ydiJ,serC,serB,glyA
+superoxide radicals degradation	sodC,sodB,sodA,adeD,katG,katE
+putrescine biosynthesis I	speA,speB
+putrescine biosynthesis III	speC
+spermidine biosynthesis I	speD,speE
+superpathway of ornithine degradation	speF,puuA,puuB,puuC,puuD,patA,patD
+D-sorbitol degradation II	srlD
+two-component alkanesulfonate monooxygenase	ssuE,ssuD
+2-oxoglutarate decarboxylation to succinyl-CoA	sucA,lpd,sucB
+taurine degradation IV	tauD
+L-threonine degradation I	tdcB,ridA,pflB,grcA,tdcE,pta,ackA,tdcD
+L-serine degradation	tdcG,sdaA,tdcB,sdaB,ridA
+L-threonine degradation II	tdh,yiaY,kbl
+L-threonine degradation III (to methylglyoxal)	tdh,yiaY,tynA
+superpathway of thiamine diphosphate biosynthesis I	thiC,dxs,thiF,thiH,iscS,thiI,thiG,thiD,thiE,thiL
+4-amino-2-methyl-5-diphosphomethylpyrimidine biosynthesis I	thiC,thiD
+hydroxymethylpyrimidine salvage	thiD,pdxK
+thiamine diphosphate biosynthesis I (E. coli)	thiE,thiL
+thiamine diphosphate salvage II	thiM,thiD,pdxK,thiE,thiL
+thiamine diphosphate salvage V	thiM,thiE,thiL
+L-threonine biosynthesis	thrB,thrC
+pyrimidine deoxyribonucleotide phosphorylation	tmk,cmk,adk,ndk
+L-tryptophan degradation II (via pyruvate)	tnaA,ridA
+trehalose degradation VI (periplasmic)	treA
+trehalose degradation I (low osmolarity)	treC,glk
+trehalose degradation II (cytosolic)	treF,glk
+L-glutamate biosynthesis I	trpD,trpE,pabA,pabB,gltB,gltD
+L-tryptophan biosynthesis	trpD,trpE,trpC,trpA,trpB
+periplasmic disulfide bond reduction	trxA,dsbD
+thioredoxin pathway	trxB
+N6-L-threonylcarbamoyladenosine37-modified tRNA biosynthesis	tsaC,tsaD,tsaB,tsaE,tcdA
+phenylethylamine degradation I	tynA,feaB
+superpathway of phenylethylamine degradation	tynA,feaB,paaK,paaB,paaC,paaA,paaE,paaG,paaZ,paaJ,paaF,paaH
+L-tyrosine biosynthesis I	tyrA,pheA,aspC,tyrB
+L-phenylalanine biosynthesis I	tyrA,pheA,ilvE,aspC,tyrB
+ubiquinol-8 biosynthesis (early decarboxylation)	ubiA,ubiD,ubiI,ubiG,ubiH,ubiE,ubiF
+ubiquinol-8 biosynthesis (anaerobic)	ubiA,ubiD,yhbU,yhbV,ubiG,ubiE
+4-hydroxybenzoate biosynthesis II (bacteria)	ubiC
+superpathway of ubiquinol-8 biosynthesis (early decarboxylation)	ubiC,ispA,ispB,ubiA,ubiD,ubiI,ubiG,ubiH,ubiE,ubiF
+menaquinol-8 biosynthesis	ubiE
+UDP-alpha-D-glucuronate biosynthesis (from UDP-glucose)	ugd
+glycerophosphodiester degradation	ugpQ,glpQ,glpC,glpB,glpA,glpD
+beta-D-glucuronide and D-glucuronate degradation	uidA,uxaC
+superpathway of beta-D-glucuronosides degradation	uidA,uxaC,uxuB,uxuA,kdgK,eda
+L-ascorbate degradation I (bacterial anaerobic)	ulaA,ulaB,ulaC,ulaG,ulaD,ulaE,ulaF
+pyrimidine nucleobases salvage I	upp
+superpathway of pyrimidine nucleobases salvage	upp,pyrH,adk,ndk,pyrG
+superpathway of hexuronide and hexuronate degradation	uxaC,uidA,uxuB,uxuA,uxaB,uxaA,kdgK,eda
+D-galacturonate degradation I	uxaC,uxaB,uxaA,kdgK,eda
+D-fructuronate degradation	uxuB,uxuA,kdgK,eda
+Kdo transfer to lipid IVA (E. coli)	waaA
+lipid A-core biosynthesis (E. coli K-12)	waaC,waaF,waaP,waaQ,waaG,waaY,waaB,waaO,waaJ,waaU
+colanic acid (Escherichia coli K12) biosynthesis	wcaJ,wcaI,wcaF,wcaE,wcaC,wcaB,wcaA,wcaL,wcaK,wzxC,wcaD
+UDP-N-acetyl-alpha-D-mannosamine biosynthesis	wecB
+superpathway of UDP-N-acetyl-alpha-D-mannosaminouronate biosynthesis	wecB,wecC
+UDP-N-acetyl-alpha-D-mannosaminouronate biosynthesis	wecC
+D-xylose degradation I	xylA,xylB
+allantoin degradation to ureidoglycolate II (ammonia producing)	ybbW,allB,allC,allE
+allantoin degradation to glyoxylate III	ybbW,allB,allC,allE,allA
+allantoin degradation IV (anaerobic)	ybbW,allB,allC,allE,allD,fdrA,ybcF,carA,carB
+D-gulosides conversion to D-glucosides	ycjQ,ycjR,ycjS
+acetoacetate degradation (to acetyl CoA)	ydiF,atoD,atoA,atoB
+thiosulfate disproportionation IV (rhodanese)	ygaP,sseA,pspE,glpE
+N-acetylneuraminate and N-acetylmannosamine degradation I	yhcH,nanM,nanA,nanK,nanE
+superpathway of N-acetylglucosamine N-acetylmannosamine and N-acetylneuraminate degradation	yhcH,nanM,nanA,nanK,nanE,nagA,nagB
+L-ascorbate degradation II (bacterial aerobic)	yiaK,lyxK,sgbH,sgbU,sgbE
+sulfoquinovosyl diacylglycerides and sulfoquinovosyl glycerol degradation	yihQ
+sulfoquinovose degradation I	yihS,yihV,yihT,yihU
+glucose and glucose-1-phosphate degradation	yihX,ybiV,yidA,yigL,gcd,glk,pgm
+methylglyoxal degradation III	yqhD,yeaE,dkgA,dkgB,gpr,gldA
+guanosine nucleotides degradation III	yrfG,umpG,umpH,aphA,ppnP,xapA,deoD,guaD,xdhC,xdhB,xdhA
+pentose phosphate pathway (oxidative branch) I	zwf,pgl,gnd
+pentose phosphate pathway	zwf,pgl,gnd,rpiA,rpiB,rpe,tktB,tktA,talA,talB

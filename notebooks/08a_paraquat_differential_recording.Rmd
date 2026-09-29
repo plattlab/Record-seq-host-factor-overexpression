@@ -1,0 +1,99 @@
+---
+title: "Paraquat DESeq2 and edgeR contrasts"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+Reuses the original legacy recoRdseq preprocessing and pairwise DE loops. The host-factor gene is masked within its construct. Raw method outputs are exported before the historical exploratory filters. Figure 3 uses the intersection at adjusted P < 0.1 with matching signs, implemented in notebook 07. Compare reruns to reference exports before substituting them.
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## Packages
+
+```{r step-1}
+library(tidyverse)
+library(readxl)
+source("vendor/recoRdseq_legacy/recoRdseq.R")
+source("R/legacy_edger_compat.R")
+out_dir <- "results/paraquat/de"
+dir.create(out_dir, recursive=TRUE, showWarnings=FALSE)
+```
+
+## Original import and 5-percent gene filter
+
+```{r step-2}
+# here we remove the samples with mistakes in SENECA NGS library prep
+rec<-read.table("data/benchmark/outputs/countsMatrices/genomeCounts.txt", header = TRUE, sep='\t') %>%
+  dplyr::select(-c(outputs.alignments.genomeBams.pFS0453.MG1655.0.Paraquat.BR1_S26.bam,
+                   outputs.alignments.genomeBams.pFS0453.MG1655.1.Paraquat.BR1_S38.bam,
+                   outputs.alignments.genomeBams.pFS1113.MG1655.001.Paraquat.BR1_S50.bam,
+                   outputs.alignments.genomeBams.pFS1113.MG1655.10.Paraquat.BR1_S62.bam,
+                   outputs.alignments.genomeBams.pMC0198cyaA.MG1655.01.Paraquat.BR1_S74.bam,
+                   outputs.alignments.genomeBams.pMC0196hemN.MG1655.0.Paraquat.BR1_S86.bam,
+                   outputs.alignments.genomeBams.pMC0196hemN.MG1655.1.Paraquat.BR1_S98.bam,
+                   outputs.alignments.genomeBams.pMC198rfaD.MG1655.001.Paraquat.BR1_S110.bam))
+ #load design matrix
+recd<-as.data.frame(read_excel("data/benchmark/DesignMatrix.xlsx")) %>%
+  dplyr::filter(!(Sample %in% c("pFS0453.MG1655.0.Paraquat.BR1_S26",
+                                "pFS0453.MG1655.1.Paraquat.BR1_S38",
+                                "pFS1113.MG1655.001.Paraquat.BR1_S50",
+                                "pFS1113.MG1655.10.Paraquat.BR1_S62",
+                                "pMC0198cyaA.MG1655.01.Paraquat.BR1_S74",
+                                "pMC0196hemN.MG1655.0.Paraquat.BR1_S86",
+                                "pMC0196hemN.MG1655.1.Paraquat.BR1_S98",
+                                "pMC198rfaD.MG1655.001.Paraquat.BR1_S110")))
+
+for(i in 1:length(recd$Sample)){
+   colnames(rec)[which(grepl(paste0(".",recd$Sample[i],".bam"), colnames(rec)))]<-recd$Sample[i]
+}
+
+ #rename rfaD to hldD to be consistent with MG1655 annotations required for subset_by_gene function
+recd <- recd %>%
+  mutate(Gene = recode(Gene,
+                       "control453" = "cntrl.pFS453",
+                       "control1113" = "cntrl.pFS1113",
+                       "rfaD" = "hldD"))
+
+DEList<-recoRdseq.preprocess(rec, recd, removeLowestGenePercent = 5)
+rec_all<-DEList[[1]]
+recd_all<-DEList[[2]]
+```
+
+## Original pairwise models and exports
+
+```{r step-3}
+rec.DEG.list<-list()
+rec.er<-list()
+rec.de<-list()
+for(i in unique(recd_all$Gene)){
+  rec.DEG.list[[i]]<-list()
+  rec.er[[i]]<-list()
+  rec.de[[i]]<-list()
+  dt<-recd_all[which(recd_all$Gene==i), 1, drop=FALSE]
+  dt$Paraquat<-factor(dt$Paraquat)
+  de<-rec_all[,rownames(dt)]
+  if(i%in%rownames(de)){
+    de<-de[-which(rownames(de)==i),]
+  }
+  for(j in unique(dt$Paraquat)[-1]){
+    dt1<-dt[dt$Paraquat%in%c("0", j),, drop=F]
+    dt1$Paraquat<-factor(dt1$Paraquat)
+    de1<-de[,rownames(dt1)]
+    rec.de[[i]][[j]]<-recoRdseq.DE(de1,dt1,tool='DESeq2')
+    rec.er[[i]][[j]]<-recoRdseq.DE(de1,dt1,tool='edgeR')
+    write.csv(rec.de[[i]][[j]], file.path(out_dir, paste0("DESeq2_",i,".Paraquat.",j,"_vs_0.csv")))
+    write.csv(rec.er[[i]][[j]], file.path(out_dir, paste0("edgeR_",i,".Paraquat.",j,"_vs_0.csv")))
+  }
+}
+```
+
+## Software session
+
+```{r session}
+sessionInfo()
+```

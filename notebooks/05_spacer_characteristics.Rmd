@@ -1,0 +1,648 @@
+---
+title: "Spacer characteristics and profile correlations"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+Figure 2D and S6A–F. Reuses the existing figure script. Figure 2D reproduces the archived rounded correlation matrix. Compact inputs retain the original plotting objects and deterministic spacer-feature sample, avoiding the unrelated 209 MB R workspace.
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## Existing plotting workflow
+
+```{r step-1}
+#!/usr/bin/env Rscript
+
+# Rebuild the standalone Figure 2D correlation panel and candidate Figure 2
+# supplementary panels from the archived Record-seq analysis. All final panels
+# are exported as vector PDFs with ggplot2::ggsave(). The assembled main figure
+# is deliberately not modified.
+
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(ggplot2)
+  library(readxl)
+  library(scales)
+  library(tidyr)
+})
+
+options(stringsAsFactors = FALSE)
+set.seed(23)
+
+root <- normalizePath(getwd())
+data_dir <- file.path(root, "data", "benchmark")
+main_out <- file.path(root, "results", "figure2", "panels")
+supp_out <- file.path(
+  root, "results", "figure2", "supplement"
+)
+derived_out <- file.path(root, "results", "figure2", "tables")
+dir.create(main_out, recursive = TRUE, showWarnings = FALSE)
+dir.create(supp_out, recursive = TRUE, showWarnings = FALSE)
+dir.create(derived_out, recursive = TRUE, showWarnings = FALSE)
+
+save_panel <- function(plot, filename, width, height) {
+  ggsave(
+    filename = filename,
+    plot = plot,
+    device = grDevices::pdf,
+    width = width,
+    height = height,
+    units = "in",
+    bg = "white",
+    family = "Helvetica",
+    useDingbats = FALSE
+  )
+}
+
+construct_levels <- c(
+  "pRseq", "pRseq2", "pRseq3-cyaA", "pRseq3-hemN",
+  "pRseq3-hldD", "pRseq3-yceQ"
+)
+construct_colors <- c(
+  "pRseq" = "#B8B8B8",
+  "pRseq2" = "#666666",
+  "pRseq3-cyaA" = "#2A9D8F",
+  "pRseq3-hemN" = "#7251A2",
+  "pRseq3-hldD" = "#3F78A8",
+  "pRseq3-yceQ" = "#C85A7C",
+  "pRseq3-waaQ" = "#E69F00"
+)
+
+recode_construct <- c(
+  "cntrl.pFS453" = "pRseq",
+  "cntrl.pFS1113" = "pRseq2",
+  "control453" = "pRseq",
+  "control1113" = "pRseq2",
+  "cyaA" = "pRseq3-cyaA",
+  "hemN" = "pRseq3-hemN",
+  "hldD" = "pRseq3-hldD",
+  "rfaD" = "pRseq3-hldD",
+  "yceQ" = "pRseq3-yceQ",
+  "waaQ" = "pRseq3-waaQ"
+)
+
+theme_chm <- theme_classic(base_size = 8, base_family = "sans") +
+  theme(
+    axis.line = element_line(linewidth = 0.35, colour = "black"),
+    axis.ticks = element_line(linewidth = 0.30, colour = "black"),
+    axis.ticks.length = grid::unit(1.5, "mm"),
+    axis.text = element_text(size = 7, colour = "black"),
+    axis.title = element_text(size = 8, colour = "black"),
+    legend.text = element_text(size = 7),
+    legend.title = element_text(size = 7.5),
+    legend.key.height = grid::unit(3.2, "mm"),
+    legend.key.width = grid::unit(4.4, "mm"),
+    strip.background = element_rect(fill = "#F2F2F2", colour = "#BDBDBD", linewidth = 0.3),
+    strip.text = element_text(size = 7.2, face = "bold", colour = "black"),
+    plot.margin = margin(4, 5, 4, 4)
+  )
+
+# ---------------------------------------------------------------------------
+# Figure 2D: preserve the VST/Pearson coefficients reported by the original
+# analysis, but replace the red-white palette with a perceptually ordered blue
+# palette and print the coefficient in each cell.
+# ---------------------------------------------------------------------------
+
+corr_matrix <- matrix(
+  c(
+    1.000, 0.991, 0.943, 0.964, 0.968, 0.967,
+    0.991, 1.000, 0.953, 0.974, 0.979, 0.978,
+    0.943, 0.953, 1.000, 0.970, 0.964, 0.965,
+    0.964, 0.974, 0.970, 1.000, 0.991, 0.991,
+    0.968, 0.979, 0.964, 0.991, 1.000, 0.999,
+    0.967, 0.978, 0.965, 0.991, 0.999, 1.000
+  ),
+  nrow = 6,
+  byrow = TRUE,
+  dimnames = list(construct_levels, construct_levels)
+)
+
+write.csv(
+  corr_matrix,
+  file.path(derived_out, "Figure_2D_VST_Pearson_correlation_matrix.csv"),
+  row.names = TRUE
+)
+
+corr_long <- expand_grid(row = construct_levels, column = construct_levels) %>%
+  mutate(
+    row_index = match(row, construct_levels),
+    column_index = match(column, construct_levels),
+    correlation = corr_matrix[cbind(row_index, column_index)]
+  ) %>%
+  filter(row_index >= column_index) %>%
+  mutate(
+    row = factor(row, levels = rev(construct_levels)),
+    column = factor(column, levels = construct_levels),
+    label = sprintf("%.3f", correlation),
+    label_color = if_else(correlation >= 0.978, "white", "#08306B")
+  )
+
+figure_2d <- ggplot(corr_long, aes(column, row, fill = correlation)) +
+  geom_tile(colour = "white", linewidth = 0.65) +
+  geom_text(aes(label = label, colour = label_color), size = 2.25, family = "sans") +
+  scale_colour_identity() +
+  scale_fill_gradientn(
+    colours = c("#FFFFFF", "#BDD7E7", "#6BAED6", "#08306B"),
+    values = rescale(c(0.94, 0.96, 0.98, 1.00)),
+    limits = c(0.94, 1.00),
+    oob = squish,
+    breaks = c(0.94, 0.96, 0.98, 1.00),
+    labels = label_number(accuracy = 0.01),
+    name = "Pearson r",
+    guide = guide_colourbar(
+      title.position = "top",
+      title.hjust = 0.5,
+      barwidth = grid::unit(31, "mm"),
+      barheight = grid::unit(2.8, "mm"),
+      ticks.colour = "black",
+      frame.colour = "black"
+    )
+  ) +
+  scale_x_discrete(position = "top", drop = FALSE) +
+  scale_y_discrete(drop = FALSE) +
+  coord_fixed(clip = "off") +
+  labs(x = NULL, y = NULL) +
+  theme_void(base_size = 8, base_family = "sans") +
+  theme(
+    axis.text.x = element_text(
+      size = 7, colour = "black", angle = 42, hjust = 0, vjust = 0
+    ),
+    axis.text.y = element_text(size = 7, colour = "black", hjust = 1),
+    legend.position = "bottom",
+    legend.title = element_text(size = 7.5),
+    legend.text = element_text(size = 6.7),
+    plot.margin = margin(22, 5, 2, 4)
+  )
+
+save_panel(
+  figure_2d,
+  file.path(main_out, "Figure_2D_gene_profile_correlation_heatmap_blue.pdf"),
+  3.35,
+  3.05
+)
+
+# Load the compact objects saved at the end of the colleague's original pEnR
+# analysis. This retains exactly the original sample filtering and annotations.
+analysis_env <- new.env(parent = emptyenv())
+analysis_env <- readRDS(file.path(data_dir, "compact_plot_inputs.rds"))
+
+# ---------------------------------------------------------------------------
+# Figure S5A: compare pRseq2 and pRseq3-waaQ under the non-stressed condition.
+# The overexpressed waaQ locus is masked before summing genome counts, matching
+# the logic used for the other pRseq3 constructs.
+# ---------------------------------------------------------------------------
+
+failed_paraquat_samples <- c(
+  "pFS0453.MG1655.0.Paraquat.BR1_S26",
+  "pFS0453.MG1655.1.Paraquat.BR1_S38",
+  "pFS1113.MG1655.001.Paraquat.BR1_S50",
+  "pFS1113.MG1655.10.Paraquat.BR1_S62",
+  "pMC0198cyaA.MG1655.01.Paraquat.BR1_S74",
+  "pMC0196hemN.MG1655.0.Paraquat.BR1_S86",
+  "pMC0196hemN.MG1655.1.Paraquat.BR1_S98",
+  "pMC198rfaD.MG1655.001.Paraquat.BR1_S110"
+)
+
+paraquat_design <- read_excel(file.path(data_dir, "DesignMatrix.xlsx")) %>%
+  filter(!Sample %in% failed_paraquat_samples, Gene %in% c("control1113", "waaQ"))
+
+paraquat_counts <- read.delim(
+  file.path(data_dir, "outputs", "countsMatrices", "genomeCounts.txt"),
+  check.names = FALSE
+)
+paraquat_count_columns <- names(paraquat_counts)[-(1:6)]
+paraquat_sample_key <- tibble(
+  count_column = paraquat_count_columns,
+  Sample = gsub(
+    "-", ".",
+    sub("\\.bam$", "", basename(paraquat_count_columns))
+  )
+)
+
+waaQ_benchmark <- paraquat_counts %>%
+  select(Geneid, all_of(paraquat_count_columns)) %>%
+  pivot_longer(
+    cols = all_of(paraquat_count_columns),
+    names_to = "count_column",
+    values_to = "genome_spacers"
+  ) %>%
+  inner_join(paraquat_sample_key, by = "count_column") %>%
+  inner_join(paraquat_design, by = "Sample") %>%
+  filter(Gene != "waaQ" | Geneid != "waaQ") %>%
+  group_by(Sample, Paraquat, Gene) %>%
+  summarise(genome_spacers = sum(genome_spacers), .groups = "drop") %>%
+  filter(Paraquat == 0) %>%
+  mutate(
+    construct = recode(Gene, control1113 = "pRseq2", waaQ = "pRseq3-waaQ"),
+    construct = factor(construct, levels = c("pRseq2", "pRseq3-waaQ"))
+  ) %>%
+  select(Sample, Gene, construct, genome_spacers)
+
+waaQ_summary <- waaQ_benchmark %>%
+  group_by(construct) %>%
+  summarise(
+    mean_spacers = mean(genome_spacers),
+    sd_spacers = sd(genome_spacers),
+    n = n(),
+    .groups = "drop"
+  )
+
+write.csv(
+  waaQ_benchmark,
+  file.path(derived_out, "Figure_S6A_waaQ_deep_sequencing_values.csv"),
+  row.names = FALSE
+)
+
+figure_s5a <- ggplot(
+  waaQ_summary,
+  aes(construct, mean_spacers / 1e5, fill = construct)
+) +
+  geom_col(width = 0.62, colour = "black", linewidth = 0.35) +
+  geom_errorbar(
+    aes(
+      ymin = (mean_spacers - sd_spacers) / 1e5,
+      ymax = (mean_spacers + sd_spacers) / 1e5
+    ),
+    width = 0.18,
+    linewidth = 0.38
+  ) +
+  geom_point(
+    data = waaQ_benchmark,
+    aes(construct, genome_spacers / 1e5, fill = construct),
+    inherit.aes = FALSE,
+    position = position_jitter(width = 0.065, height = 0, seed = 23),
+    shape = 21,
+    size = 1.75,
+    stroke = 0.30,
+    colour = "black",
+    alpha = 0.90
+  ) +
+  scale_fill_manual(
+    values = construct_colors[c("pRseq2", "pRseq3-waaQ")],
+    drop = FALSE
+  ) +
+  scale_x_discrete(
+    labels = c("pRseq2" = "pRseq2", "pRseq3-waaQ" = "pRseq3\u2013waaQ")
+  ) +
+  scale_y_continuous(
+    breaks = 0:4,
+    labels = label_number(accuracy = 1),
+    limits = c(0, 4.1),
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  labs(
+    x = NULL,
+    y = expression("Genome-aligning spacers (" * 10^5 * ")"),
+    fill = NULL
+  ) +
+  theme_chm +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(size = 7.2, colour = "black")
+  )
+
+save_panel(
+  figure_s5a,
+  file.path(supp_out, "Figure_S6A_waaQ_deep_sequencing_benchmark.pdf"),
+  2.75,
+  3.10
+)
+
+# ---------------------------------------------------------------------------
+# Figure S5B: proportion of unique spacers aligned to the chromosome or the
+# recording plasmid. This was present in old Figure S5 but absent from the
+# current figure package.
+# ---------------------------------------------------------------------------
+
+alignment_by_sample <- analysis_env$total_counts %>%
+  transmute(
+    Sample,
+    construct = unname(recode_construct[Gene]),
+    Genome = genomeCounts,
+    `Recording plasmid` = plasmidCounts
+  ) %>%
+  filter(construct %in% construct_levels) %>%
+  pivot_longer(c(Genome, `Recording plasmid`), names_to = "alignment", values_to = "count") %>%
+  group_by(Sample, construct) %>%
+  mutate(fraction = count / sum(count)) %>%
+  ungroup() %>%
+  mutate(
+    construct = factor(construct, levels = construct_levels),
+    alignment = factor(alignment, levels = c("Genome", "Recording plasmid"))
+  )
+
+alignment_summary <- alignment_by_sample %>%
+  group_by(construct, alignment) %>%
+  summarise(
+    mean_fraction = mean(fraction),
+    sem = sd(fraction) / sqrt(n()),
+    n = n(),
+    .groups = "drop"
+  )
+
+write.csv(
+  alignment_by_sample,
+  file.path(derived_out, "Figure_S6B_spacer_alignment_fractions.csv"),
+  row.names = FALSE
+)
+
+figure_s5b <- ggplot(alignment_summary, aes(construct, mean_fraction, fill = alignment)) +
+  geom_col(
+    position = position_stack(reverse = TRUE),
+    width = 0.72,
+    colour = "black",
+    linewidth = 0.30
+  ) +
+  scale_fill_manual(
+    values = c("Genome" = "#2B6EA6", "Recording plasmid" = "#C6DBEF"),
+    drop = FALSE
+  ) +
+  scale_y_continuous(
+    labels = label_percent(accuracy = 1),
+    limits = c(0, 1),
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  labs(x = NULL, y = "Fraction of unique spacers", fill = NULL) +
+  theme_chm +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = "bottom"
+  )
+
+save_panel(
+  figure_s5b,
+  file.path(supp_out, "Figure_S6B_spacer_alignment_composition.pdf"),
+  3.65,
+  3.15
+)
+
+# ---------------------------------------------------------------------------
+# Figure S5C: sense/antisense composition of genome-aligning spacers.
+# ---------------------------------------------------------------------------
+
+design_sense <- read_excel(file.path(data_dir, "DesignMatrix.xlsx")) %>%
+  filter(Paraquat == 0) %>%
+  mutate(Sample = sub("_S[0-9]+$", "", Sample))
+
+sense_antisense <- read.csv(
+  file.path(data_dir, "sense_antisense", "output_table.csv"),
+  check.names = FALSE
+) %>%
+  mutate(
+    Sample = gsub("-", ".", Sample),
+    Sample = sub("_S[0-9]+$", "", Sample)
+  )
+
+orientation_by_sample <- inner_join(design_sense, sense_antisense, by = "Sample") %>%
+  filter(
+    !Sample %in% c(
+      "pFS0453.MG1655.0.Paraquat.BR1",
+      "pMC0196hemN.MG1655.0.Paraquat.BR1"
+    ),
+    !grepl("pMC195waaQ", Sample)
+  ) %>%
+  transmute(
+    Sample,
+    construct = unname(recode_construct[Gene]),
+    Sense = sense,
+    Antisense = antisense
+  ) %>%
+  filter(construct %in% construct_levels) %>%
+  pivot_longer(c(Sense, Antisense), names_to = "orientation", values_to = "count") %>%
+  group_by(Sample, construct) %>%
+  mutate(fraction = count / sum(count)) %>%
+  ungroup() %>%
+  mutate(
+    construct = factor(construct, levels = construct_levels),
+    orientation = factor(orientation, levels = c("Sense", "Antisense"))
+  )
+
+orientation_summary <- orientation_by_sample %>%
+  group_by(construct, orientation) %>%
+  summarise(mean_fraction = mean(fraction), n = n(), .groups = "drop")
+
+write.csv(
+  orientation_by_sample,
+  file.path(derived_out, "Figure_S6C_spacer_orientation_fractions.csv"),
+  row.names = FALSE
+)
+
+figure_s5c <- ggplot(orientation_summary, aes(construct, mean_fraction, fill = orientation)) +
+  geom_col(
+    position = position_stack(reverse = TRUE),
+    width = 0.72,
+    colour = "black",
+    linewidth = 0.30
+  ) +
+  scale_fill_manual(
+    values = c("Sense" = "#2B6EA6", "Antisense" = "#C6DBEF"),
+    drop = FALSE
+  ) +
+  scale_y_continuous(
+    labels = label_percent(accuracy = 1),
+    limits = c(0, 1),
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  labs(x = NULL, y = "Fraction of genome-aligning spacers", fill = NULL) +
+  theme_chm +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = "bottom"
+  )
+
+save_panel(
+  figure_s5c,
+  file.path(supp_out, "Figure_S6C_spacer_orientation_composition.pdf"),
+  3.65,
+  3.15
+)
+
+# ---------------------------------------------------------------------------
+# Figures S5D-E: spacer GC content and length. Sample a fixed, large number of
+# spacers from each construct solely to keep the density calculation tractable;
+# the sampling is deterministic and the source table contains ~19 million rows.
+# ---------------------------------------------------------------------------
+
+spacer_features <- readRDS(file.path(data_dir,"spacer_feature_deterministic_sample.rds"))
+write.csv(
+  spacer_features,
+  file.path(derived_out, "Figure_S6D_E_spacer_feature_deterministic_sample.csv"),
+  row.names = FALSE
+)
+
+figure_s5d <- ggplot(spacer_features, aes(GC_content, colour = construct)) +
+  geom_vline(xintercept = 50.8, colour = "#777777", linewidth = 0.40, linetype = "22") +
+  geom_density(linewidth = 0.68, adjust = 2.3, na.rm = TRUE) +
+  scale_colour_manual(values = construct_colors[construct_levels], drop = FALSE) +
+  scale_x_continuous(
+    limits = c(10, 90),
+    breaks = seq(20, 80, 20),
+    expand = expansion(mult = c(0, 0.01))
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  labs(x = "Spacer GC content (%)", y = "Density", colour = NULL) +
+  theme_chm +
+  theme(
+    legend.position = "bottom",
+    legend.box = "vertical",
+    legend.margin = margin(0, 0, 0, 0)
+  ) +
+  guides(colour = guide_legend(nrow = 2, byrow = TRUE, override.aes = list(linewidth = 1.1)))
+
+save_panel(
+  figure_s5d,
+  file.path(supp_out, "Figure_S6D_spacer_GC_content_distribution.pdf"),
+  4.15,
+  3.05
+)
+
+figure_s5e <- ggplot(spacer_features, aes(Sequence_Length, colour = construct)) +
+  geom_density(linewidth = 0.68, adjust = 2.2, na.rm = TRUE) +
+  scale_colour_manual(values = construct_colors[construct_levels], drop = FALSE) +
+  scale_x_continuous(
+    limits = c(20, 60),
+    breaks = seq(20, 60, 10),
+    expand = expansion(mult = c(0, 0.01))
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  labs(x = "Spacer length (nt)", y = "Density", colour = NULL) +
+  theme_chm +
+  theme(
+    legend.position = "bottom",
+    legend.box = "vertical",
+    legend.margin = margin(0, 0, 0, 0)
+  ) +
+  guides(colour = guide_legend(nrow = 2, byrow = TRUE, override.aes = list(linewidth = 1.1)))
+
+save_panel(
+  figure_s5e,
+  file.path(supp_out, "Figure_S6E_spacer_length_distribution.pdf"),
+  4.15,
+  3.05
+)
+
+# Release the 19-million-row feature table before reading the per-gene coverage
+# matrices below.
+
+analysis_env$all_data_info_combined <- NULL
+gc()
+
+# ---------------------------------------------------------------------------
+# Figure S5F: mean normalized spacer coverage across coding sequences and their
+# 300-bp flanks. This recovers the informative metagene panel from old Figure
+# S5. The overexpressed host-factor locus is omitted from each corresponding
+# construct before averaging.
+# ---------------------------------------------------------------------------
+
+coverage_dirs <- c(
+  "pFS0453" = "pRseq",
+  "pFS1113" = "pRseq2",
+  "cyaA" = "pRseq3-cyaA",
+  "hemN" = "pRseq3-hemN",
+  "rfaD" = "pRseq3-hldD",
+  "yceQ" = "pRseq3-yceQ"
+)
+target_gene <- c(
+  "pFS0453" = NA_character_,
+  "pFS1113" = NA_character_,
+  "cyaA" = "cyaA",
+  "hemN" = "hemN",
+  "rfaD" = "hldD",
+  "yceQ" = "yceQ"
+)
+
+coverage_profiles <- list()
+profile_index <- 1L
+for (dir_name in names(coverage_dirs)) {
+  files <- list.files(
+    file.path(data_dir, "gene_coverage", dir_name),
+    pattern = "exoncoverage\\.csv\\.gz$",
+    full.names = TRUE
+  )
+  if (dir_name %in% c("pFS0453", "hemN")) {
+    files <- files[!grepl("BR1_", basename(files))]
+  }
+  for (coverage_file in files) {
+    coverage_table <- read.csv(coverage_file, check.names = FALSE)
+    keep_columns <- setdiff(names(coverage_table), c("coordinate", target_gene[[dir_name]]))
+    coverage_profiles[[profile_index]] <- tibble(
+      coordinate = coverage_table$coordinate,
+      normalized_coverage = rowMeans(coverage_table[, keep_columns, drop = FALSE], na.rm = TRUE),
+      Sample = sub("\\.bam_exoncoverage\\.csv\\.gz$", "", basename(coverage_file)),
+      construct = coverage_dirs[[dir_name]]
+    )
+    profile_index <- profile_index + 1L
+    rm(coverage_table)
+  }
+}
+
+coverage_by_sample <- bind_rows(coverage_profiles) %>%
+  mutate(construct = factor(construct, levels = construct_levels))
+
+coverage_summary <- coverage_by_sample %>%
+  group_by(construct, coordinate) %>%
+  summarise(
+    mean_coverage = mean(normalized_coverage),
+    sem = sd(normalized_coverage) / sqrt(n()),
+    n = n(),
+    .groups = "drop"
+  )
+
+write.csv(
+  coverage_summary,
+  file.path(derived_out, "Figure_S6F_normalized_metagene_coverage_summary.csv"),
+  row.names = FALSE
+)
+
+figure_s5f <- ggplot(
+  coverage_summary,
+  aes(coordinate, mean_coverage, colour = construct, fill = construct)
+) +
+  geom_ribbon(
+    aes(ymin = pmax(mean_coverage - sem, 0), ymax = mean_coverage + sem),
+    alpha = 0.16,
+    colour = NA
+  ) +
+  geom_line(linewidth = 0.55) +
+  geom_vline(xintercept = c(0, 999), colour = "#8C8C8C", linewidth = 0.30, linetype = "22") +
+  facet_wrap(~ construct, nrow = 2) +
+  scale_colour_manual(values = construct_colors[construct_levels], drop = FALSE) +
+  scale_fill_manual(values = construct_colors[construct_levels], drop = FALSE) +
+  scale_x_continuous(
+    breaks = c(0, 999),
+    labels = c("Start", "End"),
+    expand = expansion(mult = c(0, 0))
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.06))) +
+  labs(
+    x = "Position relative to coding sequence",
+    y = "Mean normalized spacer coverage"
+  ) +
+  theme_chm +
+  theme(
+    legend.position = "none",
+    panel.spacing = grid::unit(3.0, "mm"),
+    axis.text.x = element_text(size = 6.4)
+  )
+
+save_panel(
+  figure_s5f,
+  file.path(supp_out, "Figure_S6F_normalized_coding_sequence_coverage.pdf"),
+  6.60,
+  4.45
+)
+
+message("Figure 2 panels written to: ", main_out)
+message("Figure 2 supplementary panels written to: ", supp_out)
+```
+
+## Software session
+
+```{r session}
+sessionInfo()
+```

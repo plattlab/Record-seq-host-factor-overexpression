@@ -1,0 +1,101 @@
+"check","observed","expected","pass"
+"in_vivo_1 pRec3_cyaA calibrated DEGs",562,562,TRUE
+"in_vivo_1 pRec3_yceQ calibrated DEGs",442,442,TRUE
+"in_vivo_2 pRec3_cyaA calibrated DEGs",760,760,TRUE
+"in_vivo_2 pRec3_yceQ calibrated DEGs",680,680,TRUE
+"in_vivo_1 pRec3_cyaA calibrated gene-set differences",0,0,TRUE
+"in_vivo_1 pRec3_cyaA maximum residual effect difference",0,0,TRUE
+"in_vivo_1 pRec3_yceQ calibrated gene-set differences",0,0,TRUE
+"in_vivo_1 pRec3_yceQ maximum residual effect difference",0,0,TRUE
+"in_vivo_2 pRec3_cyaA calibrated gene-set differences",0,0,TRUE
+"in_vivo_2 pRec3_cyaA maximum residual effect difference",0,0,TRUE
+"in_vivo_2 pRec3_yceQ calibrated gene-set differences",0,0,TRUE
+"in_vivo_2 pRec3_yceQ maximum residual effect difference",0,0,TRUE
+"zinc genes",4261,4261,TRUE
+"zinc max difference log2FoldChange",5.16144664508555e-08,0,TRUE
+"zinc max difference pvalue",4.57966997657877e-14,0,TRUE
+"zinc max difference padj",7.93809462606987e-14,0,TRUE
+"zinc Figure 5B hit membership differences",0,0,TRUE
+"DESeq2_cntrl.pFS1113.Paraquat.0.01_vs_0.csv number of matched genes",4057,4057,TRUE
+"DESeq2_cntrl.pFS1113.Paraquat.0.01_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_cntrl.pFS1113.Paraquat.0.1_vs_0.csv number of matched genes",4057,4057,TRUE
+"DESeq2_cntrl.pFS1113.Paraquat.0.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_cntrl.pFS1113.Paraquat.1_vs_0.csv number of matched genes",4057,4057,TRUE
+"DESeq2_cntrl.pFS1113.Paraquat.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_cntrl.pFS1113.Paraquat.10_vs_0.csv number of matched genes",4057,4057,TRUE
+"DESeq2_cntrl.pFS1113.Paraquat.10_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_cyaA.Paraquat.0.01_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_cyaA.Paraquat.0.01_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_cyaA.Paraquat.0.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_cyaA.Paraquat.0.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_cyaA.Paraquat.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_cyaA.Paraquat.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_cyaA.Paraquat.10_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_cyaA.Paraquat.10_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_hemN.Paraquat.0.01_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_hemN.Paraquat.0.01_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_hemN.Paraquat.0.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_hemN.Paraquat.0.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_hemN.Paraquat.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_hemN.Paraquat.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_hemN.Paraquat.10_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_hemN.Paraquat.10_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_hldD.Paraquat.0.01_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_hldD.Paraquat.0.01_vs_0.csv padj<0.1 membership differences",17,0,FALSE
+"DESeq2_hldD.Paraquat.0.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_hldD.Paraquat.0.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_hldD.Paraquat.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_hldD.Paraquat.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_hldD.Paraquat.10_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_hldD.Paraquat.10_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_yceQ.Paraquat.0.01_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_yceQ.Paraquat.0.01_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_yceQ.Paraquat.0.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_yceQ.Paraquat.0.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_yceQ.Paraquat.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_yceQ.Paraquat.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"DESeq2_yceQ.Paraquat.10_vs_0.csv number of matched genes",4056,4056,TRUE
+"DESeq2_yceQ.Paraquat.10_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_cntrl.pFS1113.Paraquat.0.01_vs_0.csv number of matched genes",4057,4057,TRUE
+"edgeR_cntrl.pFS1113.Paraquat.0.01_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_cntrl.pFS1113.Paraquat.0.1_vs_0.csv number of matched genes",4057,4057,TRUE
+"edgeR_cntrl.pFS1113.Paraquat.0.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_cntrl.pFS1113.Paraquat.1_vs_0.csv number of matched genes",4057,4057,TRUE
+"edgeR_cntrl.pFS1113.Paraquat.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_cntrl.pFS1113.Paraquat.10_vs_0.csv number of matched genes",4057,4057,TRUE
+"edgeR_cntrl.pFS1113.Paraquat.10_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_cyaA.Paraquat.0.01_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_cyaA.Paraquat.0.01_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_cyaA.Paraquat.0.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_cyaA.Paraquat.0.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_cyaA.Paraquat.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_cyaA.Paraquat.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_cyaA.Paraquat.10_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_cyaA.Paraquat.10_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_hemN.Paraquat.0.01_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_hemN.Paraquat.0.01_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_hemN.Paraquat.0.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_hemN.Paraquat.0.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_hemN.Paraquat.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_hemN.Paraquat.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_hemN.Paraquat.10_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_hemN.Paraquat.10_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_hldD.Paraquat.0.01_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_hldD.Paraquat.0.01_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_hldD.Paraquat.0.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_hldD.Paraquat.0.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_hldD.Paraquat.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_hldD.Paraquat.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_hldD.Paraquat.10_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_hldD.Paraquat.10_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_yceQ.Paraquat.0.01_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_yceQ.Paraquat.0.01_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_yceQ.Paraquat.0.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_yceQ.Paraquat.0.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_yceQ.Paraquat.1_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_yceQ.Paraquat.1_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"edgeR_yceQ.Paraquat.10_vs_0.csv number of matched genes",4056,4056,TRUE
+"edgeR_yceQ.Paraquat.10_vs_0.csv padj<0.1 membership differences",0,0,TRUE
+"Figure 2D rounded correlation differences",0,0,TRUE
+"in_vivo_1 retained libraries",80,80,TRUE
+"in_vivo_2 retained libraries",90,90,TRUE

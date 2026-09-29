@@ -1,0 +1,162 @@
+---
+title: "Recording output and gene count distributions"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+Figure 2B/C. Data preparation is extracted from pEnR.Rmd. Only the export code is consolidated. Failed library preparations and original recoRdseq preprocessing are unchanged.
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## Packages and directories
+
+```{r step-1}
+library(tidyverse)
+library(readxl)
+source("vendor/recoRdseq_legacy/recoRdseq.R")
+dir.create("results/figure2/panels",recursive=TRUE,showWarnings=FALSE)
+dir.create("results/figure2/tables",recursive=TRUE,showWarnings=FALSE)
+```
+
+## Count import and original aggregation
+
+```{r step-2}
+# here we remove the samples with mistakes in SENECA NGS library prep
+rec<-read.table("data/benchmark/outputs/countsMatrices/genomeCounts.txt", header = TRUE, sep='\t') %>%
+  dplyr::select(-c(outputs.alignments.genomeBams.pFS0453.MG1655.0.Paraquat.BR1_S26.bam,
+                   outputs.alignments.genomeBams.pFS0453.MG1655.1.Paraquat.BR1_S38.bam,
+                   outputs.alignments.genomeBams.pFS1113.MG1655.001.Paraquat.BR1_S50.bam,
+                   outputs.alignments.genomeBams.pFS1113.MG1655.10.Paraquat.BR1_S62.bam,
+                   outputs.alignments.genomeBams.pMC0198cyaA.MG1655.01.Paraquat.BR1_S74.bam,
+                   outputs.alignments.genomeBams.pMC0196hemN.MG1655.0.Paraquat.BR1_S86.bam,
+                   outputs.alignments.genomeBams.pMC0196hemN.MG1655.1.Paraquat.BR1_S98.bam,
+                   outputs.alignments.genomeBams.pMC198rfaD.MG1655.001.Paraquat.BR1_S110.bam)) %>%
+  dplyr::select(-contains("pMC195waaQ"))
+
+ #load design matrix
+recd<-as.data.frame(read_excel("data/benchmark/DesignMatrix.xlsx")) %>%
+  dplyr::filter(!(Sample %in% c("pFS0453.MG1655.0.Paraquat.BR1_S26",
+                                "pFS0453.MG1655.1.Paraquat.BR1_S38",
+                                "pFS1113.MG1655.001.Paraquat.BR1_S50",
+                                "pFS1113.MG1655.10.Paraquat.BR1_S62",
+                                "pMC0198cyaA.MG1655.01.Paraquat.BR1_S74",
+                                "pMC0196hemN.MG1655.0.Paraquat.BR1_S86",
+                                "pMC0196hemN.MG1655.1.Paraquat.BR1_S98",
+                                "pMC198rfaD.MG1655.001.Paraquat.BR1_S110"))) %>%
+  dplyr::filter(!grepl("pMC195waaQ", Sample))
+
+for(i in 1:length(recd$Sample)){
+   colnames(rec)[which(grepl(paste0(".",recd$Sample[i],".bam"), colnames(rec)))]<-recd$Sample[i]
+}
+
+
+recd <- recd %>%
+  mutate(Gene = recode(Gene,
+                       "control453" = "cntrl.pFS453",
+                       "control1113" = "cntrl.pFS1113",
+                       "rfaD" = "hldD")) %>%
+  dplyr::filter(Paraquat==0)
+recd$Paraquat <- NULL
+
+DEList<-recoRdseq.preprocess(rec, recd)
+rec1<-DEList[[1]]
+rec1d<-DEList[[2]]
+
+#rename rfaD to hldD to be consistent with MG1655 annotations required for subset_by_gene function
+rec<- rec %>%
+          dplyr::select(Geneid, Chr, Start, End, Strand, Length, one_of(recd$Sample))
+
+total_counts <- read.table("data/benchmark/outputs/countsMatrices/totalCounts.txt", header = TRUE, sep='\t')
+total_counts$sampleName <- gsub("-", ".", total_counts$sampleName)
+total_counts <- total_counts%>%
+  dplyr::filter(!(sampleName %in% c("pFS0453.MG1655.0.Paraquat.BR1_S26",
+                                "pFS0453.MG1655.1.Paraquat.BR1_S38",
+                                "pFS1113.MG1655.001.Paraquat.BR1_S50",
+                                "pFS1113.MG1655.10.Paraquat.BR1_S62",
+                                "pMC0198cyaA.MG1655.01.Paraquat.BR1_S74",
+                                "pMC0196hemN.MG1655.0.Paraquat.BR1_S86",
+                                "pMC0196hemN.MG1655.1.Paraquat.BR1_S98",
+                                "pMC198rfaD.MG1655.001.Paraquat.BR1_S110")))
+
+match_index <- match(total_counts$sampleName, recd$Sample)
+total_counts$Gene <- recd$Gene[match_index]
+total_counts <- drop_na(total_counts)
+total_counts<- total_counts%>%
+  dplyr::rename("Sample"=sampleName)
+
+# Reshape the data frame to a long format
+total_counts_long <- total_counts %>%
+  dplyr::select(Gene,genomeCounts, plasmidCounts) %>%
+  tidyr::gather(key = "variable", value = "value", -c(Gene))
+
+# Order the data frame
+gene_order <- c("cntrl.pFS453" , "cntrl.pFS1113", "cyaA", "hemN", "hldD", "yceQ")  # replace this with the actual order you want
+total_counts_long$Gene <- factor(total_counts_long$Gene, levels = gene_order)
+
+recd$Paraquat<-NULL
+
+rec_long <- rec %>%
+  pivot_longer(cols = starts_with("p"), names_to = "Sample", values_to = "Count")
+
+# Merge rec_long and recd
+merged_data <- merge(rec_long, recd, by = "Sample") %>%
+  dplyr::select(Sample, Geneid, Count, Gene) %>%
+  dplyr::rename("Plasmid"=Gene)
+
+merged_data$Sample <- as.factor(merged_data$Sample)
+merged_data$Geneid <- as.factor(merged_data$Geneid)
+merged_data$Plasmid <- as.factor(merged_data$Plasmid)
+merged_data$Count <- as.numeric(as.character(merged_data$Count))
+
+merged_data_mean <-  merged_data %>%
+  dplyr::select(-Sample) %>%
+  dplyr::group_by(Plasmid, Geneid) %>%
+  dplyr::summarise(Mean_count=mean(Count))
+
+merged_data_mean <- as.data.frame(merged_data_mean)
+
+merged_data_wide <- merged_data_mean %>%
+  pivot_wider(names_from = Plasmid, values_from = Mean_count)
+```
+
+## Panel exports
+
+```{r step-3}
+construct_palette <- c("cntrl.pFS453"="#B8B8B8", "cntrl.pFS1113"="#7F7F7F", cyaA="#007B6C", hemN="#5F459B", hldD="#3375BA", yceQ="#C21E5C")
+p_b <- ggplot(total_counts, aes(Gene, genomeCounts, fill=Gene)) +
+  stat_summary(fun=mean, geom="col") + geom_point(size=1) +
+  scale_fill_manual(values=construct_palette) + theme_classic() +
+  theme(axis.text.x=element_text(angle=45,hjust=1),legend.position="none") +
+  labs(x=NULL,y="Genome-aligning spacers")
+ggsave("results/figure2/panels/Figure_2B.pdf",p_b,width=4,height=3)
+merged_data_mean$Mean_count <- round(merged_data_mean$Mean_count, digits=0)
+merged_data_mean$Log10_count <- log10(merged_data_mean$Mean_count+1)
+p_c <- ggplot(merged_data_mean,aes(Log10_count,colour=Plasmid)) +
+  geom_density() + scale_colour_manual(values=construct_palette) + theme_classic() +
+  labs(x="log10(mean gene-aligning spacers + 1)",y="Density")
+ggsave("results/figure2/panels/Figure_2C.pdf",p_c,width=5,height=3)
+write.csv(total_counts,"results/figure2/tables/Figure_2B_values.csv",row.names=FALSE)
+write.csv(merged_data_mean,"results/figure2/tables/Figure_2C_values.csv",row.names=FALSE)
+```
+
+## Software session
+
+## Recompute the Figure 2D correlation matrix
+
+This is the VST and construct-mean calculation from `pEnR.Rmd`, expressed without the obsolete `unnest()` call. Notebook 05 retains the rounded figure-source matrix for direct comparison.
+
+```{r correlation-recompute}
+rec1tf <- recoRdseq.transform(rec1,rec1d,transformation="vst")
+mean_vst <- sapply(unique(as.character(rec1d$Gene)),function(g)rowMeans(rec1tf[,rownames(rec1d)[rec1d$Gene==g],drop=FALSE]))
+cor_vst <- cor(mean_vst,method="pearson")
+write.csv(cor_vst,"results/figure2/tables/Figure_2D_recomputed_VST_correlations.csv")
+```
+
+```{r session}
+sessionInfo()
+```

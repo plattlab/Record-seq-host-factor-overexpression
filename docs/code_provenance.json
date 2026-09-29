@@ -1,0 +1,98 @@
+[
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/archive/final_version_cleanup_2026-07-20/reanalysis_and_working_files/Figure1_reanalysis/figure1_reanalysis.R",
+    "sha256": "4105362b4000eb8a0551a1f09c3a904d9a7c033d1d43290cb040c9afb34e3290"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/CRISPRi_data_analysis/CRISPRi_Data_Analysis_For_Publication/QC_confounders.Rmd",
+    "sha256": "ca7715fe2e3dbf7722d186771c7f5bbeb5bc8612b90a8a189711b30b1387efd7"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/Record-seq data analysis/qSENECA calibration/qSENECA_calibration.Rmd",
+    "sha256": "c15ad3d82a549986cca438541bb5a84cc57e3fa936fd1832afa9ba6fba50807e"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/Record-seq data analysis/Paraquat_benchmarking/pEnR.Rmd",
+    "sha256": "081a215eff3761faa1eefb189ee2da3dd0d41dfdd75485973730d6c635f63fd3"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/Record-seq data analysis/Paraquat_benchmarking/pEnR.Rmd",
+    "sha256": "081a215eff3761faa1eefb189ee2da3dd0d41dfdd75485973730d6c635f63fd3"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/analysis/figure2_panels/generate_figure2_panels.R",
+    "sha256": "20c6be431161f6c24c368dcc54dfb1c3da9cc3c870a98d45fb6d6c2835a660d1"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/analysis/figure2_panels/generate_figure2_reporter_supplement.R",
+    "sha256": "a9ec89ae0a23167dacce2e3f2d5381a7d30f01f8893fc975f8c5e4336ee6cfa8"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/analysis/figure3_panels/generate_figure3_panels.R",
+    "sha256": "edbbb3ca26717c215c3ec97dbf7665d1ddf1a1fffb5de40ec506de49201c3db0"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/masha_manuscript_de_novo/chow_starch_spf_monocolonized_analysis/construct_specific_redo/run_construct_specific_recordseq_de.R",
+    "sha256": "6b6a3e26f6f8a0e10bd2d548702497392dffdcf3ff11537f3d1a1f7ec4031096"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/masha_manuscript_de_novo/chow_starch_spf_monocolonized_analysis/construct_specific_redo/run_construct_specific_chow_starch.R",
+    "sha256": "f6c42ad1b88ab060eccf7cd1b58314c0199f202092508fd851fa4f5b708667ae"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/masha_manuscript_de_novo/chow_starch_spf_monocolonized_analysis/construct_specific_redo/add_monocolonized_comparison.R",
+    "sha256": "6568ee20a868410f31f5cc4cd45cced1d654a086b45ced60140572959101a004"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/analysis/figure4_panels/generate_figure4_panels.R",
+    "sha256": "26b9db98e52d93e26b2feebd1769dbd250b8333e02b68f9addf19d401045e3f8"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/Record-seq data analysis/Paraquat_benchmarking/pEnR.Rmd",
+    "sha256": "081a215eff3761faa1eefb189ee2da3dd0d41dfdd75485973730d6c635f63fd3"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/Record-seq data analysis/Paraquat_benchmarking/Paraquat_Benchmarking_TT.Rmd",
+    "sha256": "7a8c158e1d321095dd711e0325845e8b188852a1837932e5efa6d20ba54d0814"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/Record-seq data analysis/Paraquat_benchmarking/Paraquat_classification_MC_TT.Rmd",
+    "sha256": "02c77ea744fa26713225affe446a309fffd1e9c1ff6d341feb40d44b3480cded"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/masha_manuscript_de_novo/zinc/zinc_recordseq_analysis.Rmd",
+    "sha256": "5b50030f8bc7b46bab98b67ef0f8a36d282bc148ba954d788df7d891d899efe6"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/masha_manuscript_de_novo/zinc/fgsea.R",
+    "sha256": "a362ad765af1c46a625408ac11b0cb00ac9e62de90ab549e859b231d2a1fd5b0"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/final_version/Current_figures/Supplementary_figures_related_to_Figure_5/analysis/generate_figure_s10a_in_vivo_umap_only.R",
+    "sha256": "201d4c05d35718456e4f5d9231ab3a27b05b4058b9ace4f3f1af9302a5fc7b53"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/final_version/Current_figures/Supplementary_figures_related_to_Figure_5/analysis/generate_figure5_supplement.R",
+    "sha256": "2e176ba76745ede4d3d5a453d4ce10a3737b2e564237d029bee0f8a318701b4a"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/CRISPRi_data_analysis/CRISPRi_Data_Analysis_For_Publication/20250524_CRISPRi_screen_final.Rmd",
+    "sha256": "c4bb36aeb85734c2d864e8d5ac10fedd8e891bc2dece0c0ca2bf0b8205624bbb"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/Record-seq data analysis/qSENECA calibration/qSENECA_calibration.Rmd",
+    "sha256": "c15ad3d82a549986cca438541bb5a84cc57e3fa936fd1832afa9ba6fba50807e"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/masha_manuscript_de_novo/zinc/fgsea_plotting.R",
+    "sha256": "0fd0e01a3feb2e8331045ba422404c53df15247747736436cd5fd042f0853011"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/masha_manuscript_de_novo/paraquat_plotting.R",
+    "sha256": "2cbd494ffae2d8ecda4da80c397a53a2c6c03344b6f4acfd3b154d7055706960"
+  },
+  {
+    "source": "/Users/ttanna/Platt Lab Dropbox/Tanmay Tanna/Mac/Desktop/projects/masha_manuscript_consolidated/data/masha_manuscript_de_novo/zinc/.Rhistory",
+    "sha256": "89ab3e9d241d36c68bf0bef5f06818a814e98958b6053c6693f53efdc4128aca"
+  }
+]

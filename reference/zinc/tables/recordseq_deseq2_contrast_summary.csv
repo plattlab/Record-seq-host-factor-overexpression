@@ -1,0 +1,601 @@
+mode,treatment,timepoint,contrast_id,direction,n_genes
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__t24,higher in treatment,1
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,iron depletion,24 h,iron_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,iron depletion,24 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__t48,higher in treatment,2
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__t48,lower in treatment,5
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,iron depletion,48 h,iron_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,iron depletion,48 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,iron depletion,72 h,iron_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,iron depletion,72 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__t96,higher in treatment,2
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__t96,lower in treatment,1
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,iron depletion,96 h,iron_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,iron depletion,96 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,iron depletion,time adjusted,iron_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,iron depletion,time adjusted,zinc_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__t24,higher in treatment,4
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__t24,lower in treatment,13
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,zinc depletion,24 h,iron_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,zinc depletion,24 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__t48,higher in treatment,1
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__t48,lower in treatment,6
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,zinc depletion,48 h,iron_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,zinc depletion,48 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,zinc depletion,72 h,iron_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,zinc depletion,72 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__t96,higher in treatment,3
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__t96,lower in treatment,4
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,zinc depletion,96 h,iron_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,zinc depletion,96 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__t24,higher in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__t48,higher in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__t72,higher in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__t96,higher in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__t24,lower in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__t48,lower in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__t72,lower in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__t96,lower in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,zinc depletion,time adjusted,iron_depletion__vs_control__time_adjusted,not significant,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__t24,not significant,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__t48,not significant,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__t72,not significant,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__t96,not significant,0
+pairwise per timepoint,zinc depletion,time adjusted,zinc_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__t24,not significant,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__t48,not significant,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__t72,not significant,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__t96,not significant,0
+timepoint factor model,iron depletion,24 h,iron_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__t24,not significant,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__t48,not significant,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__t72,not significant,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__t96,not significant,0
+timepoint factor model,iron depletion,24 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__t24,not significant,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__t48,not significant,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__t72,not significant,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__t96,not significant,0
+timepoint factor model,iron depletion,48 h,iron_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__t24,not significant,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__t48,not significant,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__t72,not significant,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__t96,not significant,0
+timepoint factor model,iron depletion,48 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__t24,not significant,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__t48,not significant,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__t72,not significant,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__t96,not significant,0
+timepoint factor model,iron depletion,72 h,iron_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__t24,not significant,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__t48,not significant,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__t72,not significant,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__t96,not significant,0
+timepoint factor model,iron depletion,72 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__t24,not significant,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__t48,not significant,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__t72,not significant,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__t96,not significant,0
+timepoint factor model,iron depletion,96 h,iron_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__t24,not significant,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__t48,not significant,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__t72,not significant,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__t96,not significant,0
+timepoint factor model,iron depletion,96 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__t24,not significant,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__t48,not significant,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__t72,not significant,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__t96,not significant,0
+timepoint factor model,iron depletion,time adjusted,iron_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__t24,not significant,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__t48,not significant,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__t72,not significant,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__t96,not significant,0
+timepoint factor model,iron depletion,time adjusted,zinc_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__t24,not significant,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__t48,not significant,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__t72,not significant,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__t96,not significant,0
+timepoint factor model,zinc depletion,24 h,iron_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__t24,not significant,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__t48,not significant,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__t72,not significant,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__t96,not significant,0
+timepoint factor model,zinc depletion,24 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__t24,not significant,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__t48,not significant,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__t72,not significant,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__t96,not significant,0
+timepoint factor model,zinc depletion,48 h,iron_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__t24,not significant,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__t48,not significant,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__t72,not significant,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__t96,not significant,0
+timepoint factor model,zinc depletion,48 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__t24,not significant,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__t48,not significant,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__t72,not significant,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__t96,not significant,0
+timepoint factor model,zinc depletion,72 h,iron_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__t24,not significant,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__t48,not significant,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__t72,not significant,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__t96,not significant,0
+timepoint factor model,zinc depletion,72 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__t24,not significant,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__t48,not significant,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__t72,not significant,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__t96,not significant,0
+timepoint factor model,zinc depletion,96 h,iron_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__t24,not significant,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__t48,not significant,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__t72,not significant,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__t96,not significant,0
+timepoint factor model,zinc depletion,96 h,zinc_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__time_adjusted,higher in treatment,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__t24,higher in treatment,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__t48,higher in treatment,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__t72,higher in treatment,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__t96,higher in treatment,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__time_adjusted,higher in treatment,43
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__time_adjusted,lower in treatment,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__t24,lower in treatment,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__t48,lower in treatment,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__t72,lower in treatment,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__t96,lower in treatment,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__time_adjusted,lower in treatment,6
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__t24,not significant,0
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__t48,not significant,0
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__t72,not significant,0
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__t96,not significant,0
+timepoint factor model,zinc depletion,time adjusted,iron_depletion__vs_control__time_adjusted,not significant,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__t24,not significant,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__t48,not significant,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__t72,not significant,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__t96,not significant,0
+timepoint factor model,zinc depletion,time adjusted,zinc_depletion__vs_control__time_adjusted,not significant,0

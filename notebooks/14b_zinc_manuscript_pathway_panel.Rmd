@@ -1,0 +1,368 @@
+---
+title: "Zinc manuscript pathway panel"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+Reuses the source module-selection and comparison plot from archived in vivo and in vitro fgsea results. Its selection cutoff is FDR < 0.25, not 0.05. The table of selected terms is exported to audit that distinction against Figure 5C. Notebook 14 independently recomputes enrichment from the reproduced time-adjusted DE table.
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## Original pathway panel
+
+```{r step-1}
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(tidyr)
+  library(tibble)
+  library(stringr)
+  library(ggplot2)
+  library(forcats)
+  library(readr)
+  library(purrr)
+})
+
+
+invitro_fgsea <- readr::read_tsv("reference/zinc/fgsea_ecoli_zinc_invitro/fgsea_EcoCyc_GO_KEGG_all_results.tsv")
+invivo_fgsea  <- readr::read_tsv("reference/zinc/fgsea_ecoli_zinc/fgsea_EcoCyc_GO_KEGG_all_results.tsv")
+
+plot_invivo_invitro_gsea_panel <- function(
+    invivo_fgsea,
+    invitro_fgsea,
+    outdir,
+    outfile_prefix = "invivo_vs_invitro_gut_specific_gsea",
+    padj_cutoff = 0.25
+) {
+  dir.create(path.expand(outdir), showWarnings = FALSE, recursive = TRUE)
+
+  control_col <- "#4F8DCE"
+  zinc_col <- "#D7832F"
+
+  clean_label <- function(x) {
+    x <- as.character(x)
+    x <- str_replace_all(x, "<[^>]+>", "")
+    x <- str_replace_all(x, "&alpha;", "alpha")
+    x <- str_replace_all(x, "&beta;", "beta")
+    x <- str_replace_all(x, "&Delta;", "Delta")
+    x <- str_replace_all(x, "&amp;", "&")
+    x <- str_squish(x)
+    x <- str_replace(x, "^GO BP \\| GO:[0-9]+ \\| ", "GO: ")
+    x <- str_replace(x, "^EcoCyc \\| ", "EcoCyc: ")
+    x <- str_replace(x, "^KEGG \\| ", "KEGG: ")
+    x
+  }
+
+  standardize_fgsea <- function(x, context_label) {
+    x <- as.data.frame(x)
+
+    if (!"pathway" %in% colnames(x)) {
+      if (!is.null(rownames(x)) && !all(rownames(x) == seq_len(nrow(x)))) {
+        x$pathway <- rownames(x)
+      } else {
+        stop("Input for ", context_label, " must contain a 'pathway' column.", call. = FALSE)
+      }
+    }
+
+    if (!"source" %in% colnames(x)) x$source <- NA_character_
+    if (!"pval" %in% colnames(x)) x$pval <- NA_real_
+    if (!"padj" %in% colnames(x)) {
+      q_col <- intersect(c("q", "qval", "qvalue", "FDR"), colnames(x))
+      if (length(q_col) > 0) {
+        x$padj <- x[[q_col[1]]]
+      } else {
+        stop("Input for ", context_label, " must contain 'padj' or q/FDR column.", call. = FALSE)
+      }
+    }
+    if (!"NES" %in% colnames(x)) {
+      stop("Input for ", context_label, " must contain an 'NES' column.", call. = FALSE)
+    }
+    if (!"size" %in% colnames(x)) x$size <- NA_integer_
+    if (!"leadingEdge" %in% colnames(x)) x$leadingEdge <- NA_character_
+
+    as_tibble(x) %>%
+      mutate(
+        context = context_label,
+        pathway_clean = clean_label(pathway),
+        search_text = str_to_lower(paste(pathway_clean, source, sep = " | ")),
+        NES = as.numeric(NES),
+        pval = as.numeric(pval),
+        padj = as.numeric(padj),
+        size = as.numeric(size)
+      )
+  }
+
+  module_spec <- tribble(
+    ~category, ~module, ~pattern,
+
+    "Shared zinc-limitation response",
+    "Zinc starvation / zinc import",
+    "zinc starvation|zinc import|zinc ion starvation|zinc ion import|zinc starvation / zinc import",
+
+    "Shared zinc-limitation response",
+    "Transition-metal homeostasis",
+    "transition.?metal.*homeostasis|metal ion homeostasis|monoatomic cation homeostasis|inorganic ion homeostasis|transition-metal homeostasis",
+
+    "In vivo-specific zinc-deprivation response",
+    "Fe-S / redox-linked metabolism",
+    "fe-s|iron.?sulfur|metal cluster binding|4 iron, 4 sulfur|redox-linked|fe-s / redox-linked metabolism",
+
+    "In vivo-specific zinc-deprivation response",
+    "TCA cycle / respiratory remodeling",
+    "tca|tricarboxylic acid|glyoxylate.*tca|succinate dehydrogenase|tca cycle / respiratory remodeling",
+
+    "In vivo-specific zinc-deprivation response",
+    "Oxidative stress / peroxide response",
+    "oxidative stress|peroxide|hydrogen peroxide|reactive oxygen|oxidative stress / peroxide response",
+
+    "In vivo-specific zinc-deprivation response",
+    "Aerobic respiration",
+    "aerobic respiration|cellular respiration|respiratory chain|electron transport chain",
+
+    "In vivo-specific zinc-deprivation response",
+    "Response to starvation",
+    "response to starvation|starvation",
+
+    "In vivo-specific zinc-deprivation response",
+    "Envelope / phage-shock / protein stress",
+    "phage.?shock|envelope|protein stress|heat shock|rpoH|psp|envelope / phage-shock / protein stress",
+
+    "Gut nutrient programs depleted in zinc-deprived group",
+    "Threonine / serine catabolism",
+    "threonine.*catabol|threonine.*degradation|serine.*catabol|serine.*degradation|tdc module|threonine / serine catabolism",
+
+    "Gut nutrient programs depleted in zinc-deprived group",
+    "Propionate / short-chain fatty acid metabolism",
+    "propionate|short-chain fatty acid|short chain fatty acid|propionate / short-chain fatty acid metabolism",
+
+    "Gut nutrient programs depleted in zinc-deprived group",
+    "Amino-acid fermentation",
+    "amino.?acid fermentation|stickland|amino-acid fermentation",
+
+    "Gut nutrient programs depleted in zinc-deprived group",
+    "Gluconate / galactitol utilization",
+    "gluconate|galactitol|aldonic acid|gluconate / galactitol utilization",
+
+    "Gut nutrient programs depleted in zinc-deprived group",
+    "Tryptophan / indole metabolism",
+    "tryptophan|indole|tryptophan / indole metabolism"
+  ) %>%
+    mutate(
+      category = factor(
+        category,
+        levels = c(
+          "Shared zinc-limitation response",
+          "In vivo-specific zinc-deprivation response",
+          "Gut nutrient programs depleted in zinc-deprived group"
+        )
+      ),
+      module = factor(module, levels = module)
+    )
+
+  invivo_df <- standardize_fgsea(invivo_fgsea, "in vivo")
+  invitro_df <- standardize_fgsea(invitro_fgsea, "in vitro")
+
+  all_fgsea <- bind_rows(invivo_df, invitro_df)
+
+  match_one <- function(context_label, category, module, pattern) {
+    candidates <- all_fgsea %>%
+      filter(
+        context == context_label,
+        str_detect(search_text, regex(pattern, ignore_case = TRUE))
+      ) %>%
+      mutate(
+        curated_priority = ifelse(source == "Curated_modules", 0, 1)
+      ) %>%
+      arrange(curated_priority, padj, desc(abs(NES)))
+
+    if (nrow(candidates) == 0) {
+      return(tibble(
+        context = context_label,
+        category = category,
+        module = as.character(module),
+        NES = NA_real_,
+        pval = NA_real_,
+        padj = NA_real_,
+        size = NA_real_,
+        source = NA_character_,
+        matched_pathway = NA_character_,
+        leadingEdge = NA_character_,
+        present = FALSE
+      ))
+    }
+
+    candidates %>%
+      dplyr::slice_head(n = 1) %>%
+      transmute(
+        context,
+        category = category,
+        module = as.character(module),
+        NES,
+        pval,
+        padj,
+        size,
+        source,
+        matched_pathway = pathway_clean,
+        leadingEdge,
+        present = TRUE
+      )
+  }
+
+  matched_df <- map_dfr(seq_len(nrow(module_spec)), function(i) {
+    bind_rows(
+      match_one("in vivo",  module_spec$category[i], module_spec$module[i], module_spec$pattern[i]),
+      match_one("in vitro", module_spec$category[i], module_spec$module[i], module_spec$pattern[i])
+    )
+  }) %>%
+    mutate(
+      category = factor(category, levels = levels(module_spec$category)),
+      module = factor(module, levels = rev(as.character(module_spec$module))),
+      context = factor(context, levels = c("in vivo", "in vitro")),
+      direction = case_when(
+        NES > 0 ~ "zinc deprivation / low zinc",
+        NES < 0 ~ "control / zinc-replete",
+        TRUE ~ NA_character_
+      ),
+      neglog10_padj = ifelse(!is.na(padj), -log10(pmax(padj, 1e-300)), NA_real_),
+      significant = present & !is.na(padj) & padj <= padj_cutoff
+    )
+
+  readr::write_tsv(
+    matched_df %>%
+      arrange(category, module, context),
+    file.path(path.expand(outdir), paste0(outfile_prefix, "_matched_terms.tsv"))
+  )
+
+  x_lim <- max(abs(matched_df$NES), na.rm = TRUE)
+  if (!is.finite(x_lim) || x_lim == 0) x_lim <- 2
+  x_lim <- x_lim * 1.18
+
+  p <- ggplot(matched_df, aes(x = NES, y = module)) +
+    annotate(
+      "rect",
+      xmin = -x_lim,
+      xmax = 0,
+      ymin = -Inf,
+      ymax = Inf,
+      fill = control_col,
+      alpha = 0.08
+    ) +
+    annotate(
+      "rect",
+      xmin = 0,
+      xmax = x_lim,
+      ymin = -Inf,
+      ymax = Inf,
+      fill = zinc_col,
+      alpha = 0.08
+    ) +
+    geom_vline(
+      xintercept = 0,
+      linewidth = 0.55,
+      color = "black"
+    ) +
+    geom_point(
+      data = matched_df %>% filter(present, !significant),
+      shape = 21,
+      size = 3.2,
+      fill = "white",
+      color = "grey55",
+      stroke = 0.35,
+      alpha = 0.8
+    ) +
+    geom_point(
+      data = matched_df %>% filter(significant),
+      aes(size = neglog10_padj, fill = direction),
+      shape = 21,
+      color = "black",
+      stroke = 0.3,
+      alpha = 0.95
+    ) +
+    facet_grid(
+      rows = vars(category),
+      cols = vars(context),
+      scales = "free_y",
+      space = "free_y",
+      switch = "y"
+    ) +
+    scale_fill_manual(
+      values = c(
+        "control / zinc-replete" = control_col,
+        "zinc deprivation / low zinc" = zinc_col
+      ),
+      na.translate = FALSE
+    ) +
+    scale_size_continuous(
+      range = c(3.2, 8.0),
+      name = expression(-log[10]("padj"))
+    ) +
+    coord_cartesian(
+      xlim = c(-x_lim, x_lim),
+      clip = "off"
+    ) +
+    labs(
+      x = "GSEA enrichment score (NES)",
+      y = NULL,
+      fill = "Enriched in"
+    ) +
+    theme_classic(base_size = 12.5) +
+    theme(
+      strip.background = element_blank(),
+      strip.placement = "outside",
+      strip.text.x = element_text(face = "bold", size = 12),
+      strip.text.y.left = element_text(
+        angle = 0,
+        face = "bold",
+        size = 10.5,
+        hjust = 1
+      ),
+      axis.text.y = element_text(size = 10, color = "black"),
+      axis.text.x = element_text(size = 10.5, color = "black"),
+      axis.title.x = element_text(size = 12),
+      panel.grid.major.y = element_line(
+        color = "grey30",
+        linewidth = 0.35,
+        linetype = "dashed"
+      ),
+      panel.grid.major.x = element_line(
+        color = "grey85",
+        linewidth = 0.35
+      ),
+      legend.position = "bottom",
+      legend.title = element_text(size = 10),
+      legend.text = element_text(size = 9.5),
+      panel.spacing.x = unit(0.8, "lines"),
+      panel.spacing.y = unit(0.8, "lines"),
+      plot.margin = margin(8, 8, 8, 8)
+    )
+
+  pdf_file <- file.path(path.expand(outdir), paste0(outfile_prefix, ".pdf"))
+  png_file <- file.path(path.expand(outdir), paste0(outfile_prefix, ".png"))
+
+  ggsave(pdf_file, p, width = 16.0, height = 10.5, useDingbats = FALSE)
+  ggsave(png_file, p, width = 16.0, height = 10.5, dpi = 450)
+
+  message("Saved:")
+  message("  ", pdf_file)
+  message("  ", png_file)
+  message("  ", file.path(path.expand(outdir), paste0(outfile_prefix, "_matched_terms.tsv")))
+
+  invisible(list(plot = p, matched_terms = matched_df))
+}
+plot_invivo_invitro_gsea_panel(
+  invivo_fgsea = invivo_fgsea,
+  invitro_fgsea = invitro_fgsea,
+  outdir = "results/zinc/figure5c_reference",
+  outfile_prefix = "invivo_vs_invitro_gut_specific_gsea",
+  padj_cutoff = 0.25
+)
+```
+
+```{r session}
+source("R/figure5c_single_panel.R")
+sessionInfo()
+```

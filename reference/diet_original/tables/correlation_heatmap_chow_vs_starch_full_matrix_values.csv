@@ -1,0 +1,17 @@
+x,y,pearson_r,n_union_degs
+in_vivo_1 cyaA,in_vivo_1 cyaA,1,562
+in_vivo_1 cyaA,in_vivo_1 yceQ,0.8643358288109523,765
+in_vivo_1 cyaA,in_vivo_2 cyaA,0.5998397347366095,1082
+in_vivo_1 cyaA,in_vivo_2 yceQ,0.6593213835649558,997
+in_vivo_1 yceQ,in_vivo_1 cyaA,0.8643358288109529,765
+in_vivo_1 yceQ,in_vivo_1 yceQ,1,442
+in_vivo_1 yceQ,in_vivo_2 cyaA,0.6718771717647107,962
+in_vivo_1 yceQ,in_vivo_2 yceQ,0.7089307819021421,889
+in_vivo_2 cyaA,in_vivo_1 cyaA,0.5998397347366093,1082
+in_vivo_2 cyaA,in_vivo_1 yceQ,0.6718771717647114,962
+in_vivo_2 cyaA,in_vivo_2 cyaA,1,760
+in_vivo_2 cyaA,in_vivo_2 yceQ,0.8061729608332018,1024
+in_vivo_2 yceQ,in_vivo_1 cyaA,0.6593213835649565,997
+in_vivo_2 yceQ,in_vivo_1 yceQ,0.7089307819021424,889
+in_vivo_2 yceQ,in_vivo_2 cyaA,0.8061729608332024,1024
+in_vivo_2 yceQ,in_vivo_2 yceQ,1,680

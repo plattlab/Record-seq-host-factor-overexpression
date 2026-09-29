@@ -1,0 +1,10 @@
+*.R text eol=lf
+*.Rmd text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+data/** -text
+reference/** -text
+vendor/** -text
+*.rds binary
+*.xlsx binary
+*.gz binary

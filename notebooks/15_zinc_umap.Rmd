@@ -1,0 +1,382 @@
+---
+title: "Zinc in vivo and in vitro profile structure"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+Figure S11A/B. Retains the existing VST/UMAP inputs and settings. In vivo uses 500 variable genes, cosine metric, 5 neighbors, min_dist 0.1 and seed 29. This seed/configuration was selected in the source using treatment-separation stability and distance preservation, not a blinded inferential test. In vitro uses the archived DE feature universe, joint VST, 500 variable genes, Euclidean metric, 5 neighbors, min_dist 0.25, seed 20260727.
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## In vivo original workflow
+
+```{r step-1}
+#!/usr/bin/env Rscript
+
+# Generate Figure S10A only. This script intentionally does not read, write,
+# remove, or compile any other Figure S10 panel.
+
+suppressPackageStartupMessages({
+  library(SummarizedExperiment)
+  library(matrixStats)
+  library(dplyr)
+  library(tibble)
+  library(readr)
+  library(ggplot2)
+  library(uwot)
+})
+
+figure_dir <- "results/zinc/supplement"
+data_dir <- "results/zinc/supplement/tables"
+in_vivo_rds <- "results/zinc/cache/zinc_recordseq_normalized.rds"
+if (!file.exists(in_vivo_rds)) stop("Missing input: ", in_vivo_rds)
+dir.create(figure_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Chosen from a fixed parameter grid using separation stability across four
+# seeds plus preservation of pairwise transcriptome distances. Seed 29 is the
+# run closest to the median treatment-separation score for this configuration.
+top_n <- 500L
+n_neighbors <- 5L
+min_dist <- 0.10
+distance_metric <- "cosine"
+umap_seed <- 29L
+
+control_col <- "#4F8DCE"
+zinc_col <- "#D7832F"
+outline_col <- "#333333"
+base_family <- "Helvetica"
+
+theme_chm <- function(base_size = 9) {
+  theme_classic(base_size = base_size, base_family = base_family) +
+    theme(
+      axis.title = element_text(face = "plain", size = base_size),
+      axis.text = element_text(color = "#222222", size = base_size - 0.5),
+      axis.line = element_line(linewidth = 0.45, color = "#222222"),
+      axis.ticks = element_line(linewidth = 0.4, color = "#222222"),
+      legend.position = "bottom",
+      legend.title = element_text(face = "bold", size = base_size - 0.5),
+      legend.text = element_text(size = base_size - 0.5),
+      legend.key.height = grid::unit(0.36, "cm"),
+      legend.key.width = grid::unit(0.52, "cm"),
+      plot.margin = margin(8, 10, 8, 8)
+    )
+}
+
+in_vivo <- readRDS(in_vivo_rds)
+metadata <- as.data.frame(colData(in_vivo), stringsAsFactors = FALSE)
+keep <- metadata$treatment_model %in% c("control", "zinc_depletion")
+metadata <- metadata[keep, , drop = FALSE]
+expression <- as.matrix(assay(in_vivo, "normCounts")[, keep, drop = FALSE])
+storage.mode(expression) <- "numeric"
+
+gene_variance <- matrixStats::rowVars(expression, na.rm = TRUE)
+selected_genes <- order(gene_variance, decreasing = TRUE)[
+  seq_len(min(top_n, length(gene_variance)))
+]
+
+set.seed(umap_seed)
+layout <- uwot::umap(
+  t(expression[selected_genes, , drop = FALSE]),
+  n_neighbors = n_neighbors,
+  min_dist = min_dist,
+  metric = distance_metric,
+  init = "spectral",
+  n_threads = 1,
+  verbose = FALSE
+)
+
+plot_data <- metadata %>%
+  as_tibble(rownames = "sample_id_plot") %>%
+  transmute(
+    sample_id = sample_id_plot,
+    UMAP1 = layout[, 1],
+    UMAP2 = layout[, 2],
+    treatment = factor(
+      recode(
+        treatment_model,
+        control = "Control diet",
+        zinc_depletion = "Zinc-deprived diet"
+      ),
+      levels = c("Control diet", "Zinc-deprived diet")
+    ),
+    timepoint = factor(
+      paste0(time_hours, " h"),
+      levels = paste0(c(24, 48, 72, 96), " h")
+    ),
+    mouse_id = as.character(mouse_id)
+  )
+
+write_tsv(
+  plot_data,
+  file.path(data_dir, "Figure_S11A_in_vivo_zinc_UMAP_coordinates.tsv")
+)
+
+panel <- ggplot(plot_data, aes(UMAP1, UMAP2)) +
+  geom_point(
+    aes(fill = treatment, shape = timepoint),
+    size = 3.1,
+    stroke = 0.42,
+    color = outline_col,
+    alpha = 0.92
+  ) +
+  scale_fill_manual(
+    values = c("Control diet" = control_col, "Zinc-deprived diet" = zinc_col)
+  ) +
+  scale_shape_manual(
+    values = c("24 h" = 21, "48 h" = 22, "72 h" = 24, "96 h" = 23)
+  ) +
+  labs(
+    x = "UMAP 1",
+    y = "UMAP 2",
+    fill = "Diet",
+    shape = "Time"
+  ) +
+  theme_chm(9) +
+  guides(
+    fill = guide_legend(order = 1, override.aes = list(shape = 21, size = 3.2)),
+    shape = guide_legend(order = 2, override.aes = list(fill = "white", size = 3.2))
+  )
+
+ggsave(
+  filename = file.path(figure_dir, "Figure_S11A_in_vivo_zinc_UMAP.pdf"),
+  plot = panel,
+  width = 6.6,
+  height = 5.0,
+  units = "in",
+  device = grDevices::pdf,
+  bg = "white",
+  family = base_family,
+  useDingbats = FALSE
+)
+
+message(
+  "Wrote Figure S10A only: top_n=", top_n,
+  "; n_neighbors=", n_neighbors,
+  "; min_dist=", min_dist,
+  "; metric=", distance_metric,
+  "; seed=", umap_seed
+)
+```
+
+## In vitro helpers
+
+```{r step-2}
+#!/usr/bin/env Rscript
+
+suppressPackageStartupMessages({
+  library(SummarizedExperiment)
+  library(DESeq2)
+  library(matrixStats)
+  library(readr)
+  library(readxl)
+  library(dplyr)
+  library(tidyr)
+  library(tibble)
+  library(stringr)
+  library(ggplot2)
+  library(ggrepel)
+  library(uwot)
+})
+
+set.seed(20260727)
+
+figure_dir <- "results/zinc/supplement"
+data_dir <- "results/zinc/supplement/tables"
+in_vitro_counts_file <- "data/zinc/in_vitro/genomeCounts.txt"
+in_vitro_metadata_file <- "data/zinc/in_vitro/Zinc_pFS1113_vs_YceQ_Metadata.txt"
+in_vitro_de_file <- "reference/zinc/in_vitro_zinc_vs_control_full_DESeq2.csv"
+dir.create(data_dir,recursive=TRUE,showWarnings=FALSE)
+# Diet colors are retained for the in vivo panel. Construct colors match the
+# canonical manuscript-wide palette used in the other Record-seq figures.
+control_col <- "#4F8DCE"
+zinc_col <- "#D7832F"
+construct_cols <- c(
+  "pRseq2" = "#7F7F7F",
+  "pRseq3-yceQ" = "#C21E5C"
+)
+neutral_col <- "#C8C8C8"
+outline_col <- "#333333"
+base_family <- "Helvetica"
+
+theme_chm <- function(base_size = 9) {
+  theme_classic(base_size = base_size, base_family = base_family) +
+    theme(
+      axis.title = element_text(face = "plain", size = base_size),
+      axis.text = element_text(color = "#222222", size = base_size - 0.5),
+      axis.line = element_line(linewidth = 0.45, color = "#222222"),
+      axis.ticks = element_line(linewidth = 0.4, color = "#222222"),
+      strip.background = element_blank(),
+      strip.text = element_text(face = "bold", color = "#222222", size = base_size),
+      legend.position = "bottom",
+      legend.title = element_text(face = "bold", size = base_size - 0.5),
+      legend.text = element_text(size = base_size - 0.5),
+      legend.key.height = grid::unit(0.36, "cm"),
+      legend.key.width = grid::unit(0.52, "cm"),
+      plot.margin = margin(8, 10, 8, 8)
+    )
+}
+
+save_pdf <- function(plot, filename, width, height) {
+  ggsave(
+    filename = file.path(figure_dir, filename),
+    plot = plot,
+    width = width,
+    height = height,
+    units = "in",
+    device = grDevices::pdf,
+    bg = "white",
+    family = base_family,
+    useDingbats = FALSE
+  )
+}
+
+# -----------------------------------------------------------------------------
+```
+
+## In vitro original workflow
+
+```{r step-3}
+raw_counts <- read.table(
+  in_vitro_counts_file,
+  header = TRUE,
+  sep = "\t",
+  check.names = FALSE,
+  quote = "",
+  comment.char = "",
+  stringsAsFactors = FALSE
+)
+
+annotation_cols <- c("Geneid", "Chr", "Start", "End", "Strand", "Length")
+sample_cols <- setdiff(colnames(raw_counts), annotation_cols)
+renamed_samples <- str_replace(
+  sample_cols,
+  ".*(pRec3yceQ|pFS1113).*?(S[0-9]+).*",
+  "\\1_\\2"
+)
+names(renamed_samples) <- sample_cols
+selected_sample_cols <- sample_cols[
+  str_detect(unname(renamed_samples), "^(pFS1113|pRec3yceQ)_S[0-9]+$")
+]
+
+in_vitro_counts <- as.matrix(raw_counts[, selected_sample_cols, drop = FALSE])
+storage.mode(in_vitro_counts) <- "integer"
+rownames(in_vitro_counts) <- raw_counts$Geneid
+colnames(in_vitro_counts) <- unname(renamed_samples[selected_sample_cols])
+
+in_vitro_md <- read.table(
+  in_vitro_metadata_file,
+  header = TRUE,
+  sep = "\t",
+  check.names = FALSE,
+  stringsAsFactors = FALSE
+) %>%
+  filter(Experiment %in% c("pRec2", "pRec3-yceQ")) %>%
+  mutate(
+    sample_id = Sequencing_ID,
+    construct = factor(
+      recode(Experiment, "pRec2" = "pRseq2", "pRec3-yceQ" = "pRseq3-yceQ"),
+      levels = c("pRseq2", "pRseq3-yceQ")
+    ),
+    zinc_mM = as.numeric(Treatment)
+  ) %>%
+  filter(zinc_mM %in% c(0, 0.1)) %>%
+  mutate(
+    zinc = factor(
+      case_when(
+        zinc_mM == 0 ~ "0 mM",
+        zinc_mM == 0.1 ~ "0.1 mM",
+        TRUE ~ paste0(zinc_mM, " mM")
+      ),
+      levels = c("0 mM", "0.1 mM")
+    )
+  )
+
+rownames(in_vitro_md) <- in_vitro_md$sample_id
+common_samples <- intersect(colnames(in_vitro_counts), rownames(in_vitro_md))
+in_vitro_counts <- in_vitro_counts[, common_samples, drop = FALSE]
+in_vitro_md <- in_vitro_md[common_samples, , drop = FALSE]
+
+de_full <- read_csv(in_vitro_de_file, show_col_types = FALSE)
+gene_universe <- intersect(de_full$geneID, rownames(in_vitro_counts))
+in_vitro_counts <- in_vitro_counts[gene_universe, , drop = FALSE]
+
+dds_joint <- DESeqDataSetFromMatrix(
+  countData = round(in_vitro_counts),
+  colData = DataFrame(in_vitro_md),
+  design = ~ construct + zinc
+)
+dds_joint <- estimateSizeFactors(dds_joint)
+in_vitro_vst <- assay(varianceStabilizingTransformation(dds_joint, blind = TRUE))
+
+in_vitro_vars <- matrixStats::rowVars(in_vitro_vst, na.rm = TRUE)
+in_vitro_top <- order(in_vitro_vars, decreasing = TRUE)[
+  seq_len(min(500, length(in_vitro_vars)))
+]
+set.seed(20260727)
+in_vitro_layout <- uwot::umap(
+  t(in_vitro_vst[in_vitro_top, , drop = FALSE]),
+  n_neighbors = 5,
+  min_dist = 0.25,
+  metric = "euclidean",
+  init = "spectral",
+  n_threads = 1,
+  verbose = FALSE
+)
+
+in_vitro_umap <- in_vitro_md %>%
+  as_tibble(rownames = "sample_id_plot") %>%
+  mutate(
+    UMAP1 = in_vitro_layout[, 1],
+    UMAP2 = in_vitro_layout[, 2]
+  ) %>%
+  arrange(construct, zinc_mM, sample_id_plot) %>%
+  group_by(construct, zinc_mM) %>%
+  mutate(replicate = row_number()) %>%
+  ungroup()
+
+write_tsv(
+  in_vitro_umap,
+  file.path(data_dir, "Figure_S11B_in_vitro_zinc_UMAP_coordinates.tsv")
+)
+
+# -----------------------------------------------------------------------------
+# Figure S10B: joint in vitro UMAP for pRseq2 and pRseq3-yceQ.
+# -----------------------------------------------------------------------------
+p_in_vitro_umap <- ggplot(in_vitro_umap, aes(UMAP1, UMAP2)) +
+  geom_point(
+    aes(fill = construct, shape = zinc),
+    size = 3.7,
+    stroke = 0.48,
+    color = outline_col,
+    alpha = 0.94
+  ) +
+  scale_fill_manual(values = construct_cols) +
+  scale_shape_manual(values = c("0 mM" = 21, "0.1 mM" = 24)) +
+  labs(
+    x = "UMAP 1",
+    y = "UMAP 2",
+    fill = "Construct",
+    shape = "Added ZnSO4"
+  ) +
+  theme_chm(9) +
+  guides(
+    fill = guide_legend(order = 1, override.aes = list(shape = 21, size = 3.5)),
+    shape = guide_legend(order = 2, override.aes = list(fill = "white", size = 3.5))
+  )
+
+save_pdf(p_in_vitro_umap, "Figure_S11B_in_vitro_zinc_UMAP.pdf", 6.6, 5.0)
+
+# -----------------------------------------------------------------------------
+```
+
+## Software session
+
+```{r session}
+sessionInfo()
+```

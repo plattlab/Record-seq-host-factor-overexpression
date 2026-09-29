@@ -1,0 +1,5 @@
+manifest <- read.csv("data/manifest.csv",stringsAsFactors=FALSE)
+stopifnot(all(file.exists(manifest$path)))
+actual <- vapply(manifest$path,function(p)digest::digest(file=p,algo="sha256",serialize=FALSE),character(1))
+if(any(actual!=manifest$sha256))stop("Input checksum mismatch: ",paste(manifest$path[actual!=manifest$sha256],collapse=", "))
+cat(nrow(manifest),"input/reference/vendor files verified\n")

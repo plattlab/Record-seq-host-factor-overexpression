@@ -1,0 +1,832 @@
+---
+title: "Zinc preranked pathway enrichment"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+Existing fgsea implementation, with network installation removed and local annotation input. EcoCyc and GO sets use 2–500 overlapping genes, curated modules 2–100 as in the source. Main selection uses adjusted P < 0.05; the additional source top-term visualization uses 0.25 and is not a new significance claim. Ranks use the statistic when supplied, otherwise the source signed Wald-P fallback. Archived results are kept for exact figure-reference comparison.
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## Original enrichment workflow
+
+```{r step-1}
+#!/usr/bin/env Rscript
+
+# ============================================================
+# fgsea analysis for E. coli zinc-deprivation DE results
+# ============================================================
+
+# -----------------------------
+# 0. User options
+# -----------------------------
+
+de_results_file <- "results/zinc/tables/in_vivo_timecourse_zinc_deseq2.csv"
+ecocyc_membership_file <- "data/annotations/ecocyc_pathway_gene_list.txt"
+outdir <- "results/zinc/fgsea"
+set.seed(41)
+min_size <- 2
+max_size <- 500
+padj_cutoff_main <- 0.05
+plot_fdr_cutoff <- 0.25
+
+flip_sign <- FALSE
+include_kegg <- FALSE
+
+dir.create(path.expand(outdir), showWarnings = FALSE, recursive = TRUE)
+
+
+# -----------------------------
+# 1. Install/load packages
+# -----------------------------
+
+suppressPackageStartupMessages({
+  library(data.table)
+  library(dplyr)
+  library(tidyr)
+  library(tibble)
+  library(stringr)
+  library(ggplot2)
+  library(forcats)
+  library(readr)
+  library(purrr)
+
+  library(fgsea)
+  library(org.EcK12.eg.db)
+  library(AnnotationDbi)
+  library(GO.db)
+})
+
+if (include_kegg) {
+  suppressPackageStartupMessages(library(KEGGREST))
+}
+
+
+# -----------------------------
+# 2. Utility functions
+# -----------------------------
+
+clean_text <- function(x) {
+  x <- as.character(x)
+  x <- str_replace_all(x, "<[^>]+>", "")
+  x <- str_replace_all(x, "&alpha;", "alpha")
+  x <- str_replace_all(x, "&beta;", "beta")
+  x <- str_replace_all(x, "&gamma;", "gamma")
+  x <- str_replace_all(x, "&Delta;", "Delta")
+  x <- str_replace_all(x, "&delta;", "delta")
+  x <- str_replace_all(x, "&mu;", "mu")
+  x <- str_replace_all(x, "&nbsp;", " ")
+  x <- str_replace_all(x, "&amp;", "&")
+  x <- str_replace_all(x, "&lt;", "<")
+  x <- str_replace_all(x, "&gt;", ">")
+  x <- str_replace_all(x, "[[:cntrl:]]", " ")
+  str_squish(x)
+}
+
+normalize_gene_symbol <- function(x) {
+  x <- as.character(x)
+  x <- str_squish(x)
+  x <- str_replace_all(x, "\\s+", "")
+  x <- str_to_lower(x)
+  x[x == ""] <- NA_character_
+  x
+}
+
+pick_first_existing_col <- function(df, candidates, required = TRUE, label = "column") {
+  hit <- candidates[candidates %in% colnames(df)]
+  if (length(hit) == 0) {
+    if (required) {
+      stop(
+        "Could not find ", label, ". Tried: ",
+        paste(candidates, collapse = ", "),
+        call. = FALSE
+      )
+    }
+    return(NULL)
+  }
+  hit[[1]]
+}
+
+read_any_table <- function(path) {
+  path <- path.expand(path)
+
+  if (!file.exists(path)) {
+    stop("File not found: ", path, call. = FALSE)
+  }
+
+  ext <- tolower(tools::file_ext(path))
+
+  if (ext == "csv") {
+    data.table::fread(path, sep = ",", data.table = FALSE)
+  } else {
+    data.table::fread(path, sep = "\t", data.table = FALSE)
+  }
+}
+
+clean_pathway_label <- function(x) {
+  x <- clean_text(x)
+  x <- str_replace(x, "^GO BP \\| GO:[0-9]+ \\| ", "GO: ")
+  x <- str_replace(x, "^EcoCyc \\| ", "EcoCyc: ")
+  x <- str_replace(x, "^KEGG \\| ", "KEGG: ")
+  x
+}
+
+
+# -----------------------------
+# 3. Ranked gene vector
+# -----------------------------
+
+make_ranked_vector <- function(de_df, flip_sign = FALSE) {
+  gene_col <- pick_first_existing_col(
+    de_df,
+    c("gene", "geneID", "Gene", "SYMBOL", "symbol", "gene_name", "gene_symbol", "locus_tag"),
+    required = TRUE,
+    label = "gene identifier column"
+  )
+
+  stat_col <- pick_first_existing_col(
+    de_df,
+    c("stat", "wald_stat", "WaldStatistic"),
+    required = FALSE,
+    label = "stat column"
+  )
+
+  lfc_col <- pick_first_existing_col(
+    de_df,
+    c("log2FoldChange", "log2FC", "logFC", "lfc"),
+    required = FALSE,
+    label = "log fold-change column"
+  )
+
+  p_col <- pick_first_existing_col(
+    de_df,
+    c("pvalue", "p_value", "P.Value", "pval", "PValue"),
+    required = FALSE,
+    label = "p-value column"
+  )
+
+  de_df <- de_df %>%
+    mutate(gene_for_fgsea = normalize_gene_symbol(.data[[gene_col]])) %>%
+    filter(!is.na(gene_for_fgsea))
+
+  if (!is.null(stat_col)) {
+    message("Using ranking metric: ", stat_col)
+
+    de_df <- de_df %>%
+      mutate(rank_metric = as.numeric(.data[[stat_col]]))
+
+  } else if (!is.null(lfc_col) && !is.null(p_col)) {
+    message("Using ranking metric: sign(log2FoldChange) * -log10(pvalue)")
+
+    pvals <- suppressWarnings(as.numeric(de_df[[p_col]]))
+    min_positive_p <- suppressWarnings(min(pvals[pvals > 0], na.rm = TRUE))
+    if (!is.finite(min_positive_p)) min_positive_p <- 1e-300
+
+    de_df <- de_df %>%
+      mutate(
+        lfc_tmp = as.numeric(.data[[lfc_col]]),
+        p_tmp = as.numeric(.data[[p_col]]),
+        p_tmp = ifelse(is.na(p_tmp), NA_real_, pmax(p_tmp, min_positive_p * 0.1)),
+        rank_metric = sign(lfc_tmp) * -log10(p_tmp)
+      )
+
+  } else if (!is.null(lfc_col)) {
+    message("Using ranking metric: log2FoldChange only")
+
+    de_df <- de_df %>%
+      mutate(rank_metric = as.numeric(.data[[lfc_col]]))
+
+  } else {
+    stop(
+      "Could not construct ranking metric. Need either stat, or log2FoldChange + pvalue, or log2FoldChange.",
+      call. = FALSE
+    )
+  }
+
+  if (flip_sign) {
+    de_df <- de_df %>%
+      mutate(rank_metric = -rank_metric)
+  }
+
+  rank_df <- de_df %>%
+    filter(!is.na(rank_metric), is.finite(rank_metric)) %>%
+    group_by(gene_for_fgsea) %>%
+    slice_max(order_by = abs(rank_metric), n = 1, with_ties = FALSE) %>%
+    ungroup() %>%
+    arrange(desc(rank_metric))
+
+  ranks <- rank_df$rank_metric
+  names(ranks) <- rank_df$gene_for_fgsea
+  ranks <- sort(ranks, decreasing = TRUE)
+
+  message("Ranked genes retained: ", length(ranks))
+  message("Top-ranked gene: ", names(ranks)[1], " = ", signif(ranks[1], 4))
+  message("Bottom-ranked gene: ", names(ranks)[length(ranks)], " = ", signif(ranks[length(ranks)], 4))
+
+  ranks
+}
+
+
+# -----------------------------
+# 4. Gene-set collections
+# -----------------------------
+
+build_ecocyc_sets <- function(path) {
+  path <- path.expand(path)
+
+  if (!file.exists(path)) {
+    stop("EcoCyc pathway membership file not found: ", path, call. = FALSE)
+  }
+
+  message("Reading EcoCyc pathway membership from: ", path)
+
+  df <- data.table::fread(path, sep = "\t", data.table = FALSE)
+
+  pathway_col <- pick_first_existing_col(
+    df,
+    c("pathway", "Pathway", "Pathways", "pathway_name", "PathwayName"),
+    required = TRUE,
+    label = "EcoCyc pathway column"
+  )
+
+  genes_col <- pick_first_existing_col(
+    df,
+    c("genes", "Genes", "gene", "Gene", "SYMBOL", "symbol"),
+    required = TRUE,
+    label = "EcoCyc genes column"
+  )
+
+  ecocyc_long <- df %>%
+    transmute(
+      pathway = paste0("EcoCyc | ", clean_text(.data[[pathway_col]])),
+      genes_raw = as.character(.data[[genes_col]])
+    ) %>%
+    filter(!is.na(pathway), pathway != "", !is.na(genes_raw), genes_raw != "") %>%
+    separate_rows(genes_raw, sep = ",") %>%
+    mutate(gene = normalize_gene_symbol(genes_raw)) %>%
+    filter(!is.na(gene)) %>%
+    distinct(pathway, gene)
+
+  ecocyc_sets <- split(ecocyc_long$gene, ecocyc_long$pathway)
+  ecocyc_sets <- lapply(ecocyc_sets, unique)
+
+  message("EcoCyc pathway sets loaded: ", length(ecocyc_sets))
+  ecocyc_sets
+}
+
+build_go_bp_sets <- function() {
+  message("Building GO Biological Process gene sets from org.EcK12.eg.db...")
+
+  all_symbols <- AnnotationDbi::keys(org.EcK12.eg.db, keytype = "SYMBOL")
+
+  go_map <- suppressMessages(
+    AnnotationDbi::select(
+      org.EcK12.eg.db,
+      keys = all_symbols,
+      keytype = "SYMBOL",
+      columns = c("SYMBOL", "GOALL", "ONTOLOGYALL")
+    )
+  )
+
+  go_map <- as_tibble(go_map) %>%
+    mutate(SYMBOL = normalize_gene_symbol(SYMBOL)) %>%
+    filter(!is.na(SYMBOL), !is.na(GOALL), ONTOLOGYALL == "BP") %>%
+    distinct(SYMBOL, GOALL)
+
+  go_terms <- suppressMessages(
+    AnnotationDbi::select(
+      GO.db,
+      keys = unique(go_map$GOALL),
+      keytype = "GOID",
+      columns = c("TERM", "ONTOLOGY")
+    )
+  )
+
+  go_df <- go_map %>%
+    left_join(as_tibble(go_terms) %>% distinct(GOID, TERM), by = c("GOALL" = "GOID")) %>%
+    filter(!is.na(TERM)) %>%
+    mutate(pathway = paste0("GO BP | ", GOALL, " | ", TERM)) %>%
+    distinct(pathway, SYMBOL)
+
+  go_sets <- split(go_df$SYMBOL, go_df$pathway)
+  go_sets <- lapply(go_sets, unique)
+
+  message("GO BP sets loaded: ", length(go_sets))
+  go_sets
+}
+
+build_kegg_sets <- function(org = "eco") {
+  message("Building KEGG pathway gene sets for organism code: ", org)
+
+  path_names <- KEGGREST::keggList("pathway", org)
+
+  path_tbl <- tibble(
+    pathway_id = names(path_names),
+    pathway_name = unname(path_names)
+  ) %>%
+    mutate(
+      pathway_name = str_remove(pathway_name, " - Escherichia coli.*$"),
+      pathway = paste0("KEGG | ", pathway_name)
+    )
+
+  gene_to_path <- KEGGREST::keggLink("pathway", org)
+
+  gene_path_tbl <- tibble(
+    gene_id = names(gene_to_path),
+    pathway_id = unname(gene_to_path)
+  )
+
+  gene_names <- KEGGREST::keggList(org)
+
+  gene_tbl <- tibble(
+    gene_id = names(gene_names),
+    gene_description = unname(gene_names)
+  ) %>%
+    mutate(
+      SYMBOL = str_extract(gene_description, "^[^,; ]+"),
+      SYMBOL = normalize_gene_symbol(SYMBOL)
+    ) %>%
+    filter(!is.na(SYMBOL))
+
+  kegg_df <- gene_path_tbl %>%
+    left_join(path_tbl, by = "pathway_id") %>%
+    left_join(gene_tbl, by = "gene_id") %>%
+    filter(!is.na(pathway), !is.na(SYMBOL)) %>%
+    distinct(pathway, SYMBOL)
+
+  kegg_sets <- split(kegg_df$SYMBOL, kegg_df$pathway)
+  kegg_sets <- lapply(kegg_sets, unique)
+
+  message("KEGG pathway sets loaded: ", length(kegg_sets))
+  kegg_sets
+}
+
+build_curated_zinc_modules <- function() {
+  curated_modules <- list(
+    "Zinc starvation / zinc import" = c(
+      "zinT", "znuA", "znuB", "znuC", "zupT"
+    ),
+
+    "Transition-metal homeostasis" = c(
+      "zinT", "znuA", "znuB", "znuC", "zupT",
+      "mntS", "mntH", "mgtS", "mgtA",
+      "bfr", "dps", "exbB", "exbD", "tonB",
+      "fur", "zur"
+    ),
+
+    "Oxidative stress / peroxide response" = c(
+      "ahpF", "ahpC", "katG", "katE",
+      "dps", "trxA", "trxB", "trxC",
+      "sodA", "sodB", "sodC", "grxA", "gor"
+    ),
+
+    "Envelope / phage-shock / protein stress" = c(
+      "pspA", "pspB", "pspC", "pspD", "pspE", "pspF", "pspG",
+      "rpoH", "rseA", "spy", "cpxP", "lon"
+    ),
+
+    "TCA cycle / respiratory remodeling" = c(
+      "sdhA", "sdhB", "sdhC", "sdhD",
+      "sucA", "sucB", "sucC", "sucD",
+      "acnA", "acnB", "fumA", "fumB", "fumC",
+      "mdh", "gltA", "icd", "mqo"
+    ),
+
+    "Fe-S / redox-linked metabolism" = c(
+      "iscS", "iscU", "iscA", "hscA", "hscB", "fdx",
+      "acnB", "fumA", "sdhB", "fnr", "hybA", "pflA", "lipA"
+    ),
+
+    "Threonine / serine catabolism (tdc module)" = c(
+      "tdcA", "tdcB", "tdcC", "tdcD", "tdcE", "tdcF", "tdcG", "tdcR",
+      "sdaA", "sdaB"
+    ),
+
+    "Amino-acid fermentation" = c(
+      "tdcD", "tdcE", "tdcF", "tdcG",
+      "pflB", "grcA", "pta", "ackA", "adhE", "eutE", "ldhA"
+    ),
+
+    "Propionate / short-chain fatty acid metabolism" = c(
+      "tdcD", "tdcE", "tdcF", "tdcG",
+      "scpA", "scpB", "scpC", "prpB", "prpC", "prpD", "prpE"
+    ),
+
+    "Tryptophan / indole metabolism" = c(
+      "tnaA", "tnaB"
+    ),
+
+    "Gluconate / galactitol utilization" = c(
+      "gntK", "gntU", "gntR",
+      "gatA", "gatB", "gatC", "gatD", "gatY",
+      "pfkA", "pfkB", "kbaY"
+    ),
+
+    "DNA replication / growth-state genes" = c(
+      "dnaA", "dnaN", "dnaB", "dnaC", "dnaG",
+      "dnaE", "dnaQ", "dnaX",
+      "holA", "holB", "holC", "holD",
+      "priA", "priB", "topA", "topAI"
+    )
+  )
+
+  lapply(curated_modules, normalize_gene_symbol)
+}
+
+
+# -----------------------------
+# 5. fgsea runner
+# -----------------------------
+
+run_fgsea_for_collection <- function(pathways, ranks, source_name, min_size = 2, max_size = 500) {
+  if (length(pathways) == 0) {
+    return(tibble())
+  }
+
+  pathways <- lapply(pathways, function(x) unique(normalize_gene_symbol(x)))
+  overlap_n <- vapply(pathways, function(x) sum(x %in% names(ranks)), integer(1))
+
+  overlap_summary <- tibble(
+    source = source_name,
+    pathway = names(pathways),
+    set_size_raw = lengths(pathways),
+    overlap_with_ranked_genes = overlap_n
+  )
+
+  readr::write_tsv(
+    overlap_summary,
+    file.path(path.expand(outdir), paste0("gene_set_overlap_", source_name, ".tsv"))
+  )
+
+  pathways <- pathways[overlap_n >= min_size & overlap_n <= max_size]
+
+  if (length(pathways) == 0) {
+    warning("No pathways in ", source_name, " passed overlap filters.")
+    return(tibble())
+  }
+
+  message("Running fgsea for ", source_name, " with ", length(pathways), " sets...")
+
+  res <- fgsea::fgsea(
+    pathways = pathways,
+    stats = ranks,
+    minSize = min_size,
+    maxSize = max_size,
+    eps = 0
+  )
+
+  res <- as.data.table(res)
+
+  if ("leadingEdge" %in% colnames(res)) {
+    res[, leadingEdge := vapply(
+      leadingEdge,
+      paste,
+      collapse = ", ",
+      FUN.VALUE = character(1)
+    )]
+  }
+
+  as_tibble(res) %>%
+    mutate(source = source_name) %>%
+    dplyr::relocate(source, pathway)
+}
+
+
+# -----------------------------
+# 6. Plotting
+# -----------------------------
+
+make_curated_module_dotplot <- function(
+    curated_res,
+    background_res,
+    outfile_pdf,
+    outfile_png,
+    extra_each_direction = 4,
+    padj_cutoff = 0.05
+) {
+  control_col <- "#4F8DCE"
+  zinc_col <- "#D7832F"
+
+  curated_df <- curated_res %>%
+    filter(!is.na(NES), is.finite(NES), !is.na(padj), padj < padj_cutoff) %>%
+    mutate(
+      module = pathway,
+      display_source = "Curated",
+      direction = ifelse(NES > 0, "zinc deprivation", "control"),
+      neglog10_padj = -log10(pmax(padj, 1e-300))
+    )
+
+  generic_terms <- c(
+    "biological_process", "metabolic process", "cellular process",
+    "primary metabolic process", "small molecule metabolic process",
+    "organic acid metabolic process", "carboxylic acid metabolic process",
+    "catalytic activity", "binding", "protein binding", "cytoplasm", "cytosol"
+  )
+
+  extra_df <- background_res %>%
+    filter(
+      source %in% c("EcoCyc", "GO_BP"),
+      !is.na(NES),
+      is.finite(NES),
+      !is.na(padj),
+      padj < padj_cutoff
+    ) %>%
+    mutate(
+      module = clean_pathway_label(pathway),
+      display_source = source,
+      direction = ifelse(NES > 0, "zinc deprivation", "control"),
+      neglog10_padj = -log10(pmax(padj, 1e-300)),
+      is_generic = str_detect(
+        str_to_lower(module),
+        paste(str_to_lower(generic_terms), collapse = "|")
+      )
+    ) %>%
+    filter(!is_generic) %>%
+    group_by(direction) %>%
+    arrange(padj, desc(abs(NES)), .by_group = TRUE) %>%
+    slice_head(n = extra_each_direction) %>%
+    ungroup() %>%
+    dplyr::select(-is_generic)
+
+  plot_df <- bind_rows(curated_df, extra_df) %>%
+    mutate(
+      module = str_squish(module),
+      module = str_replace(module, "^GO BP \\| GO:[0-9]+ \\| ", "GO: "),
+      module = str_replace(module, "^EcoCyc \\| ", "EcoCyc: "),
+      module = str_replace(module, "^KEGG \\| ", "KEGG: ")
+    ) %>%
+    distinct(module, .keep_all = TRUE) %>%
+    arrange(NES) %>%
+    mutate(module = forcats::fct_reorder(module, NES))
+
+  if (nrow(plot_df) == 0) {
+    stop("No modules/terms passed padj < ", padj_cutoff, ".", call. = FALSE)
+  }
+
+  readr::write_tsv(
+    plot_df %>%
+      arrange(NES) %>%
+      dplyr::select(
+        module, display_source, direction, NES, pval, padj,
+        neglog10_padj, size, leadingEdge
+      ),
+    file.path(dirname(outfile_pdf), "curated_plus_extra_module_fgsea_results.tsv")
+  )
+
+  x_lim <- max(abs(plot_df$NES), na.rm = TRUE) * 1.15
+
+  p <- ggplot(plot_df, aes(x = NES, y = module)) +
+    annotate(
+      "rect",
+      xmin = -x_lim,
+      xmax = 0,
+      ymin = -Inf,
+      ymax = Inf,
+      fill = control_col,
+      alpha = 0.08
+    ) +
+    annotate(
+      "rect",
+      xmin = 0,
+      xmax = x_lim,
+      ymin = -Inf,
+      ymax = Inf,
+      fill = zinc_col,
+      alpha = 0.08
+    ) +
+    geom_vline(
+      xintercept = 0,
+      linewidth = 0.55,
+      color = "black"
+    ) +
+    geom_point(
+      aes(size = neglog10_padj, fill = direction),
+      shape = 21,
+      color = "black",
+      stroke = 0.3,
+      alpha = 0.95
+    ) +
+    scale_fill_manual(
+      values = c(
+        "control" = control_col,
+        "zinc deprivation" = zinc_col
+      )
+    ) +
+    scale_size_continuous(
+      range = c(3.5, 8),
+      name = expression(-log[10]("padj"))
+    ) +
+    coord_cartesian(xlim = c(-x_lim, x_lim), clip = "off") +
+    labs(
+      x = paste0("GSEA enrichment score (padj < ", padj_cutoff, ")"),
+      y = NULL,
+      fill = "Enriched in"
+    ) +
+    theme_classic(base_size = 13) +
+    theme(
+      axis.text.y = element_text(size = 10.5, color = "black"),
+      axis.text.x = element_text(size = 11, color = "black"),
+      axis.title.x = element_text(size = 12),
+      axis.title.y = element_blank(),
+      legend.position = "bottom",
+      legend.title = element_text(size = 10),
+      legend.text = element_text(size = 9),
+      panel.grid.major.y = element_line(
+        color = "grey30",
+        linewidth = 0.35,
+        linetype = "dashed"
+      ),
+      panel.grid.major.x = element_line(
+        color = "grey85",
+        linewidth = 0.35
+      ),
+      plot.margin = margin(8, 8, 8, 8)
+    )
+
+  ggsave(outfile_pdf, p, width = 9, height = 11.6, useDingbats = FALSE)
+  ggsave(outfile_png, p, width = 9, height = 11.6, dpi = 400)
+
+  invisible(p)
+}
+
+make_signed_fgsea_dotplot <- function(
+    fgsea_res,
+    outfile_pdf,
+    outfile_png,
+    n_each_side = 12,
+    fdr_cutoff = 0.25
+) {
+  if (nrow(fgsea_res) == 0) {
+    warning("No fgsea results to plot.")
+    return(invisible(NULL))
+  }
+
+  plot_df <- fgsea_res %>%
+    filter(!is.na(NES), is.finite(NES), !is.na(padj)) %>%
+    mutate(
+      direction = ifelse(NES > 0, "zinc deprivation", "control"),
+      clean_label = clean_pathway_label(pathway),
+      neglog10_padj = -log10(pmax(padj, 1e-300))
+    ) %>%
+    filter(padj <= fdr_cutoff) %>%
+    group_by(direction) %>%
+    arrange(padj, desc(abs(NES)), .by_group = TRUE) %>%
+    slice_head(n = n_each_side) %>%
+    ungroup() %>%
+    mutate(
+      label = str_wrap(clean_label, width = 50),
+      label = forcats::fct_reorder(label, NES)
+    )
+
+  if (nrow(plot_df) == 0) return(invisible(NULL))
+
+  readr::write_tsv(
+    plot_df %>%
+      arrange(NES) %>%
+      dplyr::select(source, pathway, clean_label, direction, NES, pval, padj, size, leadingEdge),
+    file.path(dirname(outfile_pdf), paste0(tools::file_path_sans_ext(basename(outfile_pdf)), "_terms.tsv"))
+  )
+
+  p <- ggplot(plot_df, aes(x = NES, y = label)) +
+    geom_vline(xintercept = 0, linetype = "dashed", linewidth = 0.45, color = "grey55") +
+    geom_point(
+      aes(size = neglog10_padj, fill = direction),
+      shape = 21,
+      color = "black",
+      stroke = 0.25,
+      alpha = 0.95
+    ) +
+    scale_fill_manual(values = c("control" = "#4F8DCE", "zinc deprivation" = "#D7832F")) +
+    scale_size_continuous(range = c(2.5, 8), name = expression(-log[10]("padj"))) +
+    labs(
+      x = paste0("GSEA enrichment score (padj < ", fdr_cutoff, ")"),
+      y = NULL,
+      fill = "Enriched in"
+    ) +
+    theme_classic(base_size = 13) +
+    theme(
+      axis.text.y = element_text(size = 9.5, color = "black"),
+      axis.text.x = element_text(size = 11, color = "black"),
+      axis.title.x = element_text(size = 12),
+      legend.position = "right"
+    )
+
+  ggsave(outfile_pdf, p, width = 8.5, height = 6.2, useDingbats = FALSE)
+  ggsave(outfile_png, p, width = 8.5, height = 6.2, dpi = 400)
+
+  invisible(p)
+}
+
+
+# -----------------------------
+# 7. Main execution
+# -----------------------------
+
+message("Output directory: ", path.expand(outdir))
+message("Reading DE results from: ", path.expand(de_results_file))
+
+de_df <- read_any_table(de_results_file)
+ranks <- make_ranked_vector(de_df, flip_sign = flip_sign)
+
+readr::write_tsv(
+  tibble(gene = names(ranks), rank_metric = as.numeric(ranks)),
+  file.path(path.expand(outdir), "ranked_gene_list_for_fgsea.tsv")
+)
+
+ecocyc_sets <- build_ecocyc_sets(ecocyc_membership_file)
+go_bp_sets <- build_go_bp_sets()
+curated_sets <- build_curated_zinc_modules()
+
+if (include_kegg) {
+  kegg_sets <- build_kegg_sets(org = "eco")
+} else {
+  kegg_sets <- list()
+}
+
+ecocyc_res <- run_fgsea_for_collection(
+  pathways = ecocyc_sets,
+  ranks = ranks,
+  source_name = "EcoCyc",
+  min_size = min_size,
+  max_size = max_size
+)
+
+go_res <- run_fgsea_for_collection(
+  pathways = go_bp_sets,
+  ranks = ranks,
+  source_name = "GO_BP",
+  min_size = min_size,
+  max_size = max_size
+)
+
+curated_res <- run_fgsea_for_collection(
+  pathways = curated_sets,
+  ranks = ranks,
+  source_name = "Curated_modules",
+  min_size = 2,
+  max_size = 100
+)
+
+kegg_res <- run_fgsea_for_collection(
+  pathways = kegg_sets,
+  ranks = ranks,
+  source_name = "KEGG",
+  min_size = min_size,
+  max_size = max_size
+)
+
+fgsea_res <- bind_rows(curated_res, ecocyc_res, go_res, kegg_res) %>%
+  arrange(padj, desc(abs(NES)))
+
+readr::write_tsv(
+  fgsea_res,
+  file.path(path.expand(outdir), "fgsea_EcoCyc_GO_KEGG_all_results.tsv")
+)
+
+fgsea_sig <- fgsea_res %>%
+  filter(!is.na(padj), padj <= plot_fdr_cutoff) %>%
+  arrange(NES)
+
+readr::write_tsv(
+  fgsea_sig,
+  file.path(path.expand(outdir), paste0("fgsea_results_FDR_", plot_fdr_cutoff, ".tsv"))
+)
+
+make_curated_module_dotplot(
+  curated_res = curated_res,
+  background_res = bind_rows(ecocyc_res, go_res),
+  outfile_pdf = file.path(path.expand(outdir), "fgsea_curated_module_main_panel.pdf"),
+  outfile_png = file.path(path.expand(outdir), "fgsea_curated_module_main_panel.png"),
+  extra_each_direction = 4,
+  padj_cutoff = padj_cutoff_main
+)
+
+make_signed_fgsea_dotplot(
+  fgsea_res = fgsea_res,
+  outfile_pdf = file.path(path.expand(outdir), "fgsea_top_terms_dotplot.pdf"),
+  outfile_png = file.path(path.expand(outdir), "fgsea_top_terms_dotplot.png"),
+  n_each_side = 12,
+  fdr_cutoff = plot_fdr_cutoff
+)
+
+message("Done.")
+message("Main result table:")
+message("  ", file.path(path.expand(outdir), "fgsea_EcoCyc_GO_KEGG_all_results.tsv"))
+message("Main panel:")
+message("  ", file.path(path.expand(outdir), "fgsea_curated_module_main_panel.pdf"))
+message("  ", file.path(path.expand(outdir), "fgsea_curated_module_main_panel.png"))
+message("Supplemental/top-term plot:")
+message("  ", file.path(path.expand(outdir), "fgsea_top_terms_dotplot.pdf"))
+message("  ", file.path(path.expand(outdir), "fgsea_top_terms_dotplot.png"))
+```
+
+## Software session
+
+```{r session}
+sessionInfo()
+```

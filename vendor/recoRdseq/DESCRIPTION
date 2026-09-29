@@ -1,0 +1,61 @@
+Package: recoRdseq
+Type: Package
+Title: Secondary Analysis of Record-Seq Data
+Version: 0.99.0
+Authors@R: c(
+    person("Tanmay", "Tanna",
+        email = "ttanna@ethz.ch",
+        role = c("aut", "cre"),
+        comment = c(ORCID = "0000-0002-1150-0188")),
+    person(given = "None", family = "Declared", role = "fnd")
+    )
+Description:
+    Provides a complete toolkit for secondary analysis of Record-seq
+    (transcriptional recording) data.
+    Starting from featureCounts-style genome count matrices, the package
+    supports sample quality control, outlier detection, flexible
+    normalization (DESeq2 VST/rlog, TMM, total-count, RT-Cas1/Cas2), and
+    differential abundance analysis via DESeq2, edgeR, or a bespoke
+    Wilcoxon rank-sum test adapted for sparse spacer-acquisition data.
+    All results are stored in a SummarizedExperiment container and
+    publication-ready visualizations (bar charts, PCA, UMAP, heatmaps,
+    volcano plots) are generated using ggplot2 with a Nature-style
+    color palette.
+License: MIT + file LICENSE
+Encoding: UTF-8
+NeedsCompilation: no
+LazyData: false
+Depends: R (>= 4.5.0)
+Imports:
+    SummarizedExperiment,
+    S4Vectors,
+    DESeq2,
+    edgeR,
+    matrixStats,
+    ggplot2,
+    pheatmap,
+    grDevices,
+    stats,
+    utils,
+    withr
+Suggests:
+    umap,
+    apeglm,
+    ggrepel,
+    BiocStyle,
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+biocViews:
+    RNASeq,
+    Sequencing,
+    GeneExpression,
+    QualityControl,
+    DifferentialExpression,
+    Normalization,
+    Visualization
+URL: https://github.com/plattlab
+BugReports: https://support.bioconductor.org/tag/recoRdseq
+RoxygenNote: 7.3.3
+VignetteBuilder: knitr

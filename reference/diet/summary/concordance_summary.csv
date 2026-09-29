@@ -1,0 +1,9 @@
+comparison,x,y,pearson_r,spearman_rho,n_union_degs
+chow_vs_starch,in_vivo_1 cyaA log2FC,in_vivo_1 yceQ log2FC,0.8643358288109523,0.8225361671468581,765
+chow_vs_starch,in_vivo_2 cyaA log2FC,in_vivo_2 yceQ log2FC,0.8061729608332018,0.6101014323009799,1024
+chow_vs_starch,in_vivo_1 cyaA log2FC,in_vivo_2 cyaA log2FC,0.5998397347366095,0.40694558522987884,1082
+chow_vs_starch,in_vivo_1 yceQ log2FC,in_vivo_2 yceQ log2FC,0.7089307819021421,0.6071150345502287,889
+starch_state,in_vivo_1 cyaA log2FC,in_vivo_1 yceQ log2FC,0.7906295638329701,0.7900760506957867,409
+starch_state,in_vivo_2 cyaA log2FC,in_vivo_2 yceQ log2FC,0.4610537932177907,0.4087776560961573,714
+starch_state,in_vivo_1 cyaA log2FC,in_vivo_2 cyaA log2FC,0.44213482520991154,0.42826234553784953,663
+starch_state,in_vivo_1 yceQ log2FC,in_vivo_2 yceQ log2FC,0.6982679713425561,0.7022005119165101,493

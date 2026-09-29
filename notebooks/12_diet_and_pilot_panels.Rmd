@@ -1,0 +1,1312 @@
+---
+title: "In vivo output and diet manuscript panels"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+Figure 4B/D/E/F and S9/S10. Reference tables reproduce the exact displayed gene sets. Separate notebooks recompute DE, calibration and enrichment for comparison. The panel IDs below follow the September figure set rather than the earlier source numbering.
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## Existing panel workflow
+
+```{r step-1}
+#!/usr/bin/env Rscript
+
+# Regenerate Figure 4 diet panels and associated supplementary panels.
+# Main Figure 4 uses the second SPF cohort (WT013 / in_vivo_2), matching the
+# currently assembled figure. The first SPF cohort (WT011 / in_vivo_1) is used
+# as an independent supplementary cohort. pRseq2 is excluded from every diet,
+# validation, concordance, starch-state and colonization panel.
+
+suppressPackageStartupMessages({
+  library(cowplot)
+  library(dplyr)
+  library(ggplot2)
+  library(ggrepel)
+  library(readr)
+  library(scales)
+  library(stringr)
+  library(tidyr)
+})
+
+options(stringsAsFactors = FALSE)
+set.seed(41)
+
+root <- normalizePath(getwd())
+diet_results <- file.path(root, "reference", "diet")
+main_out <- file.path(root, "results", "figure4", "panels")
+supp_out <- file.path(
+  root, "results", "figure4", "supplement"
+)
+derived_out <- file.path(root, "results", "figure4", "tables")
+dir.create(main_out, recursive = TRUE, showWarnings = FALSE)
+dir.create(supp_out, recursive = TRUE, showWarnings = FALSE)
+dir.create(derived_out, recursive = TRUE, showWarnings = FALSE)
+
+col_chow <- "#538BCE"
+col_chow_light <- "#A9C3E3"
+col_starch <- "#42BB7F"
+col_starch_light <- "#A4DDBF"
+col_starch1 <- "#8CCF9D"
+col_starch2 <- "#1F8F5B"
+col_cyaA <- "#2A9D8F"
+col_yceQ <- "#C85A7C"
+col_hldD <- "#538BCE"
+col_hemN <- "#6B55B3"
+col_grey <- "#BDBDBD"
+col_dark_grey <- "#4D4D4D"
+col_discordant <- "#D96B52"
+
+construct_levels <- c("pRseq3-cyaA", "pRseq3-yceQ")
+construct_colours <- c("pRseq3-cyaA" = col_cyaA, "pRseq3-yceQ" = col_yceQ)
+
+theme_chm <- theme_classic(base_size = 8.2, base_family = "sans") +
+  theme(
+    axis.line = element_line(linewidth = 0.35, colour = "black"),
+    axis.ticks = element_line(linewidth = 0.30, colour = "black"),
+    axis.ticks.length = grid::unit(1.4, "mm"),
+    axis.text = element_text(size = 7, colour = "black"),
+    axis.title = element_text(size = 8, colour = "black"),
+    legend.text = element_text(size = 6.7),
+    legend.title = element_text(size = 7),
+    legend.key.height = grid::unit(3.2, "mm"),
+    legend.key.width = grid::unit(4.0, "mm"),
+    strip.background = element_blank(),
+    strip.text = element_text(size = 7.2, face = "bold", colour = "black"),
+    plot.title = element_text(size = 8.3, face = "bold", hjust = 0.5),
+    plot.margin = margin(4, 5, 4, 4)
+  )
+
+save_panel <- function(plot, filename, width, height) {
+  ggsave(
+    filename = filename,
+    plot = plot,
+    device = grDevices::pdf,
+    width = width,
+    height = height,
+    units = "in",
+    bg = "white",
+    family = "Helvetica",
+    useDingbats = FALSE
+  )
+}
+
+tag_plot <- function(plot, tag) {
+  ggdraw(plot) +
+    draw_label(tag, x = 0.012, y = 0.990, hjust = 0, vjust = 1,
+               fontface = "bold", size = 14, fontfamily = "Helvetica")
+}
+
+recode_construct <- function(x) {
+  recode(
+    as.character(x),
+    "pRec3-cyaA" = "pRseq3-cyaA",
+    "pRec3-yceQ" = "pRseq3-yceQ",
+    "pRec3_cyaA" = "pRseq3-cyaA",
+    "pRec3_yceQ" = "pRseq3-yceQ"
+  )
+}
+
+dataset_label <- c(
+  "in_vivo_1" = "First SPF cohort",
+  "in_vivo_2" = "Second SPF cohort"
+)
+dataset_file_label <- c(
+  "iv1" = "First SPF cohort",
+  "iv2" = "Second SPF cohort"
+)
+
+# ---------------------------------------------------------------------------
+# Values are recalculated from the WT009 sample summary and gene-count matrix.
+# ---------------------------------------------------------------------------
+
+wt9_summary <- read.delim(
+  file.path(root, "data", "pilot", "summarystats_merged.txt"),
+  check.names = FALSE
+)
+wt9_gene_counts <- read.delim(
+  file.path(
+    root, "data", "pilot", "countsMatrices",
+    "genomeCounts.txt"
+  ),
+  check.names = FALSE
+)
+
+wt9_coverage <- tibble(
+  sampleName = names(wt9_gene_counts)[-(1:6)],
+  genome_recovery = colSums(wt9_gene_counts[, -(1:6)] > 0) /
+    nrow(wt9_gene_counts) * 100
+)
+
+figure_4b_values <- wt9_summary %>%
+  filter(Time == 24, Plasmid %in% c(
+    "pFS1113", "pRec3-cyaA", "pRec3-yceQ", "pRec3-hldD", "pRec3-hemN"
+  )) %>%
+  inner_join(wt9_coverage, by = "sampleName") %>%
+  mutate(
+    construct = recode(
+      Plasmid,
+      "pFS1113" = "pRseq2",
+      "pRec3-cyaA" = "pRseq3-cyaA",
+      "pRec3-yceQ" = "pRseq3-yceQ",
+      "pRec3-hldD" = "pRseq3-hldD",
+      "pRec3-hemN" = "pRseq3-hemN"
+    ),
+    construct = factor(
+      construct,
+      levels = c("pRseq3-cyaA", "pRseq3-yceQ", "pRseq3-hldD", "pRseq3-hemN", "pRseq2")
+    )
+  )
+
+figure_4b_medians <- figure_4b_values %>%
+  group_by(construct) %>%
+  summarise(
+    n = n(),
+    median_genome_spacers = median(genomeCounts),
+    median_genome_recovery = median(genome_recovery),
+    .groups = "drop"
+  )
+
+write_csv(
+  figure_4b_values %>%
+    select(sampleName, Mouse, construct, genomeCounts, genome_recovery),
+  file.path(derived_out, "Figure_4B_WT009_sample_values.csv")
+)
+write_csv(
+  figure_4b_medians,
+  file.path(derived_out, "Figure_4B_WT009_construct_medians.csv")
+)
+
+figure_4b_colours <- c(
+  "pRseq3-cyaA" = col_cyaA,
+  "pRseq3-yceQ" = col_yceQ,
+  "pRseq3-hldD" = col_hldD,
+  "pRseq3-hemN" = col_hemN,
+  "pRseq2" = "#9B9B9B"
+)
+reference_b <- figure_4b_medians %>% filter(construct == "pRseq2")
+reference_spacers <- reference_b$median_genome_spacers
+reference_recovery <- reference_b$median_genome_recovery
+
+figure_4b_core <- ggplot(
+  figure_4b_values,
+  aes(genomeCounts, genome_recovery, colour = construct)
+) +
+  geom_hline(
+    yintercept = reference_recovery * c(1.4, 1.8),
+    linetype = "dashed", linewidth = 0.32, colour = "black"
+  ) +
+  geom_vline(
+    xintercept = reference_spacers * c(1, 2.2, 4.7),
+    linetype = "dashed", linewidth = 0.32, colour = "black"
+  ) +
+  geom_point(size = 1.55, alpha = 0.40, stroke = 0) +
+  geom_point(
+    data = figure_4b_medians,
+    aes(median_genome_spacers, median_genome_recovery, fill = construct),
+    inherit.aes = FALSE,
+    shape = 23, size = 3.15, stroke = 0.55, colour = "black"
+  ) +
+  annotate("text", x = 1150, y = reference_recovery * 1.4 + 1.5,
+           label = "1.4X", hjust = 0, fontface = "bold", size = 2.35) +
+  annotate("text", x = 1150, y = reference_recovery * 1.8 + 1.5,
+           label = "1.8X", hjust = 0, fontface = "bold", size = 2.35) +
+  annotate("text", x = reference_spacers * 2.2, y = 1.5,
+           label = "2.2X", hjust = 1.10, fontface = "bold", size = 2.35) +
+  annotate("text", x = reference_spacers * 4.7, y = 1.5,
+           label = "4.7X", hjust = -0.10, fontface = "bold", size = 2.35) +
+  scale_colour_manual(values = figure_4b_colours, drop = FALSE) +
+  scale_fill_manual(values = figure_4b_colours, guide = "none") +
+  scale_x_log10(
+    limits = c(1e3, 1.45e5),
+    breaks = c(3e3, 1e4, 3e4, 1e5),
+    labels = c("3E+3", "1E+4", "3E+4", "1E+5")
+  ) +
+  scale_y_continuous(
+    limits = c(0, 82), breaks = c(20, 40, 60, 80),
+    expand = expansion(mult = c(0, 0))
+  ) +
+  labs(
+    x = expression("genome-aligning spacer counts  (" * log[10] * " scale)"),
+    y = "genome recovery (% genes)",
+    colour = NULL
+  ) +
+  theme_chm +
+  theme(
+    legend.position = "right",
+    legend.key.height = grid::unit(3.0, "mm"),
+    legend.key.width = grid::unit(2.5, "mm"),
+    legend.text = element_text(size = 6.2),
+    axis.text = element_text(size = 6.5),
+    axis.title = element_text(size = 7.1),
+    plot.margin = margin(5, 3, 4, 5)
+  )
+
+figure_4b <- tag_plot(figure_4b_core, "B")
+save_panel(
+  figure_4b,
+  file.path(main_out, "Figure_4B_in_vivo_recording_efficiency.pdf"),
+  3.05, 2.40
+)
+
+# ---------------------------------------------------------------------------
+# Figure 4D: longitudinal genome-aligning spacer output in the second cohort.
+# This is the cohort used in the current main figure. Only nomenclature and
+# rendering are changed; the underlying WT013 values are retained.
+# ---------------------------------------------------------------------------
+
+wt13 <- read.delim(
+  file.path(root, "data", "diet", "primary_sample_summary.txt"),
+  check.names = FALSE
+) %>%
+  filter(Plasmid %in% c("pRec3-cyaA", "pRec3-yceQ")) %>%
+  mutate(
+    construct = factor(recode_construct(Plasmid), levels = construct_levels),
+    Diet = factor(Diet, levels = c("chow", "starch")),
+    Time = factor(Time, levels = c(12, 24, 48, 72, 96))
+  )
+
+figure_4d_summary <- wt13 %>%
+  group_by(Time, Diet, construct) %>%
+  summarise(
+    n = sum(!is.na(genomeCounts)),
+    mean_spacers = mean(genomeCounts, na.rm = TRUE),
+    sem_spacers = sd(genomeCounts, na.rm = TRUE) / sqrt(n),
+    .groups = "drop"
+  )
+
+write_csv(
+  wt13 %>% select(sampleName, Mouse, Time, Diet, construct, genomeCounts),
+  file.path(derived_out, "Figure_4D_second_SPF_cohort_genome_spacer_values.csv")
+)
+write_csv(
+  figure_4d_summary,
+  file.path(derived_out, "Figure_4D_second_SPF_cohort_genome_spacer_summary.csv")
+)
+
+figure_4d_core <- ggplot(
+  figure_4d_summary,
+  aes(construct, mean_spacers, fill = Diet)
+) +
+  geom_col(
+    position = position_dodge(width = 0.72),
+    width = 0.66,
+    colour = "black",
+    linewidth = 0.28
+  ) +
+  geom_errorbar(
+    aes(
+      ymin = pmax(0, mean_spacers - sem_spacers),
+      ymax = mean_spacers + sem_spacers
+    ),
+    position = position_dodge(width = 0.72),
+    width = 0.18,
+    linewidth = 0.30
+  ) +
+  facet_grid(. ~ Time, labeller = labeller(Time = function(x) paste0(x, " h"))) +
+  scale_fill_manual(values = c(chow = col_chow, starch = col_starch)) +
+  scale_y_continuous(
+    labels = label_scientific(digits = 1),
+    breaks = c(0, 1e5, 2e5, 3e5),
+    limits = c(0, 3.15e5),
+    expand = expansion(mult = c(0, 0.01))
+  ) +
+  labs(x = NULL, y = "Genome-aligning spacer counts", fill = NULL) +
+  theme_chm +
+  theme(
+    axis.text.x = element_text(angle = 47, hjust = 1, vjust = 1, size = 6.4),
+    legend.position = c(0.055, 0.97),
+    legend.justification = c(0, 1),
+    legend.direction = "vertical",
+    legend.background = element_rect(fill = alpha("white", 0.82), colour = NA),
+    panel.spacing.x = grid::unit(1.6, "mm")
+  )
+
+figure_4d <- tag_plot(figure_4d_core, "D")
+save_panel(
+  figure_4d,
+  file.path(main_out, "Figure_4D_longitudinal_genome_aligning_spacers.pdf"),
+  5.20, 2.55
+)
+
+# ---------------------------------------------------------------------------
+# Construct-level chow-versus-starch volcano plots. These use the calibrated
+# DESeq2 contrasts supplied in chow_vs_starch and are not timepoint-specific.
+# ---------------------------------------------------------------------------
+
+read_diet_de <- function(dataset, construct_short) {
+  read_csv(
+    file.path(
+      diet_results, "de_lists", "diet_calibrated",
+      paste0(dataset, "_", construct_short, "_all.csv")
+    ),
+    show_col_types = FALSE
+  ) %>%
+    mutate(
+      calibrated_sig = as.logical(calibrated_sig),
+      sig = as.logical(sig),
+      construct_label = recode_construct(construct)
+    )
+}
+
+volcano_plot <- function(df, construct_label, show_legend = TRUE) {
+  df <- df %>%
+    mutate(
+      neg_log10_padj = -log10(pmax(calibrated_padj, 1e-300)),
+      status = case_when(
+        calibrated_sig & calibrated_log2FoldChange < 0 ~ "Chow enriched",
+        calibrated_sig & calibrated_log2FoldChange > 0 ~ "Starch enriched",
+        sig & !calibrated_sig ~ "Removed by state calibration",
+        TRUE ~ "Not significant"
+      ),
+      status = factor(
+        status,
+        levels = c(
+          "Chow enriched", "Starch enriched",
+          "Removed by state calibration", "Not significant"
+        )
+      )
+    )
+
+  labels <- df %>%
+    filter(calibrated_sig, is.finite(calibrated_padj)) %>%
+    arrange(calibrated_padj, desc(abs(calibrated_log2FoldChange))) %>%
+    slice_head(n = 6)
+
+  ggplot(df, aes(calibrated_log2FoldChange, neg_log10_padj, colour = status)) +
+    geom_point(aes(alpha = status), size = 0.72, stroke = 0) +
+    geom_vline(
+      xintercept = c(-0.5, 0.5), linetype = "dashed",
+      linewidth = 0.25, colour = "#555555"
+    ) +
+    geom_hline(
+      yintercept = -log10(0.05), linetype = "dashed",
+      linewidth = 0.25, colour = "#555555"
+    ) +
+    geom_text_repel(
+      data = labels,
+      aes(label = geneID),
+      size = 2.05,
+      min.segment.length = 0,
+      box.padding = 0.14,
+      point.padding = 0.08,
+      max.overlaps = Inf,
+      seed = 41,
+      show.legend = FALSE
+    ) +
+    annotate(
+      "text", x = -Inf, y = Inf,
+      label = paste0("DEGs: ", sum(df$calibrated_sig, na.rm = TRUE)),
+      hjust = -0.05, vjust = 1.15, size = 2.6, family = "sans"
+    ) +
+    scale_colour_manual(
+      values = c(
+        "Chow enriched" = col_chow,
+        "Starch enriched" = col_starch,
+        "Removed by state calibration" = "#8F8F8F",
+        "Not significant" = col_grey
+      ),
+      drop = FALSE
+    ) +
+    scale_alpha_manual(
+      values = c(
+        "Chow enriched" = 0.90,
+        "Starch enriched" = 0.90,
+        "Removed by state calibration" = 0.48,
+        "Not significant" = 0.22
+      ),
+      guide = "none"
+    ) +
+    labs(
+      x = expression(log[2] * "FC (starch vs chow)"),
+      y = expression(-log[10] * " adjusted P"),
+      colour = NULL,
+      title = construct_label
+    ) +
+    theme_chm +
+    theme(
+      legend.position = if (show_legend) "bottom" else "none",
+      legend.direction = "horizontal",
+      legend.box = "horizontal",
+      legend.margin = margin(0, 0, 0, 0),
+      plot.title = element_text(size = 8.2, face = "plain", hjust = 0.5)
+    ) +
+    guides(colour = guide_legend(nrow = 1, byrow = TRUE, override.aes = list(alpha = 0.9, size = 1.5)))
+}
+
+build_volcano_pair <- function(dataset, tag) {
+  cya <- read_diet_de(dataset, "cyaA")
+  yce <- read_diet_de(dataset, "yceQ")
+  write_csv(cya, file.path(derived_out, paste0(dataset, "_pRseq3_cyaA_calibrated_DE_table.csv")))
+  write_csv(yce, file.path(derived_out, paste0(dataset, "_pRseq3_yceQ_calibrated_DE_table.csv")))
+
+  p1_for_legend <- volcano_plot(cya, "pRseq3-cyaA", TRUE)
+  legend <- get_legend(p1_for_legend)
+  pair <- plot_grid(
+    volcano_plot(cya, "pRseq3-cyaA", FALSE),
+    volcano_plot(yce, "pRseq3-yceQ", FALSE),
+    nrow = 1,
+    align = "hv",
+    axis = "tblr",
+    rel_widths = c(1, 1)
+  )
+  combined <- plot_grid(pair, legend, ncol = 1, rel_heights = c(1, 0.12))
+  list(plot = tag_plot(combined, tag), cya = cya, yce = yce)
+}
+
+main_volcano <- build_volcano_pair("iv2", "F")
+save_panel(
+  main_volcano$plot,
+  file.path(main_out, "Figure_4E_second_SPF_cohort_construct_volcanoes.pdf"),
+  7.00, 3.25
+)
+
+supp_volcano <- build_volcano_pair("iv1", "A")
+save_panel(
+  supp_volcano$plot,
+  file.path(supp_out, "Figure_S9A_first_SPF_cohort_construct_volcanoes.pdf"),
+  7.00, 3.25
+)
+
+# ---------------------------------------------------------------------------
+# SPF-versus-monocolonized pathway contrasts. The input tables were produced
+# from genes significant in the same direction in both pRseq3 constructs.
+# Three non-redundant terms per comparison class are retained for legibility.
+# ---------------------------------------------------------------------------
+
+pathway_group_order <- c(
+  "chow shared", "chow SPF only", "starch shared", "starch SPF only"
+)
+pathway_group_labels <- c(
+  "chow shared" = "Chow: shared with monocolonized",
+  "chow SPF only" = "Chow: SPF only",
+  "starch shared" = "Starch: shared with monocolonized",
+  "starch SPF only" = "Starch: SPF only"
+)
+
+# Use complete, biologically meaningful labels. Long source names are shortened
+# only with explicit abbreviations; they are never clipped with an ellipsis.
+mono_pathway_label <- function(family_key, short_name, source, pathway_name) {
+  source_name <- if_else(
+    source == "GO",
+    str_replace(pathway_name, "^.* \\| ", ""),
+    pathway_name
+  )
+  source_name <- source_name %>%
+    str_replace(regex("^superpathway of ", ignore_case = TRUE), "Superpathway: ") %>%
+    str_replace(regex(" biosynthetic process$", ignore_case = TRUE), " biosynthesis") %>%
+    str_replace(regex(" degradation$", ignore_case = TRUE), " catabolism") %>%
+    str_replace(regex(" transporter activity$", ignore_case = TRUE), " transport")
+
+  case_when(
+    family_key == "glycerol_and_glycerophosphodiester_deg" ~ "Glycerol/GPD catabolism",
+    family_key == "5_aminoimidazole_ribonucleotide_biosyn" ~ "AIR biosynthesis",
+    family_key == "superpathway_of_5_aminoimidazole_ribon" ~ "AIR biosynthesis superpathway",
+    family_key == "superpathway_of_purine_deoxyribonucleo" ~ "Purine deoxyribonucleoside catabolism",
+    family_key == "abc_type_oligosaccharide_transporter_a" ~ "ABC-type oligosaccharide transport",
+    family_key == "disaccharide_transmembrane_transporter" ~ "Disaccharide transmembrane transport",
+    family_key == "l_lactate_dehydrogenase_nad_activity" ~ "L-lactate DH (NAD+) activity",
+    family_key == "l_2_hydroxycarboxylate_dehydrogenase" ~ "L-2-hydroxycarboxylate DH activity",
+    family_key == "indole_containing_compound_biosyntheti" ~ "Indole-compound biosynthesis",
+    str_detect(short_name, fixed("...")) ~ source_name,
+    TRUE ~ short_name
+  )
+}
+
+prepare_mono_pathways <- function(dataset, n_per_group = 3) {
+  read_csv(
+    file.path(
+      diet_results, "monocolonized", "pathways",
+      paste0(dataset, "_concordant_selected.csv")
+    ),
+    show_col_types = FALSE
+  ) %>%
+    mutate(plot_group = factor(plot_group, levels = pathway_group_order)) %>%
+    group_by(plot_group) %>%
+    arrange(pvalue, padj, desc(overlap_n), .by_group = TRUE) %>%
+    slice_head(n = n_per_group) %>%
+    ungroup() %>%
+    mutate(
+      group_label = factor(
+        pathway_group_labels[as.character(plot_group)],
+        levels = pathway_group_labels[pathway_group_order]
+      ),
+      strength = -log10(pmax(pvalue, 1e-300)),
+      signed_strength = if_else(display_direction == "starch", strength, -strength),
+      label = mono_pathway_label(family_key, short_name, source, pathway_name)
+    ) %>%
+    arrange(group_label, signed_strength) %>%
+    mutate(
+      label_key = factor(
+        paste(row_number(), label, sep = "__"),
+        levels = paste(row_number(), label, sep = "__")
+      )
+    )
+}
+
+mono_pathway_plot <- function(dataset, tag) {
+  df <- prepare_mono_pathways(dataset)
+  stopifnot(!any(str_detect(df$label, fixed("..."))))
+  df <- df %>%
+    mutate(
+      group_index = match(as.character(plot_group), pathway_group_order)
+    ) %>%
+    arrange(group_index, signed_strength) %>%
+    mutate(
+      display_index = row_number() + (group_index - 1) * 0.85,
+      y = max(display_index) + 1 - display_index
+    )
+
+  section_df <- df %>%
+    group_by(group_index, group_label) %>%
+    summarise(
+      ymin = min(y) - 0.42,
+      ymax = max(y) + 0.42,
+      label_y = max(y) + 0.63,
+      .groups = "drop"
+    )
+
+  write_csv(
+    df %>% select(-label_key),
+    file.path(derived_out, paste0(dataset, "_SPF_monocolonized_pathways_plotted.csv"))
+  )
+  max_abs <- max(abs(df$signed_strength), na.rm = TRUE) * 1.08
+
+  core <- ggplot(df, aes(signed_strength, y)) +
+    annotate("rect", xmin = -Inf, xmax = 0, ymin = -Inf, ymax = Inf, fill = "#EAF3FB") +
+    annotate("rect", xmin = 0, xmax = Inf, ymin = -Inf, ymax = Inf, fill = "#EDF8EF") +
+    geom_rect(
+      data = section_df,
+      aes(xmin = -Inf, xmax = Inf, ymin = ymin, ymax = ymax),
+      inherit.aes = FALSE, fill = NA, colour = "#B8B8B8", linewidth = 0.25
+    ) +
+    geom_vline(xintercept = 0, colour = "black", linewidth = 0.42) +
+    geom_hline(
+      data = df, aes(yintercept = y), inherit.aes = FALSE,
+      linetype = "dashed", linewidth = 0.22, colour = "#A7A7A7"
+    ) +
+    geom_point(
+      aes(size = overlap_n, fill = display_direction),
+      shape = 21, colour = "#333333", stroke = 0.28, alpha = 0.94
+    ) +
+    geom_text(
+      data = section_df,
+      aes(x = -max_abs * 0.98, y = label_y, label = group_label),
+      inherit.aes = FALSE, hjust = 0, vjust = 0,
+      size = 2.35, fontface = "bold", family = "Helvetica"
+    ) +
+    scale_fill_manual(values = c(chow = col_chow, starch = col_starch), guide = "none") +
+    scale_size_continuous(range = c(1.8, 4.8), breaks = pretty_breaks(3), name = "Genes") +
+    scale_x_continuous(limits = c(-max_abs, max_abs), breaks = pretty_breaks(5)) +
+    scale_y_continuous(
+      breaks = df$y, labels = df$label,
+      expand = expansion(add = c(0.40, 0.90))
+    ) +
+    labs(
+      x = expression("Signed " * -log[10] * " P"),
+      y = NULL,
+      caption = "Chow-enriched < 0     |     > 0 Starch-enriched"
+    ) +
+    theme_minimal(base_size = 8.0, base_family = "sans") +
+    theme(
+      panel.grid = element_blank(),
+      axis.line.x = element_line(colour = "black", linewidth = 0.35),
+      axis.text = element_text(size = 6.7, colour = "black"),
+      axis.title.x = element_text(size = 8, colour = "black"),
+      legend.position = "bottom",
+      legend.key.height = grid::unit(3.0, "mm"),
+      plot.caption = element_text(size = 6.5, hjust = 0.5, colour = "black"),
+      plot.margin = margin(8, 7, 3, 9)
+    )
+  tag_plot(core, tag)
+}
+
+figure_4g <- mono_pathway_plot("iv2", "G")
+save_panel(
+  figure_4g,
+  file.path(main_out, "Figure_4F_second_SPF_cohort_monocolonized_pathways.pdf"),
+  7.00, 4.25
+)
+
+figure_s8b <- mono_pathway_plot("iv1", "B")
+save_panel(
+  figure_s8b,
+  file.path(supp_out, "Figure_S9B_first_SPF_cohort_monocolonized_pathways.pdf"),
+  7.00, 4.25
+)
+
+# ---------------------------------------------------------------------------
+# Cross-cohort concordance for the diet contrast.
+# ---------------------------------------------------------------------------
+
+concordance_table <- function(df_first, df_second, lfc_col, sig_col, mode) {
+  de_intersection <- intersect(
+    df_first$geneID[which(df_first[[sig_col]])],
+    df_second$geneID[which(df_second[[sig_col]])]
+  )
+  out <- inner_join(
+    df_first %>%
+      select(geneID, first = all_of(lfc_col), first_sig = all_of(sig_col)),
+    df_second %>%
+      select(geneID, second = all_of(lfc_col), second_sig = all_of(sig_col)),
+    by = "geneID"
+  ) %>%
+    filter(
+      geneID %in% de_intersection,
+      first_sig & second_sig,
+      is.finite(first),
+      is.finite(second)
+    )
+
+  stopifnot(
+    nrow(out) == length(intersect(de_intersection, out$geneID)),
+    all(out$first_sig & out$second_sig),
+    !anyDuplicated(out$geneID)
+  )
+
+  if (mode == "diet") {
+    out <- out %>%
+      mutate(
+        status = case_when(
+          first < 0 & second < 0 ~ "Chow in both",
+          first > 0 & second > 0 ~ "Starch in both",
+          TRUE ~ "Discordant"
+        )
+      )
+  } else {
+    out <- out %>%
+      mutate(
+        status = case_when(
+          first < 0 & second < 0 ~ "Starch state 1 in both",
+          first > 0 & second > 0 ~ "Starch state 2 in both",
+          TRUE ~ "Discordant"
+        )
+      )
+  }
+  out
+}
+
+concordance_plot <- function(
+  df, title, mode, show_legend = FALSE,
+  x_label = NULL, y_label = NULL
+) {
+  pearson <- cor(df$first, df$second, method = "pearson")
+  spearman <- cor(df$first, df$second, method = "spearman")
+  lim <- max(abs(c(df$first, df$second)), na.rm = TRUE) * 1.06
+  colours <- if (mode == "diet") {
+    c("Chow in both" = col_chow, "Starch in both" = col_starch, "Discordant" = col_discordant)
+  } else {
+    c(
+      "Starch state 1 in both" = col_starch1,
+      "Starch state 2 in both" = col_starch2,
+      "Discordant" = col_discordant
+    )
+  }
+
+  ggplot(df, aes(first, second, colour = status)) +
+    geom_hline(yintercept = 0, linewidth = 0.25, colour = "#555555") +
+    geom_vline(xintercept = 0, linewidth = 0.25, colour = "#555555") +
+    geom_abline(slope = 1, intercept = 0, linetype = "dashed", linewidth = 0.25) +
+    geom_point(size = 1.15, alpha = 0.78) +
+    annotate(
+      "text", x = -lim * 0.94, y = lim * 0.94,
+      hjust = 0, vjust = 1, size = 2.35,
+      label = sprintf(
+        "Pearson r = %.2f\nSpearman rho = %.2f\nDE-intersection n = %d",
+        pearson, spearman, nrow(df)
+      )
+    ) +
+    scale_colour_manual(values = colours) +
+    coord_equal(xlim = c(-lim, lim), ylim = c(-lim, lim), expand = FALSE) +
+    labs(
+      x = if (is.null(x_label)) {
+        if (mode == "diet") "First cohort diet log2FC" else "First cohort state log2FC"
+      } else x_label,
+      y = if (is.null(y_label)) {
+        if (mode == "diet") "Second cohort diet log2FC" else "Second cohort state log2FC"
+      } else y_label,
+      colour = NULL,
+      title = title
+    ) +
+    theme_chm +
+    theme(
+      legend.position = if (show_legend) "bottom" else "none",
+      plot.title = element_text(face = "plain", size = 8.2)
+    )
+}
+
+deg_overlap_counts <- function(df_first, df_second, sig_col, comparison) {
+  first_genes <- unique(df_first$geneID[which(df_first[[sig_col]])])
+  second_genes <- unique(df_second$geneID[which(df_second[[sig_col]])])
+  tibble(
+    comparison = comparison,
+    set_role = factor(
+      c("First set total", "DE in both", "Second set total"),
+      levels = c("First set total", "DE in both", "Second set total")
+    ),
+    n = c(length(first_genes), length(intersect(first_genes, second_genes)), length(second_genes))
+  )
+}
+
+deg_overlap_plot <- function(df, x_labels) {
+  ggplot(df, aes(set_role, n, fill = set_role)) +
+    geom_col(width = 0.68, colour = "black", linewidth = 0.22) +
+    geom_text(aes(label = comma(n)), vjust = -0.35, size = 2.55) +
+    facet_wrap(~comparison, nrow = 1, scales = "free_y") +
+    scale_fill_manual(
+      values = c(
+        "First set total" = col_grey,
+        "DE in both" = col_dark_grey,
+        "Second set total" = "#8FC9AE"
+      ),
+      guide = "none"
+    ) +
+    scale_x_discrete(labels = x_labels) +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+    labs(x = NULL, y = "Differentially recorded genes") +
+    theme_chm +
+    theme(
+      axis.text.x = element_text(size = 6.5, angle = 18, hjust = 1),
+      strip.text = element_text(face = "plain", size = 8),
+      panel.spacing = grid::unit(3, "mm")
+    )
+}
+
+diet_concordance_frames <- list()
+diet_concordance_plots <- list()
+diet_overlap_frames <- list()
+for (construct_short in c("cyaA", "yceQ")) {
+  first <- read_diet_de("iv1", construct_short)
+  second <- read_diet_de("iv2", construct_short)
+  tbl <- concordance_table(first, second, "calibrated_log2FoldChange", "calibrated_sig", "diet")
+  construct_name <- paste0("pRseq3-", construct_short)
+  diet_concordance_frames[[construct_name]] <- tbl %>% mutate(construct = construct_name, .before = 1)
+  diet_concordance_plots[[construct_name]] <- concordance_plot(tbl, construct_name, "diet", FALSE)
+  diet_overlap_frames[[construct_name]] <- deg_overlap_counts(
+    first, second, "calibrated_sig", construct_name
+  )
+}
+write_csv(
+  bind_rows(diet_concordance_frames),
+  file.path(derived_out, "Figure_S9C_cross_cohort_diet_concordance_values.csv")
+)
+
+diet_legend_plot <- concordance_plot(
+  diet_concordance_frames[["pRseq3-cyaA"]], "pRseq3-cyaA", "diet", TRUE
+)
+diet_legend <- get_legend(diet_legend_plot)
+figure_s8c_core <- plot_grid(
+  plot_grid(
+    diet_concordance_plots[["pRseq3-cyaA"]],
+    diet_concordance_plots[["pRseq3-yceQ"]],
+    nrow = 1, align = "hv", axis = "tblr"
+  ),
+  diet_legend,
+  ncol = 1,
+  rel_heights = c(1, 0.12)
+)
+figure_s8c <- tag_plot(figure_s8c_core, "C")
+save_panel(
+  figure_s8c,
+  file.path(supp_out, "Figure_S9C_cross_cohort_diet_effect_concordance.pdf"),
+  7.00, 3.35
+)
+
+diet_overlap_data <- bind_rows(diet_overlap_frames)
+write_csv(
+  diet_overlap_data,
+  file.path(derived_out, "Figure_S9D_cross_cohort_diet_DEG_overlap.csv")
+)
+figure_s8d_core <- deg_overlap_plot(
+  diet_overlap_data,
+  c(
+    "First set total" = "First cohort",
+    "DE in both" = "DE in both",
+    "Second set total" = "Second cohort"
+  )
+)
+figure_s8d <- tag_plot(figure_s8d_core, "D")
+save_panel(
+  figure_s8d,
+  file.path(supp_out, "Figure_S9D_cross_cohort_diet_DEG_overlap.pdf"),
+  6.60, 2.75
+)
+
+# ---------------------------------------------------------------------------
+# DEG-level overlap with the monocolonized experiment. Monocolonized-only genes
+# are omitted here because they dominate the scale and are not measured SPF
+# responses. The panel focuses on how each SPF DEG set is classified.
+# ---------------------------------------------------------------------------
+
+overlap_counts <- read_csv(
+  file.path(diet_results, "monocolonized", "de_lists", "overlap_counts_by_construct.csv"),
+  show_col_types = FALSE
+) %>%
+  filter(category != "Monocolonized only") %>%
+  mutate(
+    dataset = factor(dataset, levels = c("in_vivo_2", "in_vivo_1")),
+    dataset_name = factor(
+      dataset_label[as.character(dataset)],
+      levels = c("Second SPF cohort", "First SPF cohort")
+    ),
+    construct_name = factor(recode_construct(construct), levels = construct_levels),
+    direction = factor(direction, levels = c("chow", "starch"), labels = c("Chow enriched", "Starch enriched")),
+    category = factor(
+      category,
+      levels = c("Shared same direction", "SPF only", "Opposite direction")
+    )
+  )
+
+write_csv(overlap_counts, file.path(derived_out, "Figure_S9E_SPF_monocolonized_DEG_classes.csv"))
+
+figure_s8e_core <- ggplot(overlap_counts, aes(direction, n, fill = category)) +
+  geom_col(position = position_dodge(width = 0.80), width = 0.72, colour = "black", linewidth = 0.18) +
+  facet_grid(dataset_name ~ construct_name) +
+  scale_fill_manual(
+    values = c(
+      "Shared same direction" = col_dark_grey,
+      "SPF only" = "#8FD3A8",
+      "Opposite direction" = col_discordant
+    )
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.08))) +
+  labs(x = NULL, y = "SPF differentially recorded genes", fill = NULL) +
+  theme_chm +
+  theme(
+    legend.position = "bottom",
+    axis.text.x = element_text(size = 6.7),
+    panel.spacing = grid::unit(2.0, "mm")
+  )
+
+figure_s8e <- tag_plot(figure_s8e_core, "E")
+save_panel(
+  figure_s8e,
+  file.path(supp_out, "Figure_S9E_SPF_monocolonized_DEG_classification.pdf"),
+  7.00, 4.10
+)
+
+# ---------------------------------------------------------------------------
+# Starch-associated transcriptional states and their temporal composition.
+# ---------------------------------------------------------------------------
+
+read_umap <- function(dataset) {
+  read_csv(
+    file.path(diet_results, "data_inputs", paste0(dataset, "_umap_coordinates.csv")),
+    show_col_types = FALSE
+  ) %>%
+    mutate(
+      construct_name = factor(recode_construct(construct), levels = construct_levels),
+      state_label = factor(state_label, levels = c("chow", "starch1", "starch2")),
+      time_hours = as.numeric(time_hours)
+    )
+}
+
+umap_plot <- function(dataset, tag) {
+  df <- read_umap(dataset)
+  write_csv(df, file.path(derived_out, paste0(dataset, "_UMAP_coordinates_plotted.csv")))
+  core <- ggplot(
+    df,
+    aes(UMAP1, UMAP2, fill = state_label, size = time_hours, shape = construct_name)
+  ) +
+    geom_point(alpha = 0.90, colour = "#333333", stroke = 0.26) +
+    facet_wrap(~construct_name, nrow = 1, scales = "free") +
+    scale_fill_manual(
+      values = c(chow = col_chow, starch1 = col_starch1, starch2 = col_starch2),
+      labels = c(chow = "Chow", starch1 = "Starch state 1", starch2 = "Starch state 2")
+    ) +
+    scale_shape_manual(values = c("pRseq3-cyaA" = 21, "pRseq3-yceQ" = 24), guide = "none") +
+    scale_size_continuous(range = c(1.3, 3.6), breaks = c(12, 24, 48, 72, 96), name = "Time (h)") +
+    labs(x = "UMAP1", y = "UMAP2", fill = NULL) +
+    theme_chm +
+    theme(
+      legend.position = "right",
+      legend.box = "vertical",
+      plot.margin = margin(4, 5, 4, 4)
+    )
+  tag_plot(core, tag)
+}
+
+figure_s9a <- umap_plot("iv2", "A")
+save_panel(
+  figure_s9a,
+  file.path(supp_out, "Figure_S10A_second_SPF_cohort_transcriptional_states_UMAP.pdf"),
+  7.00, 3.15
+)
+
+figure_s9b <- umap_plot("iv1", "B")
+save_panel(
+  figure_s9b,
+  file.path(supp_out, "Figure_S10B_first_SPF_cohort_transcriptional_states_UMAP.pdf"),
+  7.00, 3.15
+)
+
+metadata_all <- bind_rows(lapply(c("iv2", "iv1"), function(dataset) {
+  read_csv(
+    file.path(diet_results, "data_inputs", paste0(dataset, "_metadata.csv")),
+    show_col_types = FALSE
+  )
+}))
+
+state_composition <- metadata_all %>%
+  filter(diet == "starch", cluster %in% c("starch1", "starch2")) %>%
+  mutate(
+    construct_name = factor(recode_construct(construct), levels = construct_levels),
+    dataset_name = factor(
+      dataset_label[dataset_id],
+      levels = c("Second SPF cohort", "First SPF cohort")
+    ),
+    timepoint_hours = factor(timepoint_hours, levels = c(12, 24, 48, 72, 96)),
+    state = factor(cluster, levels = c("starch1", "starch2"))
+  ) %>%
+  count(dataset_name, construct_name, timepoint_hours, state, name = "n") %>%
+  complete(dataset_name, construct_name, timepoint_hours, state, fill = list(n = 0)) %>%
+  group_by(dataset_name, construct_name, timepoint_hours) %>%
+  mutate(fraction = if (sum(n) > 0) n / sum(n) else 0) %>%
+  ungroup()
+
+write_csv(state_composition, file.path(derived_out, "Figure_S10C_starch_state_composition.csv"))
+
+figure_s9c_core <- ggplot(state_composition, aes(timepoint_hours, fraction, fill = state)) +
+  geom_col(width = 0.76, colour = "black", linewidth = 0.20) +
+  facet_grid(dataset_name ~ construct_name) +
+  scale_fill_manual(
+    values = c(starch1 = col_starch1, starch2 = col_starch2),
+    labels = c(starch1 = "Starch state 1", starch2 = "Starch state 2")
+  ) +
+  scale_y_continuous(labels = label_percent(accuracy = 1), expand = expansion(mult = c(0, 0))) +
+  labs(x = "Time after gavage (h)", y = "Fraction of retained starch samples", fill = NULL) +
+  theme_chm +
+  theme(
+    legend.position = "bottom",
+    panel.spacing = grid::unit(2.0, "mm")
+  )
+
+figure_s9c <- tag_plot(figure_s9c_core, "C")
+save_panel(
+  figure_s9c,
+  file.path(supp_out, "Figure_S10C_starch_state_composition_over_time.pdf"),
+  7.00, 4.25
+)
+
+# Starch-state pathway panel for the second SPF cohort. Terms are selected from
+# the direction-aware ORA of genes significant in the same direction in both
+# pRseq3 constructs. The non-redundant set emphasizes the supported biological
+# contrast between a stress/pre-adaptation-associated state 1 and a gut-facing
+# resource-use/adaptation-associated state 2. Every retained term has ORA FDR
+# <= 0.10; labels are explicit abbreviations rather than clipped source names.
+state_pathway_selection <- tribble(
+  ~source,  ~direction, ~pathway_id,                                                                                       ~label,                              ~display_order,
+  "GO",     "starch1",  "BP | GO:0009271",                                                                                "Phage-shock response",                       1,
+  "GO",     "starch1",  "CC | GO:0110001",                                                                                "Toxin-antitoxin complex",                    2,
+  "GO",     "starch1",  "BP | GO:0006950",                                                                                "General stress response",                    3,
+  "KEGG",   "starch1",  "eco03010",                                                                                       "Ribosome",                                   4,
+  "KEGG",   "starch1",  "eco00010",                                                                                       "Glycolysis/gluconeogenesis",                 5,
+  "EcoCyc", "starch2",  "superpathway of N-acetylglucosamine N-acetylmannosamine and N-acetylneuraminate degradation", "Sialic acid utilization",                   6,
+  "GO",     "starch2",  "BP | GO:0046348",                                                                                "Amino sugar catabolism",                     7,
+  "GO",     "starch2",  "BP | GO:0006569",                                                                                "Tryptophan catabolism",                      8,
+  "EcoCyc", "starch2",  "hydrogen production V",                                                                          "Hydrogen production",                        9,
+  "GO",     "starch2",  "BP | GO:1990451",                                                                                "Acid-pH stress response",                    10
+)
+
+prepare_state_pathways <- function() {
+  all_pathways <- read_csv(
+    file.path(diet_results, "pathways", "starch_state", "iv2_ORA.csv"),
+    show_col_types = FALSE
+  )
+  selected <- state_pathway_selection %>%
+    inner_join(all_pathways, by = c("source", "direction", "pathway_id")) %>%
+    arrange(display_order)
+
+  stopifnot(
+    nrow(selected) == nrow(state_pathway_selection),
+    !anyDuplicated(selected$display_order),
+    all(selected$padj <= 0.10),
+    all(selected$direction[seq_len(5)] == "starch1"),
+    all(selected$direction[6:10] == "starch2")
+  )
+
+  selected %>%
+    mutate(
+      direction = factor(direction, levels = c("starch1", "starch2")),
+      strength = -log10(pmax(pvalue, 1e-300)),
+      signed_strength = if_else(direction == "starch2", strength, -strength),
+      label_key = factor(
+        paste(display_order, label, sep = "__"),
+        levels = rev(paste(display_order, label, sep = "__"))
+      )
+    )
+}
+
+single_state_pathway_plot <- function() {
+  df <- prepare_state_pathways()
+  stopifnot(!any(str_detect(df$label, fixed("..."))))
+  max_abs <- max(abs(df$signed_strength), na.rm = TRUE) * 1.08
+  label_map <- setNames(df$label, as.character(df$label_key))
+  ggplot(df, aes(signed_strength, label_key)) +
+    annotate("rect", xmin = -Inf, xmax = 0, ymin = -Inf, ymax = Inf, fill = "#F0F8F3") +
+    annotate("rect", xmin = 0, xmax = Inf, ymin = -Inf, ymax = Inf, fill = "#DFF2E6") +
+    geom_vline(xintercept = 0, linewidth = 0.40, colour = "black") +
+    geom_hline(yintercept = seq_len(nrow(df)), linetype = "dashed", linewidth = 0.22, colour = "#A7A7A7") +
+    geom_segment(
+      aes(x = 0, xend = signed_strength, y = label_key, yend = label_key),
+      linewidth = 0.34, colour = "#666666"
+    ) +
+    geom_point(aes(size = overlap_n, fill = direction), shape = 21, colour = "#333333", stroke = 0.28) +
+    scale_fill_manual(values = c(starch1 = col_starch1, starch2 = col_starch2), guide = "none") +
+    scale_size_continuous(range = c(1.7, 4.5), guide = "none") +
+    scale_x_continuous(limits = c(-max_abs, max_abs), breaks = pretty_breaks(5)) +
+    scale_y_discrete(labels = label_map) +
+    labs(
+      x = expression("Signed " * -log[10] * " P"),
+      y = NULL,
+      title = "Second SPF cohort",
+      caption = "State 1: stress / pre-adaptation   |   State 2: gut adaptation / resource use"
+    ) +
+    theme_minimal(base_size = 7.7, base_family = "sans") +
+    theme(
+      panel.grid = element_blank(),
+      axis.line.x = element_line(colour = "black", linewidth = 0.35),
+      axis.text = element_text(size = 6.4, colour = "black"),
+      axis.title.x = element_text(size = 7.5),
+      plot.title = element_text(size = 8, face = "plain", hjust = 0.5),
+      plot.caption = element_text(size = 6.2, hjust = 0.5),
+      plot.margin = margin(4, 4, 4, 4)
+    )
+}
+
+state_pathway_data <- prepare_state_pathways() %>% mutate(dataset = "in_vivo_2")
+write_csv(
+  state_pathway_data %>% select(-label_key),
+  file.path(derived_out, "Figure_S10D_starch_state_pathways_plotted.csv")
+)
+
+figure_s9d_core <- single_state_pathway_plot()
+figure_s9d <- tag_plot(figure_s9d_core, "D")
+save_panel(
+  figure_s9d,
+  file.path(supp_out, "Figure_S10D_starch_state_pathway_enrichment.pdf"),
+  7.00, 4.45
+)
+
+# Cross-cohort concordance for starch state 2 versus state 1.
+read_state_de <- function(dataset, construct_short) {
+  read_csv(
+    file.path(
+      diet_results, "de_lists", "starch_state",
+      paste0(dataset, "_", construct_short, "_all.csv")
+    ),
+    show_col_types = FALSE
+  ) %>% mutate(sig = as.logical(sig))
+}
+
+state_concordance_frames <- list()
+state_concordance_plots <- list()
+state_cross_cohort_overlap_frames <- list()
+for (construct_short in c("cyaA", "yceQ")) {
+  first <- read_state_de("iv1", construct_short)
+  second <- read_state_de("iv2", construct_short)
+  tbl <- concordance_table(first, second, "log2FoldChange", "sig", "state")
+  construct_name <- paste0("pRseq3-", construct_short)
+  state_concordance_frames[[construct_name]] <- tbl %>% mutate(construct = construct_name, .before = 1)
+  state_concordance_plots[[construct_name]] <- concordance_plot(tbl, construct_name, "state", FALSE)
+  state_cross_cohort_overlap_frames[[construct_name]] <- deg_overlap_counts(
+    first, second, "sig", construct_name
+  )
+}
+write_csv(
+  bind_rows(state_concordance_frames),
+  file.path(derived_out, "Figure_S10E_cross_cohort_starch_state_concordance_values.csv")
+)
+
+state_legend_plot <- concordance_plot(
+  state_concordance_frames[["pRseq3-cyaA"]], "pRseq3-cyaA", "state", TRUE
+)
+state_legend <- get_legend(state_legend_plot)
+figure_s9e_core <- plot_grid(
+  plot_grid(
+    state_concordance_plots[["pRseq3-cyaA"]],
+    state_concordance_plots[["pRseq3-yceQ"]],
+    nrow = 1, align = "hv", axis = "tblr"
+  ),
+  state_legend,
+  ncol = 1,
+  rel_heights = c(1, 0.12)
+)
+figure_s9e <- tag_plot(figure_s9e_core, "E")
+save_panel(
+  figure_s9e,
+  file.path(supp_out, "Figure_S10E_cross_cohort_starch_state_concordance.pdf"),
+  7.00, 3.70
+)
+
+state_cross_cohort_overlap_data <- bind_rows(state_cross_cohort_overlap_frames)
+write_csv(
+  state_cross_cohort_overlap_data,
+  file.path(derived_out, "Figure_S10F_cross_cohort_starch_state_DEG_overlap.csv")
+)
+figure_s9f_core <- deg_overlap_plot(
+  state_cross_cohort_overlap_data,
+  c(
+    "First set total" = "First cohort",
+    "DE in both" = "DE in both",
+    "Second set total" = "Second cohort"
+  )
+)
+figure_s9f <- tag_plot(figure_s9f_core, "F")
+save_panel(
+  figure_s9f,
+  file.path(supp_out, "Figure_S10F_cross_cohort_starch_state_DEG_overlap.pdf"),
+  6.60, 2.75
+)
+
+# Within-cohort construct concordance for the starch-state contrast.
+state_construct_concordance_frames <- list()
+state_construct_concordance_plots <- list()
+state_within_cohort_overlap_frames <- list()
+for (dataset in c("iv2", "iv1")) {
+  cya <- read_state_de(dataset, "cyaA")
+  yce <- read_state_de(dataset, "yceQ")
+  tbl <- concordance_table(cya, yce, "log2FoldChange", "sig", "state")
+  cohort_name <- dataset_file_label[[dataset]]
+  state_construct_concordance_frames[[cohort_name]] <- tbl %>%
+    mutate(cohort = cohort_name, .before = 1)
+  state_construct_concordance_plots[[cohort_name]] <- concordance_plot(
+    tbl, cohort_name, "state", FALSE,
+    x_label = "pRseq3-cyaA state log2FC",
+    y_label = "pRseq3-yceQ state log2FC"
+  )
+  state_within_cohort_overlap_frames[[cohort_name]] <- deg_overlap_counts(
+    cya, yce, "sig", cohort_name
+  )
+}
+write_csv(
+  bind_rows(state_construct_concordance_frames),
+  file.path(derived_out, "Figure_S10F_within_cohort_construct_starch_state_concordance_values.csv")
+)
+
+state_construct_legend_plot <- concordance_plot(
+  state_construct_concordance_frames[["Second SPF cohort"]],
+  "Second SPF cohort", "state", TRUE,
+  x_label = "pRseq3-cyaA state log2FC",
+  y_label = "pRseq3-yceQ state log2FC"
+)
+state_construct_legend <- get_legend(state_construct_legend_plot)
+figure_s9g_core <- plot_grid(
+  plot_grid(
+    state_construct_concordance_plots[["Second SPF cohort"]],
+    state_construct_concordance_plots[["First SPF cohort"]],
+    nrow = 1, align = "hv", axis = "tblr"
+  ),
+  state_construct_legend,
+  ncol = 1,
+  rel_heights = c(1, 0.12)
+)
+figure_s9g <- tag_plot(figure_s9g_core, "G")
+save_panel(
+  figure_s9g,
+  file.path(supp_out, "Figure_S10F_within_cohort_cyaA_yceQ_starch_state_concordance.pdf"),
+  7.00, 3.70
+)
+
+state_within_cohort_overlap_data <- bind_rows(state_within_cohort_overlap_frames)
+write_csv(
+  state_within_cohort_overlap_data,
+  file.path(derived_out, "Figure_S10H_within_cohort_construct_starch_state_DEG_overlap.csv")
+)
+figure_s9h_core <- deg_overlap_plot(
+  state_within_cohort_overlap_data,
+  c(
+    "First set total" = "pRseq3-cyaA",
+    "DE in both" = "DE in both",
+    "Second set total" = "pRseq3-yceQ"
+  )
+)
+figure_s9h <- tag_plot(figure_s9h_core, "H")
+save_panel(
+  figure_s9h,
+  file.path(supp_out, "Figure_S10H_within_cohort_construct_starch_state_DEG_overlap.pdf"),
+  6.60, 2.75
+)
+
+# Fecal colonization density in the second cohort, recovered from the old
+# supplementary analysis and redrawn without pRseq2.
+colonization_values <- wt13 %>%
+  mutate(
+    CFUperG = as.numeric(CFUperG),
+    Time_numeric = as.numeric(as.character(Time))
+  ) %>%
+  filter(is.finite(CFUperG))
+
+write_csv(
+  colonization_values %>%
+    select(sampleName, Mouse, Time = Time_numeric, Diet, construct, CFUperG),
+  file.path(derived_out, "Figure_S10G_second_SPF_cohort_colonization_values.csv")
+)
+
+figure_s9i_core <- ggplot(
+  colonization_values,
+  aes(Time_numeric, pmax(CFUperG, 1), colour = construct)
+) +
+  geom_line(aes(group = interaction(Mouse, construct)), linewidth = 0.32, alpha = 0.24) +
+  geom_point(size = 1.10, alpha = 0.62) +
+  stat_summary(aes(group = construct), fun = median, geom = "line", linewidth = 0.85) +
+  stat_summary(aes(group = construct), fun = median, geom = "point", size = 2.05) +
+  geom_hline(yintercept = 1e3, linetype = "dotted", linewidth = 0.35, colour = "#555555") +
+  facet_wrap(~Diet, nrow = 1, labeller = labeller(Diet = c(chow = "Chow", starch = "Starch"))) +
+  scale_colour_manual(values = construct_colours, drop = FALSE) +
+  scale_x_continuous(breaks = c(12, 24, 48, 72, 96)) +
+  scale_y_log10(
+    limits = c(1, 2e10),
+    breaks = 10^(0:10),
+    labels = trans_format("log10", math_format(10^.x))
+  ) +
+  labs(
+    x = "Time after gavage (h)",
+    y = "CFU per g feces",
+    colour = NULL
+  ) +
+  theme_chm +
+  theme(legend.position = "bottom")
+
+figure_s9i <- tag_plot(figure_s9i_core, "I")
+save_panel(
+  figure_s9i,
+  file.path(supp_out, "Figure_S10G_second_SPF_cohort_fecal_colonization_density.pdf"),
+  6.70, 3.25
+)
+
+# Compact summary table for audit and manuscript revision.
+summary_table <- bind_rows(
+  data.frame(
+    cohort = "Second SPF cohort",
+    construct = c("pRseq3-cyaA", "pRseq3-yceQ"),
+    calibrated_diet_DEGs = c(
+      sum(main_volcano$cya$calibrated_sig, na.rm = TRUE),
+      sum(main_volcano$yce$calibrated_sig, na.rm = TRUE)
+    )
+  ),
+  data.frame(
+    cohort = "First SPF cohort",
+    construct = c("pRseq3-cyaA", "pRseq3-yceQ"),
+    calibrated_diet_DEGs = c(
+      sum(supp_volcano$cya$calibrated_sig, na.rm = TRUE),
+      sum(supp_volcano$yce$calibrated_sig, na.rm = TRUE)
+    )
+  )
+)
+write_csv(summary_table, file.path(derived_out, "Figure_4_construct_DEG_summary.csv"))
+
+cat("Generated Figure 4 panels and supplementary diet panels.\n")
+```
+
+## Software session
+
+```{r session}
+sessionInfo()
+```

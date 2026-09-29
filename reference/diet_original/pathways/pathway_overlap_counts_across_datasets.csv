@@ -1,0 +1,37 @@
+comparison,direction,category,n
+raw_diet,chow,in_vivo_1 only,178
+raw_diet,chow,shared,147
+raw_diet,chow,in_vivo_2 only,103
+raw_diet,starch,in_vivo_1 only,6
+raw_diet,starch,shared,27
+raw_diet,starch,in_vivo_2 only,112
+raw_diet,starch1,in_vivo_1 only,0
+raw_diet,starch1,shared,0
+raw_diet,starch1,in_vivo_2 only,0
+raw_diet,starch2,in_vivo_1 only,0
+raw_diet,starch2,shared,0
+raw_diet,starch2,in_vivo_2 only,0
+calibrated_diet,chow,in_vivo_1 only,115
+calibrated_diet,chow,shared,153
+calibrated_diet,chow,in_vivo_2 only,53
+calibrated_diet,starch,in_vivo_1 only,11
+calibrated_diet,starch,shared,26
+calibrated_diet,starch,in_vivo_2 only,83
+calibrated_diet,starch1,in_vivo_1 only,0
+calibrated_diet,starch1,shared,0
+calibrated_diet,starch1,in_vivo_2 only,0
+calibrated_diet,starch2,in_vivo_1 only,0
+calibrated_diet,starch2,shared,0
+calibrated_diet,starch2,in_vivo_2 only,0
+starch_state,chow,in_vivo_1 only,0
+starch_state,chow,shared,0
+starch_state,chow,in_vivo_2 only,0
+starch_state,starch,in_vivo_1 only,0
+starch_state,starch,shared,0
+starch_state,starch,in_vivo_2 only,0
+starch_state,starch1,in_vivo_1 only,26
+starch_state,starch1,shared,20
+starch_state,starch1,in_vivo_2 only,52
+starch_state,starch2,in_vivo_1 only,67
+starch_state,starch2,shared,2
+starch_state,starch2,in_vivo_2 only,34

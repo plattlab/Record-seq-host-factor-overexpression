@@ -1,0 +1,3 @@
+"cohort","n_samples","n_genes","n_pcs","k","permutation_invariant_agreement","exact_match"
+"in_vivo_1",37,750,10,2,0.891891891891892,FALSE
+"in_vivo_2",47,750,10,2,1,TRUE
