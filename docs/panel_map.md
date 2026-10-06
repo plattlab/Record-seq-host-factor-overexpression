@@ -22,10 +22,11 @@ Notebooks are in `notebooks/`. Run them in numerical order with `scripts/run_all
 | Zinc pathway enrichment | 14_zinc_pathway_enrichment | Time-adjusted differential expression results and EcoCyc, GO and curated gene sets |
 | 5C | 14b_zinc_manuscript_pathway_panel | In vivo and in vitro enrichment tables |
 | S11A/B | 15_zinc_umap | In vivo and in vitro gene counts and sample metadata |
+| 5D/E | 16_zinc_classifier | Gene counts and zinc status, sampling time and mouse metadata. Legacy recoRdseq preprocessing retains 38 zinc depletion and control samples. Panels are exported at manuscript size using `R/figure5de_panels.R`. |
 
 ## Analysis outputs and figure inputs
 
-Notebooks 08a, 09–11 and 13–14 calculate differential expression and pathway enrichment results under `results/`. Notebooks 05, 07, 12 and 14b also read supplied figure tables from `reference/`. Input paths are specified in each notebook.
+Notebooks 08a, 09–11, 13–14 and 16 calculate differential expression and pathway enrichment results under `results/`. Notebooks 05, 07, 12 and 14b also read supplied figure tables from `reference/`. Input paths are specified in each notebook.
 
 ## Starch-state clustering
 

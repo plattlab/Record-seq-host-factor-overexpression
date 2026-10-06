@@ -1,0 +1,266 @@
+---
+title: "Classification of zinc depletion from in vivo Record-seq profiles"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+PLS-DA score plot (Figure 5D) and leave-one-mouse-out ROC curves (Figure 5E) for zinc depletion versus control.
+
+The lowest 25% of genes by total counts are filtered before samples with fewer than 7,000 remaining counts are removed. Low-library outliers are screened within treatment and timepoint groups using the legacy recoRdseq preprocessing, first at an absolute robust z-score above 3 and then above 1, with a deficit greater than 25% of the group mean. Preprocessing is performed before cross-validation and retains 38 zinc depletion and control samples.
+
+Features are genes that are differentially expressed between zinc depletion and control at a sampling time. For the classifier, differential expression is recalculated for every held-out mouse without that mouse, so held-out samples never contribute to feature selection. A partial least squares regression on 0 (control) and 1 (zinc depletion) is fitted to the remaining mice and scores the held-out samples. ROC curves use the pooled held-out scores, with higher scores indicating zinc depletion.
+
+```{r setup, include=FALSE}
+source("R/setup.R")
+knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
+```
+
+## Settings and helpers
+
+```{r step-1}
+params <- list(
+  min_sample_counts = 7000,
+  remove_lowest_gene_percent = 25,
+  outlier_z_max = 1,
+  pls_components = 7,
+  padj_cutoffs = c("24" = 0.1, "48" = 0.3, "72" = 0.15, "96" = 0.15),
+  lfc_cutoffs = c("24" = 0.4, "48" = 0.3, "72" = 0.3, "96" = 0.3)
+)
+set.seed(10)
+suppressPackageStartupMessages({
+  library(DESeq2)
+  library(edgeR)
+  library(BiocParallel)
+  library(pROC)
+  library(ggplot2)
+  library(dplyr)
+  library(tibble)
+  library(purrr)
+  library(readr)
+})
+
+zinc_dir <- "data/zinc/in_vivo"
+output_dir <- "results/zinc/classifier"
+fig_dir <- file.path(output_dir, "figures")
+table_dir <- file.path(output_dir, "tables")
+cache_dir <- file.path(output_dir, "cache")
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(table_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
+
+source("vendor/recoRdseq_legacy/recoRdseq.R")
+
+treated <- "Zinc_Depletion"
+timepoints <- c("24", "48", "72", "96")
+tg_configs <- list(
+  extra_early = c("48", "72", "96"),
+  extra_late = c("24", "48", "72")
+)
+
+write_table <- function(x, name) {
+  readr::write_csv(as.data.frame(x), file.path(table_dir, name), na = "")
+}
+
+# PLS1 regression (NIPALS) without centring or scaling, equivalent to
+# ropls::opls(x, y, predI = n_comp, orthoI = 0, scaleC = "none"). The
+# predictors are standardised beforehand, so they are already centred; the
+# response (0/1) is not centred, so predictions carry no training intercept.
+fit_pls1 <- function(x, y, n_comp) {
+  e <- x
+  f <- y
+  w <- p <- matrix(0, ncol(x), n_comp)
+  t_scores <- matrix(0, nrow(x), n_comp)
+  q <- numeric(n_comp)
+  for (a in seq_len(n_comp)) {
+    w_a <- crossprod(e, f)
+    w_a <- w_a / sqrt(sum(w_a^2))
+    t_a <- e %*% w_a
+    tt <- sum(t_a^2)
+    p_a <- crossprod(e, t_a) / tt
+    q[a] <- sum(f * t_a) / tt
+    e <- e - tcrossprod(t_a, p_a)
+    f <- f - q[a] * t_a
+    w[, a] <- w_a
+    p[, a] <- p_a
+    t_scores[, a] <- t_a
+  }
+  coef <- w %*% solve(crossprod(p, w), q)
+  list(scores = t_scores, predict = function(x_new) as.numeric(x_new %*% coef))
+}
+```
+
+## Preprocessing
+
+```{r step-2}
+rec <- read.table(file.path(zinc_dir, "genomeCounts.txt"), header = TRUE, sep = "\t",
+                  check.names = FALSE, row.names = 1)
+recd <- read.table(file.path(zinc_dir, "metaData_updated.txt"), header = TRUE, row.names = 1)
+
+recd$Sample <- rownames(recd)
+recd$Timepoint <- recd$Time
+recd <- recd[, c("Sample", "Treatment", "Timepoint", "Mouse_ID", "Cage", "Iron", "Zinc")]
+rownames(recd) <- NULL
+
+rec$GeneID <- rownames(rec)
+rec <- rec[, c("GeneID", setdiff(colnames(rec), "GeneID"))]
+rownames(rec) <- NULL
+rec <- rec[, c(colnames(rec)[1:6], intersect(colnames(rec)[-(1:6)], recd$Sample))]
+
+pp <- recoRdseq.preprocess(rec, recd[, !(colnames(recd) %in% c("Mouse_ID", "Cage"))],
+                           minCountsPerSample = params$min_sample_counts,
+                           removeLowestGenePercent = params$remove_lowest_gene_percent)
+pp <- .removeOutliers(pp[[1]], pp[[2]], Z_max = params$outlier_z_max)
+counts <- pp[[1]]
+design <- pp[[2]]
+design$Mouse_ID <- recd$Mouse_ID[match(rownames(design), recd$Sample)]
+design$Cage <- recd$Cage[match(rownames(design), recd$Sample)]
+
+keep <- design$Treatment %in% c("Control", treated)
+design <- design[keep, , drop = FALSE]
+design$Treatment <- factor(design$Treatment, levels = c("Control", treated))
+design$Timepoint <- factor(design$Timepoint)
+design$Mouse_ID <- as.character(design$Mouse_ID)
+counts <- as.matrix(counts[, rownames(design), drop = FALSE])
+stopifnot(identical(colnames(counts), rownames(design)))
+
+sample_table <- design %>%
+  rownames_to_column("sample_id") %>%
+  select(sample_id, Treatment, Timepoint, Mouse_ID, Cage)
+write_table(sample_table, "retained_samples.csv")
+table(design$Treatment, design$Timepoint)
+```
+
+## Differential expression features
+
+```{r step-3}
+de_genes <- function(md, timepoint) {
+  md <- md[md$Timepoint == timepoint, , drop = FALSE]
+  md$Treatment <- droplevels(md$Treatment)
+  if (nlevels(md$Treatment) < 2) return(character(0))
+  dds <- DESeqDataSetFromMatrix(counts[, rownames(md), drop = FALSE], md, design = ~Treatment)
+  dds <- DESeq(dds, quiet = TRUE)
+  shrunk <- lfcShrink(dds, coef = paste0("Treatment_", treated, "_vs_Control"), type = "apeglm",
+                      parallel = TRUE, BPPARAM = SnowParam(workers = 4), quiet = TRUE)
+  as.data.frame(shrunk) %>%
+    rownames_to_column("gene") %>%
+    filter(!grepl("^(rrs|rrl)", gene, ignore.case = TRUE),
+           !is.na(padj), padj < params$padj_cutoffs[[timepoint]],
+           abs(log2FoldChange) > params$lfc_cutoffs[[timepoint]]) %>%
+    pull(gene)
+}
+
+# All samples, for the score plot and for mice without a sample at a timepoint
+de_all <- setNames(lapply(timepoints, function(tp) de_genes(design, tp)), timepoints)
+lengths(de_all)
+
+# Without each held-out mouse
+mice <- sort(unique(design$Mouse_ID))
+de_without_mouse <- list()
+for (m in mice) {
+  md <- design[design$Mouse_ID != m, , drop = FALSE]
+  for (tp in timepoints) {
+    de_without_mouse[[m]][[tp]] <- if (any(design$Mouse_ID == m & design$Timepoint == tp)) {
+      de_genes(md, tp)
+    } else {
+      de_all[[tp]]
+    }
+  }
+}
+saveRDS(list(all_samples = de_all, without_mouse = de_without_mouse),
+        file.path(cache_dir, "zinc_classifier_de_genes.rds"))
+
+feature_sets <- list()
+for (m in mice) {
+  feature_sets[[paste0("all_timepoints__mouse", m)]] <- Reduce(union, de_without_mouse[[m]][timepoints])
+  for (cfg in names(tg_configs)) {
+    feature_sets[[paste0(cfg, "__mouse", m)]] <- Reduce(union, de_without_mouse[[m]][tg_configs[[cfg]]])
+  }
+}
+write_table(
+  tibble(feature_set = rep(names(feature_sets), lengths(feature_sets)), gene = unlist(feature_sets)),
+  "classifier_feature_sets.csv"
+)
+summary(lengths(feature_sets))
+```
+
+## Figure 5D
+
+```{r step-4}
+cpm <- edgeR::cpm(counts)
+x <- t(cpm[intersect(rownames(cpm), Reduce(union, de_all)), , drop = FALSE])
+x <- x[, apply(x, 2, sd) > 0, drop = FALSE]
+x <- scale(x)
+fit <- fit_pls1(x, as.numeric(design$Treatment == treated), params$pls_components)
+
+scores <- tibble(
+  sample_id = rownames(design),
+  T1 = fit$scores[, 1],
+  T2 = fit$scores[, 2],
+  Treatment = design$Treatment,
+  Timepoint = design$Timepoint
+)
+write_table(scores, "Figure_5D_plsda_scores.csv")
+
+```
+
+## Figure 5E
+
+```{r step-5}
+lomo_scores <- function(scheme) {
+  train_times <- if (scheme == "all_timepoints") timepoints else tg_configs[[scheme]]
+  tp <- as.character(design$Timepoint)
+  out <- list()
+  for (m in mice) {
+    test <- which(design$Mouse_ID == m & (scheme == "all_timepoints" | !(tp %in% train_times)))
+    train <- which(design$Mouse_ID != m & tp %in% train_times)
+    feats <- intersect(rownames(cpm), feature_sets[[paste0(scheme, "__mouse", m)]])
+    if (!length(test) || !length(feats)) next
+    x_train <- t(cpm[feats, train, drop = FALSE])
+    x_test <- t(cpm[feats, test, drop = FALSE])
+    sds <- apply(x_train, 2, sd)
+    keep <- sds > 0
+    means <- colMeans(x_train[, keep, drop = FALSE])
+    x_train <- scale(x_train[, keep, drop = FALSE], means, sds[keep])
+    x_test <- scale(x_test[, keep, drop = FALSE], means, sds[keep])
+    n_comp <- max(1, min(params$pls_components, ncol(x_train), nrow(x_train) - 1))
+    fit <- fit_pls1(x_train, as.numeric(design$Treatment[train] == treated), n_comp)
+    out[[m]] <- tibble(
+      scheme = scheme, mouse = m, sample_id = rownames(design)[test],
+      timepoint = tp[test], treatment = design$Treatment[test], score = fit$predict(x_test)
+    )
+  }
+  bind_rows(out)
+}
+
+curve_labels <- c(
+  all_timepoints = "All timepoints",
+  extra_early = "Extrapolation (early)",
+  extra_late = "Extrapolation (late)"
+)
+predictions <- bind_rows(lapply(names(curve_labels), lomo_scores)) %>%
+  mutate(curve = curve_labels[scheme])
+write_table(predictions, "Figure_5E_heldout_scores.csv")
+
+rocs <- lapply(split(predictions, predictions$scheme)[names(curve_labels)], function(d)
+  roc(d$treatment, d$score, levels = c("Control", treated), direction = "<", quiet = TRUE))
+
+auc_table <- bind_rows(lapply(names(rocs), function(s) {
+  d <- predictions[predictions$scheme == s, ]
+  tibble(curve = curve_labels[[s]], control_samples = sum(d$treatment == "Control"),
+         zinc_depletion_samples = sum(d$treatment == treated),
+         auc = as.numeric(pROC::auc(rocs[[s]])))
+}))
+write_table(auc_table, "Figure_5E_auc.csv")
+auc_table
+
+source("R/figure5de_panels.R")
+write_figure5de(scores, rocs, fig_dir)
+```
+
+## Software session
+
+```{r session}
+sessionInfo()
+```

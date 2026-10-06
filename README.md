@@ -13,6 +13,7 @@ R notebooks, counts and metadata for the manuscript and supplement.
 - Within-starch transcriptional states and adjustment of diet effects
 - Pathway enrichment and comparisons of diet responses
 - Zinc-associated transcriptional responses in vivo
+- Classification of zinc depletion from in vivo recordings
 
 The [panel map](docs/panel_map.md) lists the notebooks for each figure. Input files are described in the [data dictionary](docs/data_dictionary.md).
 
