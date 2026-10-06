@@ -22,7 +22,7 @@ Notebooks are in `notebooks/`. Run them in numerical order with `scripts/run_all
 | Zinc pathway enrichment | 14_zinc_pathway_enrichment | Time-adjusted differential expression results and EcoCyc, GO and curated gene sets |
 | 5C | 14b_zinc_manuscript_pathway_panel | In vivo and in vitro enrichment tables |
 | S11A/B | 15_zinc_umap | In vivo and in vitro gene counts and sample metadata |
-| 5D/E | 16_zinc_classifier | Gene counts and zinc status, sampling time and mouse metadata. Uses the legacy recoRdseq sample filter (at least 7,000 genome counts; low-library outliers with robust z > 1 removed), which keeps 38 of the 48 zinc depletion and control samples. |
+| 5D/E | 16_zinc_classifier | Gene counts and zinc status, sampling time and mouse metadata. Legacy recoRdseq preprocessing retains 38 zinc depletion and control samples. Panels are exported at manuscript size using `R/figure5de_panels.R`. |
 
 ## Analysis outputs and figure inputs
 

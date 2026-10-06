@@ -8,7 +8,7 @@ output:
 
 PLS-DA score plot (Figure 5D) and leave-one-mouse-out ROC curves (Figure 5E) for zinc depletion versus control.
 
-Samples are filtered with the legacy recoRdseq preprocessing. Samples need at least 7,000 genome counts. Samples whose library size is a low outlier within their treatment and timepoint group (robust z-score above 1 and at least 25% below the group mean) are removed. This filter is stricter than the one used for Figure 5B and keeps 38 of the 48 zinc depletion and control samples.
+The lowest 25% of genes by total counts are filtered before samples with fewer than 7,000 remaining counts are removed. Low-library outliers are screened within treatment and timepoint groups using the legacy recoRdseq preprocessing, first at an absolute robust z-score above 3 and then above 1, with a deficit greater than 25% of the group mean. Preprocessing is performed before cross-validation and retains 38 zinc depletion and control samples.
 
 Features are genes that are differentially expressed between zinc depletion and control at a sampling time. For the classifier, differential expression is recalculated for every held-out mouse without that mouse, so held-out samples never contribute to feature selection. A partial least squares regression on 0 (control) and 1 (zinc depletion) is fitted to the remaining mice and scores the held-out samples. ROC curves use the pooled held-out scores, with higher scores indicating zinc depletion.
 
@@ -58,14 +58,6 @@ tg_configs <- list(
   extra_early = c("48", "72", "96"),
   extra_late = c("24", "48", "72")
 )
-
-zinc_palette <- c("Control" = "#4F8DCE", "Zinc_Depletion" = "#D7832F")
-
-save_gg <- function(plot, name, width = 8, height = 6) {
-  ggsave(file.path(fig_dir, paste0(name, ".png")), plot, width = width, height = height, dpi = 320, bg = "white")
-  ggsave(file.path(fig_dir, paste0(name, ".pdf")), plot, width = width, height = height, device = "pdf", bg = "white")
-  invisible(plot)
-}
 
 write_table <- function(x, name) {
   readr::write_csv(as.data.frame(x), file.path(table_dir, name), na = "")
@@ -153,7 +145,7 @@ de_genes <- function(md, timepoint) {
                       parallel = TRUE, BPPARAM = SnowParam(workers = 4), quiet = TRUE)
   as.data.frame(shrunk) %>%
     rownames_to_column("gene") %>%
-    filter(!grepl("^(rrs|rrl)", gene, ignore.case = TRUE), gene != "YceQ",
+    filter(!grepl("^(rrs|rrl)", gene, ignore.case = TRUE),
            !is.na(padj), padj < params$padj_cutoffs[[timepoint]],
            abs(log2FoldChange) > params$lfc_cutoffs[[timepoint]]) %>%
     pull(gene)
@@ -211,19 +203,6 @@ scores <- tibble(
 )
 write_table(scores, "Figure_5D_plsda_scores.csv")
 
-p_5d <- ggplot(scores, aes(T1, T2)) +
-  geom_hline(yintercept = 0, linewidth = 0.8, color = "grey40") +
-  geom_vline(xintercept = 0, linewidth = 0.8, color = "grey40") +
-  geom_point(aes(fill = Treatment, shape = Timepoint), size = 7, stroke = 1, alpha = 0.85, color = "black") +
-  scale_shape_manual(values = c(21, 22, 23, 24), name = "Timepoint (h)") +
-  scale_fill_manual(values = zinc_palette, labels = c("Control", "Zinc depletion"), name = "Treatment") +
-  guides(
-    fill = guide_legend(override.aes = list(shape = 21, color = "black", size = 6)),
-    shape = guide_legend(override.aes = list(fill = "grey80", color = "black", size = 6))
-  ) +
-  labs(x = "T1 (predictive component 1)", y = "T2 (predictive component 2)", title = "PLS-DA scores") +
-  theme_minimal(base_size = 16)
-save_gg(p_5d, "Figure_5D_zinc_plsda_scores", width = 7, height = 5.71)
 ```
 
 ## Figure 5E
@@ -268,42 +247,16 @@ rocs <- lapply(split(predictions, predictions$scheme)[names(curve_labels)], func
   roc(d$treatment, d$score, levels = c("Control", treated), direction = "<", quiet = TRUE))
 
 auc_table <- bind_rows(lapply(names(rocs), function(s) {
-  ci <- as.numeric(suppressWarnings(ci.auc(rocs[[s]], method = "delong")))
   d <- predictions[predictions$scheme == s, ]
   tibble(curve = curve_labels[[s]], control_samples = sum(d$treatment == "Control"),
          zinc_depletion_samples = sum(d$treatment == treated),
-         auc = ci[2], ci95_lower = ci[1], ci95_upper = ci[3])
+         auc = as.numeric(pROC::auc(rocs[[s]])))
 }))
 write_table(auc_table, "Figure_5E_auc.csv")
 auc_table
 
-roc_steps <- bind_rows(lapply(names(rocs), function(s) {
-  r <- rocs[[s]]
-  d <- tibble(fpr = 1 - r$specificities, tpr = r$sensitivities) %>%
-    bind_rows(tibble(fpr = c(0, 1), tpr = c(0, 1))) %>%
-    distinct() %>%
-    arrange(fpr, tpr) %>%
-    mutate(tpr = cummax(tpr))
-  steps <- d[1, ]
-  for (i in seq_len(nrow(d))[-1]) {
-    steps <- bind_rows(steps, tibble(fpr = d$fpr[i - 1], tpr = d$tpr[i]), d[i, ])
-  }
-  distinct(steps) %>% mutate(curve = curve_labels[[s]])
-}))
-
-legend_labels <- setNames(sprintf("%s (AUC = %.3f)", auc_table$curve, auc_table$auc), auc_table$curve)
-p_5e <- ggplot(roc_steps, aes(fpr, tpr, color = curve)) +
-  geom_abline(slope = 1, intercept = 0, linetype = "dashed", linewidth = 0.6, alpha = 0.7, color = "grey40") +
-  geom_path(linewidth = 1.3, alpha = 0.95, lineend = "square") +
-  coord_equal(xlim = c(-0.01, 1.01), ylim = c(-0.01, 1.01), expand = FALSE) +
-  scale_color_manual(
-    values = c("All timepoints" = "#009E73", "Extrapolation (early)" = "#0072B2", "Extrapolation (late)" = "#E69F00"),
-    labels = legend_labels, name = NULL
-  ) +
-  labs(x = "False positive rate", y = "True positive rate", title = "ROC (leave-one-mouse-out)") +
-  theme_minimal(base_size = 15) +
-  theme(legend.position = "right", legend.justification = "top", panel.grid.minor = element_blank())
-save_gg(p_5e, "Figure_5E_zinc_lomo_roc", width = 10, height = 6)
+source("R/figure5de_panels.R")
+write_figure5de(scores, rocs, fig_dir)
 ```
 
 ## Software session
