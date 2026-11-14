@@ -114,9 +114,9 @@ p4 <- ggplot(qs_pRseq2, aes(x = relative.acquisition.efficiency, y = uniqueSpace
   theme_pub
 p4 <- add_stats_to_plot(p4, stats)
 
-ggsave("results/qseneca/Figure_S3B_deltaCt.pdf",p1,width=3,height=3)
-ggsave("results/qseneca/Figure_S3C_relative_acquisition.pdf",p3,width=3,height=3)
-write.csv(qs_pRseq2,"results/qseneca/Figure_S3_source_values.csv",row.names=FALSE)
+ggsave("results/qseneca/Figure_S4B_deltaCt.pdf",p1,width=3,height=3)
+ggsave("results/qseneca/Figure_S4C_relative_acquisition.pdf",p3,width=3,height=3)
+write.csv(qs_pRseq2,"results/qseneca/Figure_S4_source_values.csv",row.names=FALSE)
 ```
 
 ## Count panel
@@ -140,7 +140,7 @@ p2 <- ggplot(data = qs_pRseq2, aes(x = as.factor(aTc), y = as.numeric(identified
   ggtitle("pRseq2")+
   theme_pub
 
-ggsave("results/qseneca/Figure_S3D_total_spacers.pdf",p2,width=3,height=3)
+ggsave("results/qseneca/Figure_S4D_total_spacers.pdf",p2,width=3,height=3)
 ```
 
 ```{r session}

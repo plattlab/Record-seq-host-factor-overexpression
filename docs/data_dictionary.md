@@ -27,7 +27,7 @@
 
 - Construct labels use pRseq, pRseq2 and pRseq3 followed by the host factor name. Sample identifiers use underscores where needed for R column names.
 - Diet log2 fold changes are starch versus chow. State contrasts start as starch2 versus starch1 and are then oriented using saved UMAP centroid distances.
-- Zinc log2 fold changes are zinc deprivation versus control. In vitro comparisons require attention to the source sign (added zinc versus zero zinc).
+- Zinc log2 fold changes are zinc deprivation versus control. The in vitro zinc-versus-control table is oriented as no added zinc versus 0.1 mM added zinc.
 - `padj` denotes a multiple-testing-adjusted P value. Diet `calibrated_pvalue` contains the original diet Wald P value.
 - Retained sample counts are recorded in the sample tables exported by each notebook.
 
@@ -48,3 +48,11 @@
 | ZINC_VITRO | data/zinc/in_vitro | Recording plasmid, zinc condition and library number |
 
 Sequencing-facility job numbers, flow-cell identifiers, lane identifiers and read suffixes have been removed. Library numbers are retained where they distinguish samples. Use the experiment identifier together with the sample name when combining experiments. Counts, metadata and reference tables use matching sample names. Published monocolonized supplementary tables retain their published identifiers.
+
+## qSENECA validation
+
+`data/qseneca_validation/` contains Keio qSENECA measurements, host factor-RBS qSENECA measurements and final viable counts. Keio efficiencies are relative to the BW25113 control. Host factor-RBS efficiencies are relative to pRseq. The files include the measured Ct differences and the normalized efficiencies used in the figures.
+
+## CRISPRi GO annotations
+
+`screen_GO_BP_gene_mapping.csv` contains the GOALL biological-process annotations for the screened gene universe from org.EcK12.eg.db 3.22.0. `screen_GO_BP_terms.csv` contains the corresponding term names from GO.db 3.23.1. Notebook 01 calculates enrichment from these annotation tables and the MAGeCK gene statistics.

@@ -4,9 +4,10 @@ Notebooks are in `notebooks/`. Run them in numerical order with `scripts/run_all
 
 | Figure or analysis | Notebook | Inputs |
 |---|---|---|
-| CRISPRi screen GO enrichment | 01_screen_go_enrichment | MAGeCK gene summary and GO biological-process annotations |
-| S2A–E | 02_screen_quality_control | Raw and MAGeCK-normalized sgRNA counts |
-| S3B–D | 03_qseneca_calibration | qSENECA measurements and sequencing summaries |
+| 1C, S3B/C, CRISPRi screen GO enrichment | 01_screen_go_enrichment | MAGeCK gene summary and GO biological-process annotations |
+| S2A–D, S3A | 02_screen_quality_control | Raw and MAGeCK-normalized sgRNA counts |
+| S4B–D | 03_qseneca_calibration | qSENECA measurements and sequencing summaries |
+| S5B/D/E | 03b_qseneca_validation | Keio qSENECA measurements, host factor-RBS qSENECA measurements and final viable counts |
 | 2B/C | 04_recording_output | Gene counts and experimental design |
 | 2D | 04_recording_output and 05_spacer_characteristics | Gene counts and experimental design. Notebook 04 calculates mean VST gene profiles, and notebook 05 calculates and plots their Pearson correlations. |
 | S6A–F | 05_spacer_characteristics | Spacer counts, alignment and orientation summaries, spacer sequences and gene coverage |
@@ -22,7 +23,7 @@ Notebooks are in `notebooks/`. Run them in numerical order with `scripts/run_all
 | Zinc pathway enrichment | 14_zinc_pathway_enrichment | Time-adjusted differential expression results and EcoCyc, GO and curated gene sets |
 | 5C | 14b_zinc_manuscript_pathway_panel | In vivo and in vitro enrichment tables |
 | S11A/B | 15_zinc_umap | In vivo and in vitro gene counts and sample metadata |
-| 5D/E | 16_zinc_classifier | Gene counts and zinc status, sampling time and mouse metadata. Legacy recoRdseq preprocessing retains 38 zinc depletion and control samples. Panels are exported at manuscript size using `R/figure5de_panels.R`. |
+| 5D/E | 16_zinc_classifier | Gene counts and zinc status, sampling time and mouse metadata. The analysis includes 38 zinc depletion and control samples. Panels are exported at manuscript size using `R/figure5de_panels.R`. |
 
 ## Analysis outputs and figure inputs
 

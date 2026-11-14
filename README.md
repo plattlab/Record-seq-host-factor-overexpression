@@ -50,3 +50,15 @@ Counts and metadata are in `data/`. Gene-level results and enrichment tables use
 ## Source files
 
 `data/manifest.csv` contains checksums for the repository inputs. The recoRdseq source and its license are in `vendor/`. Package versions are listed in [software versions](docs/software_versions.csv) and pinned in `renv.lock`. Each notebook writes its R session information to `validation/runtime/`.
+
+## CRISPRi primary analysis
+
+The MAGeCK analysis compares the three chloramphenicol-selected cultures with the three matched non-selected cultures after recording. Non-targeting sgRNAs are used for normalization. The non-selected cultures control for changes in sgRNA abundance during growth without chloramphenicol selection.
+
+Use MAGeCK 0.5.9.5 to run the gene-level analysis from the merged sgRNA counts.
+
+```sh
+bash scripts/screen/02_run_mageck.sh
+```
+
+`scripts/screen/01_fastq_to_counts.sh` contains the read trimming, sgRNA extraction, alignment and counting commands. Supply the FASTQ files, sample names and paths as described in that script. The EcoWG1 reference and non-targeting sgRNA list are in `data/screen/`.

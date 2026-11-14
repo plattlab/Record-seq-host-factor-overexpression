@@ -1,0 +1,99 @@
+---
+title: "Knockout validation and host factor expression optimization"
+output: html_document
+---
+
+qSENECA measurements and final viable counts for Figures S5B, S5D and S5E.
+
+```{r validation-panels}
+source("R/setup.R")
+suppressPackageStartupMessages({library(ggplot2); library(dplyr); library(readr)})
+out <- "results/qseneca_validation"
+dir.create(out, recursive = TRUE, showWarnings = FALSE)
+genes <- c("cyaA", "hemN", "yceQ", "hldD", "gyrB", "waaQ")
+rbs <- c("B0033", "B0034", "B0035", "T7 strong")
+cols <- c(B0033 = "#1B9E77", B0034 = "#D95F02", B0035 = "#7570B3", `T7 strong` = "#E7298A")
+prepare <- function(d) {
+  d %>% mutate(gene = recode(gene, rfaD = "hldD"),
+               RBS = recode(RBS, `T7 RBS` = "T7 strong", T7 = "T7 strong")) %>%
+    filter(gene %in% genes, is.finite(value)) %>%
+    mutate(gene = factor(gene, levels = genes), RBS = factor(RBS, levels = rbs))
+}
+q <- read_tsv("data/qseneca_validation/qSENECA_polycistronic_constructs.txt", show_col_types = FALSE) %>%
+  transmute(gene = Gene, RBS = Backbone, value = Relative.acquisition.efficiency) %>% prepare()
+c <- read_tsv("data/qseneca_validation/cfu.txt", show_col_types = FALSE) %>%
+  transmute(gene, RBS = rbs, value = cfu / 1e8) %>% prepare()
+make_panel <- function(d, stem, ylabel, breaks, upper, reference = NULL) {
+  stopifnot(!anyNA(d), n_distinct(d$gene) == 6, n_distinct(d$RBS) == 4)
+  s <- d %>% group_by(gene, RBS) %>%
+    summarise(n = n(), mean = mean(value), sd = sd(value), .groups = "drop")
+  stopifnot(nrow(s) == 24, all(s$n >= 2), all(s$mean + s$sd < upper), all(d$value < upper))
+  write_tsv(s, file.path(out, paste0(stem, "_summary.txt")))
+  write_tsv(d, file.path(out, paste0(stem, "_points.txt")))
+  p <- ggplot(s, aes(gene, mean, fill = RBS, group = RBS)) +
+    geom_col(position = position_dodge(width = .82), width = .73,
+             colour = NA, alpha = .48) +
+    geom_errorbar(aes(ymin = mean - sd, ymax = mean + sd),
+                  position = position_dodge(width = .82), width = .12,
+                  linewidth = .35, colour = "#333333") +
+    geom_point(data = d, aes(y = value), shape = 21, fill = "white",
+               colour = "#222222", size = 1.35, stroke = .3, show.legend = FALSE,
+               position = position_jitterdodge(jitter.width = .10,
+                                              dodge.width = .82, seed = 42)) +
+    scale_fill_manual(values = cols, drop = FALSE) +
+    scale_y_continuous(breaks = breaks, limits = c(0, upper), expand = expansion(mult = c(0, 0))) +
+    scale_x_discrete(expand = expansion(add = .55)) +
+    labs(x = NULL, y = ylabel, fill = "RBS") +
+    theme_classic(base_size = 9, base_family = "Helvetica") +
+    theme(axis.text = element_text(colour = "black"),
+          axis.text.x = element_text(face = "italic", size = 10, margin = margin(t = 5)),
+          axis.text.x.bottom = element_text(face = "italic", size = 10),
+          axis.title.y = element_text(size = 9, margin = margin(r = 8)),
+          axis.line = element_line(linewidth = .35),
+          axis.ticks = element_line(linewidth = .3),
+          panel.grid.major.y = element_line(colour = "#EAEAEA", linewidth = .25),
+          legend.position = "top", legend.justification = "center",
+          legend.key.height = unit(9, "pt"), legend.key.width = unit(12, "pt"),
+          legend.margin = margin(0, 0, 5, 0),
+          plot.margin = margin(7, 10, 6, 7)) +
+    guides(fill = guide_legend(nrow = 1, override.aes = list(alpha = .65)))
+  if (!is.null(reference)) p <- p + geom_hline(yintercept = reference, linetype = "dashed", linewidth = .3, colour = "#666666")
+  ggsave(file.path(out, paste0(stem, ".pdf")), p, width = 7.2, height = 3.4,
+         device = grDevices::pdf, useDingbats = FALSE, bg = "white")
+  print(s, n = 24)
+}
+make_panel(c, "Figure_S5D_RBS_growth_CFU", expression("Final viable count ("*10^8*" CFU/mL)"), seq(0, 2, .5), 2)
+make_panel(q, "Figure_S5E_RBS_qSENECA_optimization", "Relative spacer-acquisition efficiency\n(qSENECA)", seq(0, 100, 20), 105, reference = 1)
+
+keio <- read_tsv("data/qseneca_validation/Keio_qSENECA.txt", show_col_types = FALSE) %>%
+  filter(Genotype != "MG1655") %>%
+  mutate(
+    genotype = factor(Genotype, levels = rev(unique(Genotype))),
+    group = case_when(
+      Genotype == "BW25113" ~ "Parental control",
+      Genotype == "polA" ~ "Acquisition-defective control",
+      TRUE ~ "Tested knockout"
+    )
+  )
+
+keio_plot <- ggplot(keio, aes(Efficiency, genotype, colour = group)) +
+  geom_vline(xintercept = 1, linetype = 2, linewidth = 0.25, colour = "#555555") +
+  geom_point(position = position_jitter(height = 0.09, width = 0), size = 1.35, alpha = 0.78) +
+  stat_summary(fun = mean, geom = "point", shape = 18, size = 2.50) +
+  scale_colour_manual(values = c(
+    "Parental control" = "#02887B",
+    "Acquisition-defective control" = "#CE2269",
+    "Tested knockout" = "#BCBEC0"
+  )) +
+  labs(x = "Relative spacer-acquisition efficiency (qSENECA)", y = NULL, colour = NULL) +
+  coord_cartesian(xlim = c(0, 1.35), clip = "off") +
+  theme_classic(base_size = 7) +
+  theme(legend.position = "bottom")
+
+ggsave(file.path(out, "Figure_S5B_Keio_knockout_validation.pdf"), keio_plot,
+       width = 4.75, height = 3.55, device = grDevices::pdf,
+       useDingbats = FALSE, bg = "white")
+write_tsv(keio, file.path(out, "Figure_S5B_Keio_points.txt"))
+
+sessionInfo()
+```

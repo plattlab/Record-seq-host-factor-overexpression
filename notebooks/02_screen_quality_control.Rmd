@@ -225,7 +225,7 @@ pdf("results/screen_qc/Figure_S2C_count_correlations.pdf",width=5,height=5)
 corrplot::corrplot(cor_matrix,method="color",tl.col="black",addCoef.col="white",number.digits=3)
 dev.off()
 ggsave("results/screen_qc/Figure_S2D_replicate_scatter.pdf",p_scatter,width=8,height=3)
-ggsave("results/screen_qc/Figure_S2E_sgRNA_density.pdf",density.plot(0.01),width=4,height=3)
+ggsave("results/screen_qc/Figure_S3A_sgRNA_density.pdf",density.plot(0.01),width=4,height=3)
 write.csv(cor_matrix,"results/screen_qc/Figure_S2C_correlations.csv")
 write.csv(r2_labels,"results/screen_qc/Figure_S2D_R_squared.csv",row.names=FALSE)
 ```

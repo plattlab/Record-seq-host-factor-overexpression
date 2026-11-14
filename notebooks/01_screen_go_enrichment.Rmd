@@ -1,30 +1,21 @@
 ---
 title: "CRISPRi screen analysis"
-output:
-  html_document:
-    toc: true
-    code_folding: show
+output: html_document
 ---
 
-GO biological-process overrepresentation analysis for depleted and enriched screen hits.
+MAGeCK gene statistics, GO biological-process enrichment and pathway-based gene networks for Figures 1C and S3B–C.
 
-```{r setup, include=FALSE}
+```{r screen-analysis}
 source("R/setup.R")
-knitr::opts_chunk$set(error = FALSE, warning = TRUE, message = TRUE)
-```
-
-## Packages and input
-
-```{r step-1}
+pdf_device <- function(filename, width, height, ...) {
+ grDevices::pdf(file=filename, width=width, height=height, family="Helvetica", bg="white", useDingbats=FALSE)
+}
 
 suppressPackageStartupMessages({
-  library(AnnotationDbi)
   library(dplyr)
   library(ggplot2)
   library(ggrepel)
-  library(GO.db)
   library(igraph)
-  library(org.EcK12.eg.db)
   library(patchwork)
   library(readr)
   library(scales)
@@ -33,13 +24,38 @@ suppressPackageStartupMessages({
 })
 
 out_dir <- "results/screen"
-dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+panel_dir <- "results/screen/figures"
 screen_path <- "data/screen/AfterSelectionvsWithoutSelectionTh10_V2/AfterSelectionvsWithoutSelectionTh10_V2.gene_summary.txt"
-```
+dir.create(panel_dir, recursive = TRUE, showWarnings = FALSE)
+teal <- "#02887B"
+magenta <- "#CE2269"
+light_teal <- "#CFE9E5"
+grey <- "#BCBEC0"
+dark_grey <- "#555555"
 
-## Direction-specific screen hits
+theme_cell <- theme_classic(base_size = 7) +
+  theme(
+    text = element_text(family = "sans", colour = "black"),
+    axis.text = element_text(size = 7, colour = "black"),
+    axis.title = element_text(size = 7),
+    axis.line = element_line(linewidth = 0.25, colour = "black"),
+    axis.ticks = element_line(linewidth = 0.25, colour = "black"),
+    axis.ticks.length = unit(0.10, "cm"),
+    legend.position = "bottom",
+    legend.key.height = unit(0.30, "cm"),
+    legend.key.width = unit(0.45, "cm"),
+    legend.text = element_text(size = 7),
+    legend.title = element_text(size = 7),
+    strip.background = element_blank(),
+    strip.text = element_text(size = 7, face = "bold"),
+    plot.title = element_text(size = 8, face = "bold", hjust = 0),
+    plot.subtitle = element_text(size = 7, hjust = 0),
+    plot.margin = margin(4, 4, 4, 4)
+  )
 
-```{r step-2}
+save_plot <- function(plot, stem, width, height) {
+ ggsave(file.path(panel_dir,paste0(stem,".pdf")),plot,width=width,height=height,units="in",device=pdf_device,family="Helvetica",bg="white")
+}
 screen_raw <- read_tsv(screen_path, show_col_types = FALSE)
 screen <- screen_raw %>%
   transmute(
@@ -59,34 +75,80 @@ hit_counts <- screen %>%
   count(direction, name = "genes")
 write_csv(screen, file.path(out_dir, "CRISPRi_MAGeCK_gene_statistics.csv"))
 write_csv(hit_counts, file.path(out_dir, "CRISPRi_hit_counts.csv"))
-```
 
-## GO overrepresentation
+engineering_candidates <- c("yceQ", "hemN", "cyaA", "gyrB", "waaQ", "hldD")
+final_prseq3_hits <- tibble(
+  manuscript_gene = c("cyaA", "hemN", "yceQ", "hldD", "waaQ"),
+  screen_gene = c("cyaA", "hemN", "yceQ", "rfaD", "waaQ"),
+  display_gene = c("cyaA", "hemN", "yceQ", "hldD (rfaD)", "waaQ")
+)
+volcano_labels <- c(
+  engineering_candidates, "pcnB", "priA", "polA", "rssB", "clpP", "rne",
+  "mreB", "mrdA", "rpoZ", "recG", "spoT", "dnaE"
+)
 
-```{r step-3}
+leading_screen_genes <- c("yceQ", "hemN", "cyaA", "gyrB", "waaQ", "rfaD")
+volcano_label_genes <- c(
+  leading_screen_genes, "pcnB", "priA", "polA", "rssB", "clpP", "rne",
+  "mreB", "mrdA", "rpoZ", "recG", "spoT", "dnaE"
+)
 
+main_volcano <- ggplot(screen, aes(lfc, score)) +
+  geom_point(aes(colour = direction), size = 0.71, alpha = 0.72) +
+  geom_vline(xintercept = c(-0.5, 0.5), linetype = "22", linewidth = 0.25, colour = dark_grey) +
+  geom_hline(yintercept = 2, linetype = "22", linewidth = 0.25, colour = dark_grey) +
+  geom_point(
+    data = filter(screen, gene %in% leading_screen_genes),
+    shape = 21, size = 1.97, stroke = 0.586, fill = "white", colour = "black"
+  ) +
+  geom_point(
+    data = filter(screen, gene %in% leading_screen_genes),
+    shape = 21, size = 1.21, stroke = 0, fill = teal
+  ) +
+  geom_text_repel(
+    data = filter(screen, gene %in% volcano_label_genes),
+    aes(label = if_else(gene == "rfaD", "hldD", gene)), fontface = "italic", size = 2.15, family = "sans", max.overlaps = Inf,
+    box.padding = 0.22, point.padding = 0.12, min.segment.length = 0,
+    segment.size = 0.20, seed = 7
+  ) +
+  scale_colour_manual(
+    values = c(
+      "Depleted: candidate positive regulator" = teal,
+      "Enriched: candidate suppressor" = magenta,
+      "Not significant" = grey
+    ),
+    breaks = c(
+      "Depleted: candidate positive regulator",
+      "Enriched: candidate suppressor"
+    )
+  ) +
+  labs(
+    x = expression(log[2]~fold~change~("selected / non-selected")),
+    y = expression(-log[10]~("direction-specific FDR")),
+    colour = NULL
+  ) +
+  scale_x_continuous(breaks=c(-2.5,0,2.5)) +
+  scale_y_continuous(breaks=c(0,2,4)) +
+  coord_cartesian(xlim = c(-4.7, 4.7), ylim = c(0, 5), clip = "off") +
+  theme_cell +
+  theme(legend.position = "none")
+
+main_volcano <- main_volcano + theme(
+ axis.text=element_text(size=5.86),axis.title=element_text(size=5.86),
+ plot.margin=margin(2,1,2,1))
+main_volcano$layers[[6]]$aes_params$size <- 4.90/2.845276
+save_plot(main_volcano, "Figure_1C_CRISPRi_screen", 182/72,140/72)
+# Direction-aware GO biological-process over-representation analysis.
 universe <- unique(screen$gene)
-go_map <- suppressMessages(AnnotationDbi::select(
-  org.EcK12.eg.db,
-  keys = universe,
-  keytype = "SYMBOL",
-  columns = c("GOALL", "ONTOLOGYALL")
-)) %>%
-  filter(!is.na(GOALL), ONTOLOGYALL == "BP") %>%
-  distinct(SYMBOL, GOALL)
+go_map <- read_csv("data/annotations/screen_GO_BP_gene_mapping.csv", show_col_types = FALSE) %>%
+  filter(SYMBOL %in% universe)
 
 term_sets <- split(go_map$SYMBOL, go_map$GOALL)
 term_sets <- lapply(term_sets, unique)
 term_sizes <- lengths(term_sets)
 term_sets <- term_sets[term_sizes >= 5 & term_sizes <= 300]
 N <- length(universe)
-go_term_lookup <- suppressMessages(AnnotationDbi::select(
-  GO.db,
-  keys = intersect(names(term_sets), AnnotationDbi::keys(GO.db, keytype = "GOID")),
-  keytype = "GOID",
-  columns = "TERM"
-)) %>%
-  distinct(GOID, .keep_all = TRUE)
+go_term_lookup <- read_csv("data/annotations/screen_GO_BP_terms.csv", show_col_types = FALSE)
 
 enrich_one <- function(hit_genes, label) {
   n <- length(hit_genes)
@@ -146,10 +208,287 @@ go_top <- go_all %>%
     term_order = reorder(paste(direction, term, sep = "___"), gene_ratio)
   )
 write_csv(go_top %>% select(-term_order), file.path(out_dir, "CRISPRi_GO_BP_direction_aware_top.csv"))
-```
 
-## Software session
+pathway_plot <- ggplot(go_top, aes(gene_ratio, term_order, size = overlap, colour = direction)) +
+  geom_point(alpha = 0.92) +
+  scale_y_discrete(labels = function(x) sub(".*___", "", x)) +
+  scale_x_continuous(labels = percent_format(accuracy = 1)) +
+  scale_colour_manual(values = c(
+    "Depleted\n(candidate positive regulators)" = teal,
+    "Enriched\n(candidate suppressors)" = magenta
+  )) +
+  scale_size_continuous(range = c(1.5, 5.2),breaks=c(3,6,9,12)) +
+  guides(colour=guide_legend(order=1),size=guide_legend(order=2)) +
+  facet_grid(direction ~ ., scales = "free_y", space = "free_y") +
+  labs(
+    x = "Fraction of directional hits in pathway", y = NULL,
+    colour = NULL, size = "Hit genes",
+    title = "Direction-aware GO biological-process enrichment",
+    subtitle = "FDR < 0.05; non-redundant terms"
+  ) +
+  theme_cell +
+  theme(legend.position = "bottom", strip.text.y = element_text(angle = 0, hjust = 0))
+save_plot(pathway_plot, "Figure_S3B_direction_aware_GO_enrichment", 356/72, 342/72)
 
-```{r session}
+# STRING-like bipartite view of the leading enriched pathways and their
+# constituent screen hits. Edges represent GO-term membership, not physical
+# protein-protein interactions. The four most significant non-redundant terms
+# from each direction are retained to keep every constituent gene legible.
+network_terms <- go_top %>%
+  group_by(direction) %>%
+  arrange(fdr, desc(overlap), .by_group = TRUE) %>%
+  slice_head(n = 4) %>%
+  ungroup() %>%
+  mutate(
+    direction_short = if_else(str_detect(direction, "^Depleted"), "Depleted", "Enriched"),
+    pathway_label = str_wrap(str_replace_all(term, "\\n", " "), width = 24)
+  )
+
+network_edges <- network_terms %>%
+  select(go_id, pathway_label, direction, direction_short, genes) %>%
+  separate_rows(genes, sep = ";") %>%
+  transmute(
+    direction, direction_short,
+    from = paste0("term:", go_id),
+    to = paste0("gene:", genes),
+    go_id, pathway = pathway_label, gene = genes
+  )
+write_csv(network_edges, file.path(out_dir, "CRISPRi_GO_gene_network_edges.csv"))
+
+prseq3_network_audit <- final_prseq3_hits %>%
+  left_join(
+    screen %>% select(screen_gene = gene, lfc, fdr),
+    by = "screen_gene"
+  ) %>%
+  left_join(
+    network_edges %>%
+      filter(gene %in% final_prseq3_hits$screen_gene) %>%
+      group_by(gene) %>%
+      summarise(
+        selected_pathways = str_c(unique(str_replace_all(pathway, "\\n", " ")), collapse = "; "),
+        .groups = "drop"
+      ) %>%
+      rename(screen_gene = gene),
+    by = "screen_gene"
+  ) %>%
+  mutate(
+    connected_to_selected_term = !is.na(selected_pathways),
+    plot_treatment = case_when(
+      manuscript_gene == "hldD" ~
+        "Connected using the E. coli annotation-database symbol rfaD; displayed as hldD (rfaD)",
+      connected_to_selected_term ~ "Connected to its selected enriched GO term(s)",
+      manuscript_gene == "hemN" ~
+        "Shown as an unconnected hit: GO-BP annotated, but absent from the selected enriched terms",
+      manuscript_gene == "yceQ" ~
+        "Shown as an unconnected hit: no GO-BP annotation in org.EcK12.eg.db",
+      TRUE ~ "Shown as an unconnected hit"
+    ),
+    selected_pathways = replace_na(selected_pathways, "None among selected terms")
+  )
+write_csv(
+  prseq3_network_audit,
+  file.path(out_dir, "CRISPRi_GO_gene_network_pRseq3_hits.csv")
+)
+
+make_network_layout <- function(direction_value, seed_value) {
+  term_sub <- network_terms %>% filter(direction_short == direction_value)
+  edge_sub <- network_edges %>% filter(direction_short == direction_value)
+  gene_sub <- screen %>%
+    filter(gene %in% edge_sub$gene) %>%
+    distinct(gene, .keep_all = TRUE)
+
+  nodes <- bind_rows(
+    term_sub %>%
+      transmute(
+        name = paste0("term:", go_id), node_type = "Pathway",
+        label = pathway_label, lfc = NA_real_, fdr, overlap,
+        direction_short
+      ),
+    gene_sub %>%
+      transmute(
+        name = paste0("gene:", gene), node_type = "Gene",
+        gene, label = if_else(gene == "rfaD", "hldD (rfaD)", gene),
+        lfc, fdr, overlap = NA_integer_,
+        direction_short = direction_value
+      )
+  )
+  graph <- graph_from_data_frame(
+    edge_sub %>% select(from, to), directed = FALSE, vertices = nodes
+  )
+  set.seed(seed_value)
+  coords <- layout_with_fr(graph, niter = 3000, grid = "nogrid")
+  coords[, 1] <- rescale(coords[, 1], to = c(-1, 1))
+  coords[, 2] <- rescale(coords[, 2], to = c(-1, 1))
+
+  node_out <- as_tibble(igraph::as_data_frame(graph, what = "vertices")) %>%
+    mutate(x = coords[, 1], y = coords[, 2])
+  edge_idx <- igraph::as_data_frame(graph, what = "edges")
+  edge_out <- edge_idx %>%
+    left_join(node_out %>% select(from = name, x, y), by = "from") %>%
+    left_join(node_out %>% select(to = name, xend = x, yend = y), by = "to") %>%
+    mutate(direction_short = direction_value)
+  list(nodes = node_out, edges = edge_out)
+}
+
+network_layouts <- list(
+  make_network_layout("Depleted", 31),
+  make_network_layout("Enriched", 47)
+)
+network_nodes <- bind_rows(lapply(network_layouts, `[[`, "nodes")) %>%
+  mutate(
+    direction_panel = factor(
+      direction_short,
+      levels = c("Depleted", "Enriched"),
+      labels = c(
+        "depleted hits (candidate positive regulators)",
+        "enriched hits (candidate suppressors)"
+      )
+    )
+  )
+network_edge_data <- bind_rows(lapply(network_layouts, `[[`, "edges")) %>%
+  mutate(
+    direction_panel = factor(
+      direction_short,
+      levels = c("Depleted", "Enriched"),
+      labels = c(
+        "depleted hits (candidate positive regulators)",
+        "enriched hits (candidate suppressors)"
+      )
+    )
+  )
+pathway_nodes <- network_nodes %>% filter(node_type == "Pathway")
+gene_nodes <- network_nodes %>%
+  filter(node_type == "Gene") %>%
+  mutate(final_prseq3_hit = gene %in% final_prseq3_hits$screen_gene)
+connected_prseq3_nodes <- gene_nodes %>% filter(final_prseq3_hit)
+other_gene_nodes <- gene_nodes %>% filter(!final_prseq3_hit)
+
+# hemN is GO-BP annotated but does not belong to any of the selected enriched
+# terms, whereas yceQ has no GO-BP annotation in org.EcK12.eg.db. Keep both
+# visible as unconnected diamonds instead of inventing pathway edges.
+unconnected_prseq3_nodes <- screen %>%
+  filter(gene %in% final_prseq3_hits$screen_gene, !gene %in% gene_nodes$gene) %>%
+  left_join(
+    final_prseq3_hits %>% select(screen_gene, display_gene),
+    by = c("gene" = "screen_gene")
+  ) %>%
+  mutate(
+    name = paste0("gene:", gene), node_type = "Gene", label = display_gene,
+    x = if_else(gene == "hemN", 0.88, 1.30), y = -1.10,
+    direction_short = "Depleted", final_prseq3_hit = TRUE,
+    direction_panel = factor(
+      "Depleted",
+      levels = c("Depleted", "Enriched"),
+      labels = c(
+        "depleted hits (candidate positive regulators)",
+        "enriched hits (candidate suppressors)"
+      )
+    )
+  )
+unconnected_prseq3_note <- tibble(
+  x = 1.09, y = -0.90,
+  label = "pRseq3 hits not assigned\nto the selected GO terms",
+  direction_panel = factor(
+    "Depleted",
+    levels = c("Depleted", "Enriched"),
+    labels = c(
+      "depleted hits (candidate positive regulators)",
+      "enriched hits (candidate suppressors)"
+    )
+  )
+)
+
+pathway_nodes <- pathway_nodes %>%
+ mutate(label_x=c(1.08,-0.65,-1.04,0.05,0,-0.05,1.00,-1.04),
+        label_y=c(1.14,-1.30,0.63,1.30,-1.30,1.28,0.40,0.36))
+connected_prseq3_nodes <- connected_prseq3_nodes %>%
+ mutate(label_x=if_else(gene=="rfaD",x-0.35,x+0.055),
+        label_y=if_else(gene=="rfaD",y-0.14,y+0.105))
+network_plot <- ggplot() +
+  geom_segment(
+    data = network_edge_data,
+    aes(x, y, xend = xend, yend = yend, colour = direction_short),
+    linewidth = 0.30, alpha = 0.42, show.legend = FALSE
+  ) +
+  geom_point(
+    data = pathway_nodes,
+    aes(x, y, size = overlap, colour = direction_short),
+    shape = 22, fill = "white", stroke = 0.65
+  ) +
+  geom_point(
+    data = other_gene_nodes,
+    aes(x, y, fill = lfc),
+    shape = 21, size = 2.25, stroke = 0.35, colour = "black"
+  ) +
+  geom_point(
+    data = bind_rows(connected_prseq3_nodes, unconnected_prseq3_nodes),
+    aes(x, y, fill = lfc, shape = "pRseq3 candidate"),
+    size = 3.75, stroke = 0.75, colour = "black"
+  ) +
+  geom_segment(data=pathway_nodes,
+    aes(x,y,xend=label_x,yend=label_y,colour=direction_short),
+    linewidth=0.2,show.legend=FALSE) +
+  geom_label(data=pathway_nodes,
+    aes(label_x,label_y,label=label,colour=direction_short),
+    family="sans",fontface="bold",size=2.05,fill="white",
+    linewidth=0.16,label.padding=unit(0.10,"lines"),
+    lineheight=0.95,show.legend=FALSE) +
+  geom_text_repel(
+    data = other_gene_nodes,
+    aes(x, y, label = label),
+    family = "sans", fontface = "italic", size = 2.05,
+    box.padding = 0.14, point.padding = 0.10,
+    min.segment.length = 0, segment.size = 0.18,
+    max.overlaps = Inf, seed = 151
+  ) +
+  geom_text(
+    data = connected_prseq3_nodes,
+    aes(x = label_x, y = label_y, label = label),
+    family = "sans", fontface = "bold.italic", size = 2.35,
+    hjust = 0, vjust = 0
+  ) +
+  geom_text(
+    data = unconnected_prseq3_nodes,
+    aes(x, y = y - 0.12, label = label),
+    family = "sans", fontface = "bold.italic", size = 2.35
+  ) +
+  geom_text(
+    data = unconnected_prseq3_note,
+    aes(x, y, label = label),
+    family = "sans", size = 2.05, colour = dark_grey, lineheight = 0.92
+  ) +
+  scale_colour_manual(values = c(Depleted = teal, Enriched = magenta)) +
+  scale_fill_gradient2(
+    low = teal, mid = grey, high = magenta, midpoint = 0,
+    name = expression("gene "*log[2]*" fold change")
+  ) +
+  scale_size_continuous(range = c(4.2, 7.4), name = "constituent hits") +
+  scale_shape_manual(values = c("pRseq3 candidate" = 23), name = NULL) +
+  guides(colour = "none", shape = guide_legend(order = 1), fill=guide_colorbar(order=2), size=guide_legend(order=3)) +
+  facet_wrap(~direction_panel, nrow = 1) +
+  coord_cartesian(clip = "off", xlim = c(-1.60, 1.60), ylim = c(-1.35, 1.35)) +
+  labs(
+    x = NULL, y = NULL,
+    title = NULL,
+    subtitle = NULL
+  ) +
+  theme_void(base_size = 7) +
+  theme(
+    text = element_text(family = "sans", colour = "black"),
+    plot.title = element_text(size = 8, face = "bold", hjust = 0),
+    plot.subtitle = element_text(size = 7, hjust = 0),
+    strip.text = element_text(size = 7, face = "bold"),
+    legend.position = "bottom",
+    legend.box = "horizontal",
+    legend.text = element_text(size = 7),
+    legend.title = element_text(size = 7),
+    plot.margin = margin(6, 10, 6, 10)
+  )
+save_plot(network_plot, "Figure_S3C_pathway_gene_network", 743.27/72, 295.506/72)
+
+
+
+write_csv(network_nodes, file.path(out_dir, "network_nodes.csv"))
+write_csv(network_edge_data, file.path(out_dir, "network_edges_coordinates.csv"))
 sessionInfo()
 ```
