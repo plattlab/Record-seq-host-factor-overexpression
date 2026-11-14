@@ -1,4 +1,5 @@
 #!/bin/bash
+# Original workflow supplied by Masha Cherepkova; repository integration by Tanmay Tanna.
 #SBATCH --job-name=b2align_counts
 #SBATCH --output=%x_%j.out
 #SBATCH --error=%x_%j.err

@@ -1,4 +1,5 @@
 #!/bin/bash
+# Original MAGeCK analysis by Masha Cherepkova; repository integration by Tanmay Tanna.
 # MAGeCK test: AfterSelection vs WithoutSelection (3 replicates each)
 # MAGeCK v0.5.9.5.
 # Run from the repository root: bash scripts/screen/02_run_mageck.sh

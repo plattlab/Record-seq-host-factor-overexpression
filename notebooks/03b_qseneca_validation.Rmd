@@ -1,5 +1,6 @@
 ---
 title: "Knockout validation and host factor expression optimization"
+author: "Tanmay Tanna"
 output: html_document
 ---
 
@@ -65,7 +66,17 @@ make_panel <- function(d, stem, ylabel, breaks, upper, reference = NULL) {
 make_panel(c, "Figure_S5D_RBS_growth_CFU", expression("Final viable count ("*10^8*" CFU/mL)"), seq(0, 2, .5), 2)
 make_panel(q, "Figure_S5E_RBS_qSENECA_optimization", "Relative spacer-acquisition efficiency\n(qSENECA)", seq(0, 100, 20), 105, reference = 1)
 
-keio <- read_tsv("data/qseneca_validation/Keio_qSENECA.txt", show_col_types = FALSE) %>%
+keio_measurements <- read_tsv("data/qseneca_validation/Keio_qSENECA.txt", show_col_types = FALSE)
+control_dCt <- mean(keio_measurements$dCt[keio_measurements$Genotype == "BW25113"])
+stopifnot(is.finite(control_dCt), all(is.finite(keio_measurements$dCt)))
+keio_measurements <- keio_measurements %>%
+  mutate(calculated_ddCt = dCt - control_dCt,
+         calculated_efficiency = 1.5^(-calculated_ddCt))
+stopifnot(max(abs(keio_measurements$ddCt - keio_measurements$calculated_ddCt)) < 1e-7,
+          max(abs(keio_measurements$Efficiency - keio_measurements$calculated_efficiency)) < 1e-7)
+write_tsv(keio_measurements, file.path(out, "Figure_S5B_Keio_normalization.txt"))
+keio <- keio_measurements %>%
+  mutate(Efficiency = calculated_efficiency) %>%
   filter(Genotype != "MG1655") %>%
   mutate(
     genotype = factor(Genotype, levels = rev(unique(Genotype))),
@@ -78,7 +89,7 @@ keio <- read_tsv("data/qseneca_validation/Keio_qSENECA.txt", show_col_types = FA
 
 keio_plot <- ggplot(keio, aes(Efficiency, genotype, colour = group)) +
   geom_vline(xintercept = 1, linetype = 2, linewidth = 0.25, colour = "#555555") +
-  geom_point(position = position_jitter(height = 0.09, width = 0), size = 1.35, alpha = 0.78) +
+  geom_point(position = position_jitter(height = 0.09, width = 0, seed = 41), size = 1.35, alpha = 0.78) +
   stat_summary(fun = mean, geom = "point", shape = 18, size = 2.50) +
   scale_colour_manual(values = c(
     "Parental control" = "#02887B",

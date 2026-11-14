@@ -4,7 +4,7 @@
 
 | Directory | Meaning |
 |---|---|
-| data/screen | Existing MAGeCK gene/sgRNA summaries and normalized counts, merged raw sgRNA counts. MAGeCK `neg|` and `pos|` statistics retain their directional meaning. |
+| data/screen | MAGeCK gene/sgRNA summaries and normalized counts, merged raw sgRNA counts. MAGeCK `neg|` and `pos|` statistics retain their directional meaning. |
 | data/qseneca_calibration | Per-sample Ct/relative-acquisition table and sequencing summary counts for pRseq and pRseq2. |
 | data/benchmark | featureCounts-style gene counts (six annotation columns, then samples), total spacer counts, Excel experimental design, per-gene coverage compressed losslessly as gzip. |
 | data/benchmark/compact_plot_inputs.rds | Per-sample total spacer counts used for plotting. |
@@ -19,7 +19,7 @@
 | data/paraquat | Core marker list, counts and metadata for paraquat concentrations below 10 mM. Full-dose analyses use data/benchmark. |
 | data/zinc/in_vivo | Gene counts, treatment/time/mouse/cage metadata, sequencing summary. Six mice per treatment, four sampling times. |
 | data/zinc/in_vitro | Zinc-addition count matrix and construct/dose metadata for S11B. |
-| reference/diet, reference/diet_original | Final packaged figure tables and original analytical exports, respectively. |
+| reference/diet, reference/diet_original | Diet figure tables and differential expression exports, respectively. |
 | reference/paraquat/de | Per-construct and per-dose DESeq2/edgeR exports used by Figure 3. |
 | reference/zinc | Final pooled DE table, enrichment results, and in vitro feature universe. |
 
@@ -51,7 +51,7 @@ Sequencing-facility job numbers, flow-cell identifiers, lane identifiers and rea
 
 ## qSENECA validation
 
-`data/qseneca_validation/` contains Keio qSENECA measurements, host factor-RBS qSENECA measurements and final viable counts. Keio efficiencies are relative to the BW25113 control. Host factor-RBS efficiencies are relative to pRseq. The files include the measured Ct differences and the normalized efficiencies used in the figures.
+`data/qseneca_validation/` contains Keio qSENECA measurements, host factor-RBS qSENECA measurements and final viable counts. Keio efficiencies are relative to the BW25113 control. Notebook 03b calculates these values from the measured Ct differences as `1.5^(-(dCt - mean(dCt_BW25113)))` and checks them against the supplied efficiencies. Host factor-RBS efficiencies are relative to pRseq. The files include the measured Ct differences and the normalized efficiencies used in the figures.
 
 ## CRISPRi GO annotations
 

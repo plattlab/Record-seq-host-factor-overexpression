@@ -1,11 +1,12 @@
 # Enhanced transcriptional recording through host factor modulation enables bacterial sentinels to report dietary and micronutrient states in the microbiota-rich intestine
 
-R notebooks, counts and metadata for the manuscript and supplement.
+R notebooks, counts and metadata for the manuscript and supplement. This repository was prepared and is maintained by Tanmay Tanna.
 
 ## Analyses
 
 - CRISPRi screen analysis
 - qSENECA workflow and calibration against deep sequencing
+- Keio knockout validation and host factor expression optimization
 - pRseq3 spacer sequence characteristics
 - Characterization of the inducible eYFP reporter recording
 - Paraquat dose response analysis
@@ -45,7 +46,7 @@ Outputs are written to `results/` and logs to `validation/runtime/`. Neither dir
 
 ## Data
 
-Counts and metadata are in `data/`. Gene-level results and enrichment tables used by the figure notebooks are in `reference/`. Experiment identifiers and sample names are described in the data dictionary.
+Counts and metadata are in `data/`. Gene-level results and enrichment tables used by the figure notebooks are in `reference/`. Experiment identifiers and sample names are described in the data dictionary. The data remain in this private repository during manuscript preparation.
 
 ## Source files
 
@@ -62,3 +63,7 @@ bash scripts/screen/02_run_mageck.sh
 ```
 
 `scripts/screen/01_fastq_to_counts.sh` contains the read trimming, sgRNA extraction, alignment and counting commands. Supply the FASTQ files, sample names and paths as described in that script. The EcoWG1 reference and non-targeting sgRNA list are in `data/screen/`.
+
+## Contributors
+
+Tanmay Tanna assembled the codebase, prepared the manuscript notebooks and maintains the repository. Masha Cherepkova provided the original CRISPRi and qSENECA analyses and measurements. Florian Hugi contributed the zinc classifier. The recoRdseq source retains its original authorship and license in `vendor/`.
