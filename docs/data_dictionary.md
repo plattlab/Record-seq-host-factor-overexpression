@@ -56,3 +56,7 @@ Sequencing-facility job numbers, flow-cell identifiers, lane identifiers and rea
 ## CRISPRi GO annotations
 
 `screen_GO_BP_gene_mapping.csv` contains the GOALL biological-process annotations for the screened gene universe from org.EcK12.eg.db 3.22.0. `screen_GO_BP_terms.csv` contains the corresponding term names from GO.db 3.23.1. Notebook 01 calculates enrichment from these annotation tables and the MAGeCK gene statistics.
+
+## ASKA host factor validation
+
+`data/qseneca_aska/` contains the supplied Prism experiment tables, Ct-difference workbook and low-IPTG measurement table. Notebook 03c reads the ASKA experiment tables, uses matching workbook entries for additional numerical precision, and includes polA from the low-IPTG table. It calculates fold changes relative to the same construct at 0 µM IPTG and exports the measurement calculations, summary values and vertical Figure 1E panel at 16.5 × 8.5 cm.

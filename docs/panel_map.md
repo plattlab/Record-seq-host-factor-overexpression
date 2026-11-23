@@ -7,6 +7,7 @@ Notebooks are in `notebooks/`. Run them in numerical order with `scripts/run_all
 | 1C, S3B/C, CRISPRi screen GO enrichment | 01_screen_go_enrichment | MAGeCK gene summary and GO biological-process annotations |
 | S2A–D, S3A | 02_screen_quality_control | Raw and MAGeCK-normalized sgRNA counts |
 | S4B–D | 03_qseneca_calibration | qSENECA measurements and sequencing summaries |
+| 1E | 03c_qseneca_aska | ASKA qSENECA Ct differences and IPTG concentrations |
 | S5B/D/E | 03b_qseneca_validation | Keio qSENECA measurements, host factor-RBS qSENECA measurements and final viable counts |
 | 2B/C | 04_recording_output | Gene counts and experimental design |
 | 2D | 04_recording_output and 05_spacer_characteristics | Gene counts and experimental design. Notebook 04 calculates mean VST gene profiles, and notebook 05 calculates and plots their Pearson correlations. |

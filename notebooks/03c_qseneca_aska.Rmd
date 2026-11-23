@@ -1,0 +1,141 @@
+---
+title: "ASKA host factor validation"
+author: "Tanmay Tanna"
+output: html_document
+---
+
+Figure 1E shows qSENECA fold changes at 25 and 50 µM IPTG relative to the same construct at 0 µM IPTG. Quantities are calculated as `1.5^(-dCt)`, averaged within each construct, experiment and concentration, and divided by the corresponding uninduced mean.
+
+```{r measurements}
+suppressPackageStartupMessages({
+  library(xml2)
+  library(readxl)
+  library(dplyr)
+  library(tidyr)
+  library(readr)
+  library(ggplot2)
+})
+
+out <- "results/qseneca_aska"
+dir.create(out, recursive = TRUE, showWarnings = FALSE)
+downloads <- "data/qseneca_aska"
+prism_path <- file.path(downloads, "RBS_PCR_and_qSENECA.pzfx")
+amplification_factor <- 1.5
+gene_name <- function(x) recode(trimws(x), rfaD = "hldD", `yfiA(raiA)` = "raiA",
+                                `empty backbone` = "pRseq", empty_bb = "pRseq")
+
+# Preserve the experiment, concentration and column identifiers in the Prism file.
+prism <- read_xml(prism_path)
+tables <- xml_find_all(prism, "./Table")
+tables <- tables[grepl("^qSENECA_ASKA_Exp[0-9]+$", xml_text(xml_find_first(tables, "./Title")))]
+raw <- bind_rows(lapply(tables, function(tab) {
+  dose <- as.numeric(xml_text(xml_find_all(tab, "./XColumn/Subcolumn/d")))
+  bind_rows(lapply(xml_find_all(tab, "./YColumn"), function(y) {
+    gene <- gene_name(xml_text(xml_find_first(y, "./Title")))
+    subs <- xml_find_all(y, "./Subcolumn")
+    bind_rows(lapply(seq_along(subs), function(i) {
+      values <- xml_find_all(subs[[i]], "./d")
+      if (length(values) == 0) return(NULL)
+      tibble(experiment = xml_text(xml_find_first(tab, "./Title")),
+             table_id = xml_attr(tab, "ID"), gene = gene,
+             IPTG_uM = dose[seq_along(values)], measurement_column = i,
+             dCt = suppressWarnings(as.numeric(xml_text(values))),
+             value_source = basename(prism_path), source_row = NA_integer_)
+    }))
+  }))
+})) %>% filter(is.finite(dCt), is.finite(IPTG_uM))
+
+# The workbook retains more digits for some Prism entries. Use a value only when
+# its gene, concentration and numerical value identify one matching workbook row.
+wb <- read_excel(file.path(downloads, "qSENECA_ASKA.xlsx"), na = "NA") %>%
+  mutate(source_row = row_number() + 1L, gene = gene_name(Gene), dCt = as.numeric(dCt))
+precision_matches <- list()
+for (i in seq_len(nrow(raw))) {
+  candidates <- which(wb$gene == raw$gene[i] & wb$IPTG == raw$IPTG_uM[i] &
+                        is.finite(wb$dCt) & abs(wb$dCt - raw$dCt[i]) <= 0.051)
+  if (length(candidates) != 1) next
+  j <- candidates[1]
+  precision_matches[[length(precision_matches) + 1L]] <- tibble(
+    experiment = raw$experiment[i], gene = raw$gene[i], IPTG_uM = raw$IPTG_uM[i],
+    measurement_column = raw$measurement_column[i], prism_dCt = raw$dCt[i],
+    workbook_dCt = wb$dCt[j], workbook_row = wb$source_row[j])
+  raw$dCt[i] <- wb$dCt[j]
+  raw$value_source[i] <- "qSENECA_ASKA.xlsx"
+  raw$source_row[i] <- wb$source_row[j]
+}
+write_csv(bind_rows(precision_matches), file.path(out, "ASKA_workbook_precision_matches.csv"))
+
+# polA is present in the low-IPTG measurement table, but not in the Prism ASKA tables.
+low <- read_tsv(file.path(downloads, "qSENECA_ASKA_low_IPTG.csv"), show_col_types = FALSE)
+polA <- low %>% mutate(source_row = row_number() + 1L, gene = gene_name(Gene)) %>%
+  filter(gene == "polA", is.finite(dCt)) %>%
+  group_by(IPTG) %>% mutate(measurement_column = row_number()) %>% ungroup() %>%
+  transmute(experiment = "low_IPTG_polA", table_id = NA_character_, gene,
+            IPTG_uM = IPTG, measurement_column, dCt,
+            value_source = "qSENECA_ASKA_low_IPTG.csv", source_row)
+raw <- bind_rows(raw, polA)
+
+# Retain the candidate set and order shown in the current panel. Do not relabel
+# 100 uM observations as 50 uM or supply absent 25 uM observations.
+gene_order <- c("polA", "yrfF", "hupA", "dam", "lpcA", "crp", "yejL", "iscR",
+                "pRseq", "nrdA", "rfaE", "nrdB", "dnaN", "dinG", "clpX", "crr",
+                "clpP", "galU", "raiA", "pcnB", "rssA", "hldD", "yceQ", "cyaA",
+                "hemN", "gyrB", "waaQ")
+raw <- raw %>% filter(gene %in% gene_order, IPTG_uM %in% c(0, 25, 50)) %>%
+  filter(gene != "pcnB" | experiment == "qSENECA_ASKA_Exp9",
+         gene != "pRseq" | experiment == "qSENECA_ASKA_Exp4")
+stopifnot(!anyDuplicated(raw[c("experiment", "gene", "IPTG_uM", "measurement_column")]))
+raw <- raw %>% mutate(normalized_quantity = amplification_factor^(-dCt))
+zero <- raw %>% filter(IPTG_uM == 0) %>% group_by(experiment, gene) %>%
+  summarise(control_mean_quantity = mean(normalized_quantity), n_control = n(), .groups = "drop")
+within <- raw %>% left_join(zero, by = c("experiment", "gene")) %>%
+  mutate(fold_change = normalized_quantity / control_mean_quantity)
+stopifnot(!anyNA(within$fold_change), all(within$fold_change > 0))
+write_csv(within, file.path(out, "Figure_1E_measurements_and_calculations.csv"))
+summary <- within %>% filter(IPTG_uM > 0) %>% group_by(experiment, gene, IPTG_uM) %>%
+  summarise(mean_fold_change = mean(fold_change), n_measurements = n(),
+            n_control = first(n_control), .groups = "drop")
+write_csv(summary, file.path(out, "Figure_1E_within_construct_summary.csv"))
+
+
+```
+
+## Figure 1E
+
+```{r figure-1e}
+plot_data <- summary %>% mutate(
+  gene = factor(gene, levels = rev(gene_order)),
+  dose = factor(IPTG_uM, levels = c(25, 50)),
+  role = case_when(
+    gene %in% c("yejL", "hupA", "crp", "polA", "gyrB") ~ "fitness-limiting",
+    gene %in% c("cyaA", "hemN", "yceQ", "hldD", "waaQ") ~ "pRseq3 host factor",
+    TRUE ~ "other"))
+paired <- plot_data %>% group_by(gene) %>% filter(n() == 2) %>% ungroup()
+p <- ggplot(plot_data, aes(gene, mean_fold_change, group = gene)) +
+  geom_hline(yintercept = 1, linetype = 2, linewidth = .25, colour = "#777777") +
+  geom_line(data = paired, colour = "#7A7A7A", linewidth = .35) +
+  geom_point(aes(fill = dose, shape = role), size = 2, stroke = .3, colour = "black") +
+  scale_fill_manual(values = c(`25` = "#CEE8E4", `50` = "#02877B")) +
+  scale_shape_manual(values = c(other = 21, `fitness-limiting` = 24, `pRseq3 host factor` = 23),
+                     breaks = c("other", "fitness-limiting", "pRseq3 host factor")) +
+  scale_x_discrete(limits = rev(gene_order), labels = function(x) parse(text = ifelse(x == "pRseq", "plain(pRseq)", paste0("italic(", x, ")"))),
+                   expand = expansion(add = .6)) +
+  scale_y_continuous(breaks = seq(0, 40, 10), limits = c(0, 40), expand = expansion(mult = c(.025, .02))) +
+  labs(x = NULL, y = "qSENECA fold change\nrelative to the same construct at 0 µM IPTG", fill = "IPTG (µM)", shape = NULL) +
+  guides(fill = guide_legend(order = 1, override.aes = list(shape = 21), nrow = 1),
+         shape = guide_legend(order = 2, nrow = 1)) +
+  theme_classic(base_size = 7, base_family = "Helvetica") +
+  theme(axis.text = element_text(colour = "black"),
+        axis.text.x = element_text(angle = 55, hjust = 1, vjust = 1),
+        axis.title.y = element_text(margin = margin(r = 6)),
+        axis.line = element_line(linewidth = .25), axis.ticks = element_line(linewidth = .25),
+        legend.position = "bottom", legend.box = "horizontal", legend.text = element_text(size = 7),
+        legend.key.size = unit(10, "pt"), legend.spacing.x = unit(5, "pt"),
+        plot.margin = margin(5, 7, 3, 5))
+pdf_device <- if (capabilities("aqua")) {
+  function(filename, width, height, bg, ...) grDevices::quartz(type = "pdf", file = filename, width = width, height = height, bg = bg)
+} else grDevices::cairo_pdf
+ggsave(file.path(out, "Figure_1E_qSENECA_candidate_validation_vertical.pdf"), p,
+       width = 16.5, height = 8.5, units = "cm", device = pdf_device, bg = "white")
+p
+```

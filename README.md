@@ -6,6 +6,7 @@ R notebooks, counts and metadata for the manuscript and supplement. This reposit
 
 - CRISPRi screen analysis
 - qSENECA workflow and calibration against deep sequencing
+- ASKA host factor validation
 - Keio knockout validation and host factor expression optimization
 - pRseq3 spacer sequence characteristics
 - Characterization of the inducible eYFP reporter recording
