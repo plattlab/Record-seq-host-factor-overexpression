@@ -34,3 +34,5 @@ local_notes/
 /data/zinc/in_vitro/genomeCounts.txt
 /data/zinc/in_vivo/genomeCounts.txt
 /data/zinc/in_vivo/metaData_updated.txt
+
+/Record-seq-count-matrices-and-metadata.zip
