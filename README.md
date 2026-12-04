@@ -1,6 +1,6 @@
 # Bacterial host factor engineering enables transcriptional recording of nutrient availability in the microbiota-rich intestine
 
-R notebooks, counts and metadata for the manuscript and supplement. This repository was prepared and is maintained by Tanmay Tanna.
+R notebooks and analysis inputs for the manuscript and supplement. This repository was prepared and is maintained by Tanmay Tanna.
 
 ## Analyses
 
@@ -20,6 +20,14 @@ R notebooks, counts and metadata for the manuscript and supplement. This reposit
 The [panel map](docs/panel_map.md) lists the notebooks for each figure. Input files are described in the [data dictionary](docs/data_dictionary.md).
 
 ## Run the analyses
+
+Download the [count matrices and sample metadata](https://doi.org/10.5281/zenodo.24829000) before running the notebooks. From the repository root, run:
+
+```sh
+curl --fail --location --output Record-seq-count-matrices-and-metadata.zip \
+  https://zenodo.org/records/24829000/files/Record-seq-count-matrices-and-metadata.zip
+unzip -o Record-seq-count-matrices-and-metadata.zip
+```
 
 Use R 4.4.2. Run these commands from the repository root to install the packages listed in `renv.lock` and check the input files.
 
@@ -47,7 +55,7 @@ Outputs are written to `results/` and logs to `validation/runtime/`. Neither dir
 
 ## Data
 
-Counts and metadata are in `data/`. Gene-level results and enrichment tables used by the figure notebooks are in `reference/`. Experiment identifiers and sample names are described in the data dictionary. The data remain in this private repository during manuscript preparation.
+The Zenodo archive extracts into `data/`. The remaining analysis inputs are included in this repository. Gene-level results and enrichment tables used by the figure notebooks are in `reference/`. Experiment identifiers and sample names are described in the data dictionary.
 
 ## Source files
 
