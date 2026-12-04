@@ -19,9 +19,9 @@
 | data/paraquat | Core marker list, counts and metadata for paraquat concentrations below 10 mM. Full-dose analyses use data/benchmark. |
 | data/zinc/in_vivo | Gene counts, treatment/time/mouse/cage metadata, sequencing summary. Six mice per treatment, four sampling times. |
 | data/zinc/in_vitro | Zinc-addition count matrix and construct/dose metadata for S11B. |
-| reference/diet, reference/diet_original | Diet figure tables and differential expression exports, respectively. |
+| reference/diet | Diet and starch-state figure inputs. |
 | reference/paraquat/de | Per-construct and per-dose DESeq2/edgeR exports used by Figure 3. |
-| reference/zinc | Final pooled DE table, enrichment results, and in vitro feature universe. |
+| reference/zinc | Enrichment tables and in vitro differential expression results used by the figure notebooks. |
 
 ## Identifiers and conventions
 
@@ -59,4 +59,4 @@ Sequencing-facility job numbers, flow-cell identifiers, lane identifiers and rea
 
 ## ASKA host factor validation
 
-`data/qseneca_aska/` contains the supplied Prism experiment tables, Ct-difference workbook and low-IPTG measurement table. Notebook 03c reads the ASKA experiment tables, uses matching workbook entries for additional numerical precision, and includes polA from the low-IPTG table. It calculates fold changes relative to the same construct at 0 µM IPTG and exports the measurement calculations, summary values and vertical Figure 1E panel at 16.5 × 8.5 cm.
+`data/qseneca_aska/` contains the ASKA measurements exported from the Prism experiment tables, Ct-difference workbook and low-IPTG measurement table. Notebook 03c reads the ASKA experiment tables, uses matching workbook entries for additional numerical precision, and includes polA from the low-IPTG table. It calculates fold changes relative to the same construct at 0 µM IPTG and exports the measurement calculations, summary values and vertical Figure 1E panel at 16.5 × 8.5 cm.

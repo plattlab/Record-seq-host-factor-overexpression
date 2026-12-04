@@ -1,9 +1,0 @@
-dataset,construct,starch_state,distance_to_chow,n_matched_timepoints,method,chow_like_state
-independent_cohort,pRseq3-cyaA,starch1,7.1129892093031994,2,time_matched_umap_centroid,FALSE
-independent_cohort,pRseq3-cyaA,starch2,7.091901122251113,2,time_matched_umap_centroid,TRUE
-independent_cohort,pRseq3-yceQ,starch1,7.337674910245979,4,time_matched_umap_centroid,FALSE
-independent_cohort,pRseq3-yceQ,starch2,6.9049466702819045,3,time_matched_umap_centroid,TRUE
-primary_cohort,pRseq3-cyaA,starch1,14.108835330285778,4,time_matched_umap_centroid,TRUE
-primary_cohort,pRseq3-cyaA,starch2,15.857231987894604,1,time_matched_umap_centroid,FALSE
-primary_cohort,pRseq3-yceQ,starch1,13.430828402918857,3,time_matched_umap_centroid,TRUE
-primary_cohort,pRseq3-yceQ,starch2,15.084386021060796,3,time_matched_umap_centroid,FALSE

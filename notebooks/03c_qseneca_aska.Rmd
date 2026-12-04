@@ -8,7 +8,6 @@ Figure 1E shows qSENECA fold changes at 25 and 50 µM IPTG relative to the same 
 
 ```{r measurements}
 suppressPackageStartupMessages({
-  library(xml2)
   library(readxl)
   library(dplyr)
   library(tidyr)
@@ -19,31 +18,14 @@ suppressPackageStartupMessages({
 out <- "results/qseneca_aska"
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 downloads <- "data/qseneca_aska"
-prism_path <- file.path(downloads, "RBS_PCR_and_qSENECA.pzfx")
 amplification_factor <- 1.5
 gene_name <- function(x) recode(trimws(x), rfaD = "hldD", `yfiA(raiA)` = "raiA",
                                 `empty backbone` = "pRseq", empty_bb = "pRseq")
 
-# Preserve the experiment, concentration and column identifiers in the Prism file.
-prism <- read_xml(prism_path)
-tables <- xml_find_all(prism, "./Table")
-tables <- tables[grepl("^qSENECA_ASKA_Exp[0-9]+$", xml_text(xml_find_first(tables, "./Title")))]
-raw <- bind_rows(lapply(tables, function(tab) {
-  dose <- as.numeric(xml_text(xml_find_all(tab, "./XColumn/Subcolumn/d")))
-  bind_rows(lapply(xml_find_all(tab, "./YColumn"), function(y) {
-    gene <- gene_name(xml_text(xml_find_first(y, "./Title")))
-    subs <- xml_find_all(y, "./Subcolumn")
-    bind_rows(lapply(seq_along(subs), function(i) {
-      values <- xml_find_all(subs[[i]], "./d")
-      if (length(values) == 0) return(NULL)
-      tibble(experiment = xml_text(xml_find_first(tab, "./Title")),
-             table_id = xml_attr(tab, "ID"), gene = gene,
-             IPTG_uM = dose[seq_along(values)], measurement_column = i,
-             dCt = suppressWarnings(as.numeric(xml_text(values))),
-             value_source = basename(prism_path), source_row = NA_integer_)
-    }))
-  }))
-})) %>% filter(is.finite(dCt), is.finite(IPTG_uM))
+# ASKA measurement columns exported from the Prism experiment tables.
+raw <- read_csv(file.path(downloads, "ASKA_Prism_measurements.csv"),
+                show_col_types = FALSE) %>%
+  mutate(value_source = "RBS_PCR_and_qSENECA.pzfx", source_row = NA_integer_)
 
 # The workbook retains more digits for some Prism entries. Use a value only when
 # its gene, concentration and numerical value identify one matching workbook row.
