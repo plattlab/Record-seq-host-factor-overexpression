@@ -24,10 +24,13 @@ The [panel map](docs/panel_map.md) lists the notebooks for each figure. Input fi
 Download the [count matrices and sample metadata](https://doi.org/10.5281/zenodo.24829000) before running the notebooks. From the repository root, run:
 
 ```sh
-curl --fail --location --output Record-seq-count-matrices-and-metadata.zip \
+curl --fail --location --continue-at - --retry 4 --retry-all-errors \
+  --output Record-seq-count-matrices-and-metadata.zip \
   https://zenodo.org/records/24829000/files/Record-seq-count-matrices-and-metadata.zip
 unzip -o Record-seq-count-matrices-and-metadata.zip
 ```
+
+If the transfer is interrupted, rerun the curl command to resume the download.
 
 Use R 4.4.2. Run these commands from the repository root to install the packages listed in `renv.lock` and check the input files.
 
