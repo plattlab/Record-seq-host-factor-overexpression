@@ -1,4 +1,4 @@
-# Enhanced transcriptional recording through host factor modulation enables bacterial sentinels to report dietary and micronutrient states in the microbiota-rich intestine
+# Bacterial host factor engineering enables transcriptional recording of nutrient availability in the microbiota-rich intestine
 
 R notebooks, counts and metadata for the manuscript and supplement. This repository was prepared and is maintained by Tanmay Tanna.
 
